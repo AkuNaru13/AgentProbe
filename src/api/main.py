@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from src.agentprobe import demo_agent, storage
+from src.agentprobe import __version__, demo_agent, storage
 from src.agentprobe.assertions import evaluate
 from src.agentprobe.auth import verify_api_key
 from src.agentprobe.execution import execute_trace
@@ -14,7 +14,7 @@ from src.agentprobe.models import Trace, redact_secrets
 from src.agentprobe.replay import replay_trace
 from src.agentprobe.scenario import ScenarioMismatchError, run_scenario
 
-app = FastAPI(title="AgentProbe", version="0.1.0", docs_url="/docs", redoc_url=None)
+app = FastAPI(title="AgentProbe", version=__version__, docs_url="/docs", redoc_url=None)
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
 )

@@ -1,9 +1,17 @@
-# AgentProbe · v0.1.0
+# AgentProbe · v0.1.1
 
 [![CI](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&label=CI)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.13-blue)
 [![Docker build and CI](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&label=Docker%20build)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+[![Backend](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&logo=githubactions&label=backend)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
+[![Frontend](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&logo=githubactions&label=frontend)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
+[![Integration E2E](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&logo=githubactions&label=integration_e2e)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
+[![Coverage](docs/coverage-badge.svg)](scripts/coverage.sh)
+[![Docker image size](https://img.shields.io/badge/API_image-47_MB-blue?logo=docker)](Dockerfile)
+
+The job badges share the main workflow status. Open the run for individual results. Coverage and image size are release snapshots.
 
 A rename is planned before wider release. See [contribution instructions](CONTRIBUTING.md).
 
@@ -33,7 +41,9 @@ The Docker `-e API_TOKEN` flag forwards the environment variable. You can also p
 
 For the live integration test, start Uvicorn with `--env-file .env.test` and no existing API_TOKEN override. Run `pytest tests/e2e/test_integration.py -q` against this disposable server. Default pytest discovery excludes live tests.
 
-## SDK
+## Installation
+
+For editable SDK development, run `pip install -e ".[sdk]"` from the checkout root.
 
 Install the [MIT-licensed Python SDK](src/sdk/README.md) from this checkout with `pip install ./src/sdk`. The future package command is `pip install agentprobe-sdk`. No official index release yet.
 
@@ -88,6 +98,8 @@ python -m src.cli regression order-cancel data/demos/order_cancel.json
 Create each baseline once. With both servers and Microsoft Edge running or installed as appropriate, run `python scripts/check_ui.py`. It creates three synthetic recordings. For SDK uploads see [examples](src/sdk/README.md).
 
 ## Architecture and limits
+
+[Architecture diagram](docs/ARCHITECTURE.md#runtime-diagram)
 
 React and Vite proxy /api to loopback FastAPI. The Python core validates and masks JSON, evaluates ordered rules and stores traces in SQLite. The CLI compares local fixtures without the servers. Replay returns recorded observations and never calls real tools. Production hosting of the built UI needs an equivalent proxy.
 

@@ -1,4 +1,4 @@
-# AgentProbe milestone status · v0.1.0
+# AgentProbe milestone status · v0.1.1
 
 Status applies to the requested twenty prompts. Earlier product proposals extend beyond this version.
 
@@ -13,6 +13,6 @@ Status applies to the requested twenty prompts. Earlier product proposals extend
 |M9|Complete|Recorded replay, ordered diffs, baseline CLI and regression tests|
 |M10|Complete|Verdict dashboard, browser downloads and CI definition|
 |M11|Complete|Local security cases and dependency audits|
-|M12|In progress|Local release preparation. Keep the commit and tag local per owner direction.|
+|M12|In progress|GitHub draft release. No registry publication.|
 
 Future validation should compare time to diagnose masked evidence against existing tools. Prioritize access controls, retention and bounded history before handling sensitive deployments.

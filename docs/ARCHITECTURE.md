@@ -1,4 +1,18 @@
-# Proposed modular monolith
+# AgentProbe architecture
+
+## Runtime diagram
+
+```mermaid
+flowchart LR
+  Dashboard --> Vite --> API[FastAPI]
+  SDK --> API
+  API --> Validation --> Assertions
+  API --> SQLite
+  CLI --> Assertions
+  CLI --> Baselines[Local JSON baselines]
+```
+
+## Proposed modular monolith
 Local CLI and optional loopback API call the same application services. A small Python recorder emits JSON without importing the web stack. Adapters validate and normalize at ingress. Redaction precedes persistence, evaluation and diagnostics. A pure evaluator consumes immutable scenario revisions and events. Reports, comparisons and UI read the same result model. No outbound requests during fixture evaluation.
 
 ## Storage and execution
