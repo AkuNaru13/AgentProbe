@@ -2,11 +2,25 @@
 
 [![CI](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&label=CI)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.13-blue)
+[![Docker build and CI](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&label=Docker%20build)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-unspecified-lightgrey)
 
 A rename is planned before wider release. See [contribution instructions](CONTRIBUTING.md).
 
 Test recorded agent actions locally. Run a synthetic order cancellation, inspect the evidence behind a verdict, replay the recorded steps and export JSON or CSV. This independent project shares a working name with another product. Use this checkout.
+
+## Docker
+
+Build the API from the repository root. Set a private API_TOKEN in your shell first.
+
+```sh
+docker build -t agentprobe:local .
+docker run --rm -p 127.0.0.1:8000:8000 -e API_TOKEN -v agentprobe-data:/app/data agentprobe:local
+```
+
+The Docker `-e API_TOKEN` flag forwards the environment variable. You can also pass `-e API_TOKEN=your-private-value`. The image fallback `dev-token` is public. Use the same key in the SDK. Visit [health](http://127.0.0.1:8000/health) to check startup. The named volume persists SQLite data. CI builds and tests locally on the runner without publishing an image.
+
+For the live integration test, start Uvicorn with `--env-file .env.test` and no existing API_TOKEN override. Run `pytest tests/e2e/test_integration.py -q` against this disposable server. Default pytest discovery excludes live tests.
 
 ## SDK
 

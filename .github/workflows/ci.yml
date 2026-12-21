@@ -19,6 +19,19 @@ jobs:
       - run: ruff check .
       - run: python scripts/audit.py
       - run: pytest tests/unit tests/integration tests/security -q
+      - name: Build Docker image
+        run: docker build -t agentprobe:test .
+      - name: Run Docker smoke test
+        run: |
+          docker run -d -p 127.0.0.1:8000:8000 -e API_TOKEN=ci-docker-token --name ap-test agentprobe:test
+          trap 'docker logs ap-test; docker rm -f ap-test' EXIT
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health | grep -q '"ok":true'
+          curl -fsS -H 'X-API-KEY: ci-docker-token' -H 'Content-Type: application/json' \
+            -d '{"id":"test","name":"smoke","steps":[{"id":"1","agent_name":"test","action":"noop","observation":"ok"}],"final_response":"ok"}' \
+            http://127.0.0.1:8000/traces | grep -q '"id":"test"'
+          bytes=$(docker image inspect agentprobe:test --format '{{.Size}}')
+          echo "Image size: $bytes bytes"
+          test "$bytes" -lt 150000000
 
   frontend:
     runs-on: ubuntu-latest
@@ -43,7 +56,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  smoke:
+  integration_e2e:
     needs: [backend, frontend]
     runs-on: ubuntu-latest
     steps:
@@ -53,10 +66,9 @@ jobs:
           python-version: '3.13'
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Set API token for CI
-        run: echo "API_TOKEN=dev-secret-token" >> $GITHUB_ENV
       - run: |
-          uvicorn src.api.main:app --host 127.0.0.1 --port 8000 &
+          uvicorn src.api.main:app --host 127.0.0.1 --port 8000 --env-file .env.test &
           server=$!
           trap 'kill "$server" || true' EXIT
-          pytest tests/e2e/smoke.py -q
+          pytest tests/e2e/test_integration.py -q
+          API_TOKEN=ci-test-token pytest tests/e2e/smoke.py -q
