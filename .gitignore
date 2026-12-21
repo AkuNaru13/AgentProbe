@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.agentprobe/
+.env*
+*.sqlite*
+*.db
+*.log
+node_modules/
+dist/
+test-results/
+
+data/*
+!data/demos/
+data/demos/*
+!data/demos/order_cancel.json
+.ruff_cache/

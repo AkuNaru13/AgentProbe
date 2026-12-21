@@ -1,0 +1,53 @@
+# AgentProbe · v0.1.0
+
+Test recorded agent actions locally. Run a synthetic order cancellation, inspect the evidence behind a verdict, replay the recorded steps and export JSON or CSV. This independent project shares a working name with another product. Use this checkout.
+
+## Windows quickstart
+
+From the project root in PowerShell with Python 3.13 and Node 26, install once.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+npm --prefix frontend ci --ignore-scripts
+.\.venv\Scripts\Activate.ps1
+```
+
+Start the API in that shell. If activation is disabled, use the virtual environment's python.exe directly.
+
+```powershell
+python -m uvicorn src.api.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir src
+```
+
+In a second terminal run these commands from the project root.
+
+```powershell
+cd frontend
+npm run dev
+```
+
+Open the [dashboard](http://127.0.0.1:5173/). Choose Order cancellation, Wrong owner or Missing evidence and press Run demo. Each stores a new synthetic trace. Inspect assertions, replay the timeline and download either format. Refresh to include SDK uploads. Stop each process with Ctrl+C.
+
+## Test and compare
+
+Run from the root in the activated environment.
+
+```powershell
+python -m pytest
+ruff check .
+npm --prefix frontend run lint
+npm --prefix frontend run build
+python -m src.cli create-baseline data/demos/order_cancel.json
+python -m src.cli list-baselines
+python -m src.cli regression order-cancel data/demos/order_cancel.json
+```
+
+Create each baseline once. With both servers and Microsoft Edge running or installed as appropriate, run `python scripts/check_ui.py`. It creates three synthetic recordings. For SDK uploads see [examples](src/sdk/README.md).
+
+## Architecture and limits
+
+React and Vite proxy /api to loopback FastAPI. The Python core validates and masks JSON, evaluates ordered rules and stores traces in SQLite. The CLI compares local fixtures without the servers. Replay returns recorded observations and never calls real tools. Production hosting of the built UI needs an equivalent proxy.
+
+The mandatory incremental budget is **₹0** on existing hardware. No model keys, subscriptions, cloud storage or paid hosting are required. Package installation needs registry access. Keep GitHub Actions within available free allowances if enabling it later.
+
+Read [security limitations](docs/SECURITY.md), [API](docs/API_SPECIFICATION.md), [trace format](docs/TRACE_SCHEMA.md), [storage](docs/DATABASE_DESIGN.md) and [milestone status](MASTER_PLAN.md). Earlier planning documents describe longer-term goals.

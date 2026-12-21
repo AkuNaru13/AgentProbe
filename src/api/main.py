@@ -1,0 +1,160 @@
+from sqlite3 import IntegrityError
+from uuid import uuid4
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from src.agentprobe import demo_agent, storage
+from src.agentprobe.assertions import evaluate
+from src.agentprobe.execution import execute_trace
+from src.agentprobe.models import Trace, redact_secrets
+from src.agentprobe.replay import replay_trace
+from src.agentprobe.scenario import ScenarioMismatchError, run_scenario
+
+app = FastAPI(title="AgentProbe", version="0.1.0", docs_url=None, redoc_url=None)
+app.add_middleware(
+    TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
+)
+
+
+class Guard:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+
+        async def forward(request):
+            await self.app(scope, request.receive, send)
+
+        response = await guard(Request(scope, receive), forward)
+        if response is not None:
+            await response(scope, receive, send)
+
+
+app.add_middleware(Guard)
+
+
+async def guard(request: Request, call_next):
+    if request.headers.get("origin") not in (
+        None,
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:8000",
+        "http://localhost:5173",
+    ):
+        return JSONResponse({"detail": "Origin denied"}, 403)
+    if request.method == "POST":
+        body = bytearray()
+        async for part in request.stream():
+            if len(body) + len(part) > 1048576:
+                return JSONResponse({"detail": "Payload too large"}, 413)
+            body.extend(part)
+        if (
+            body
+            and request.headers.get("content-type", "").split(";")[0]
+            != "application/json"
+        ):
+            return JSONResponse({"detail": "Expected JSON"}, 415)
+
+        async def receive():
+            return {"type": "http.request", "body": bytes(body), "more_body": False}
+
+        request = Request(request.scope, receive)
+    return await call_next(request)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(request, exc):
+    return JSONResponse({"detail": "Invalid request"}, 422)
+
+
+@app.get("/health")
+def health():
+    return {"ok": True}
+
+
+def load(id):
+    t = storage.get_trace(id)
+    if t is None:
+        raise HTTPException(404, "Unknown trace")
+    return t.model_dump()
+
+
+@app.post("/traces", status_code=201)
+def upload(trace: dict):
+    try:
+        if trace.get("allow_empty"):
+            raise ValueError
+        t = Trace.model_validate(redact_secrets(trace))
+        execute_trace(t)
+        return {"id": storage.save_trace(t).id}
+    except IntegrityError:
+        raise HTTPException(409, "Duplicate ID")
+    except (ValueError, RecursionError):
+        raise HTTPException(422, "Invalid trace or size limit exceeded")
+
+
+@app.get("/traces")
+def traces():
+    return [
+        dict(t.model_dump(), result=storage.latest(t.id)) for t in storage.list_traces()
+    ]
+
+
+@app.get("/traces/{id}")
+def get(id: str):
+    return dict(load(id), result=storage.latest(id))
+
+
+@app.post("/traces/{id}/assert")
+def check(id: str, body: dict | list[dict]):
+    trace = load(id)
+    rules = body.get("rules") if isinstance(body, dict) else body
+    if (
+        not isinstance(rules, list)
+        or not 1 <= len(rules) <= 32
+        or not all(isinstance(r, dict) for r in rules)
+    ):
+        raise HTTPException(422, "Invalid rules")
+    result = evaluate(trace, rules)
+    storage.save_result(id, result)
+    return result
+
+
+@app.post("/traces/{id}/replay")
+def replay(id: str):
+    return replay_trace(load(id))
+
+
+@app.post("/scenarios/{id}/run")
+def scenario(id: str, case: dict | None = None):
+    if case is None:
+        if id not in ("order-cancel", "wrong-owner", "missing-owner"):
+            raise HTTPException(404, "Unknown scenario")
+        t = demo_agent.run(id)
+        t.id = id + "-" + uuid4().hex[:8]
+        execute_trace(t)
+        storage.save_trace(t)
+        result = check(
+            t.id,
+            [
+                {"path": "steps.owner.observation.owned", "op": "eq", "value": True},
+                {"path": "final_response", "op": "eq", "value": "Cancelled"},
+            ],
+        )
+        return {"id": t.id, "verdict": result["verdict"]}
+    try:
+        if (
+            case["id"] != id
+            or len(case["steps"]) > 10
+            or len(case["expected"]["rules"]) > 10
+        ):
+            raise ValueError
+        return run_scenario(case)
+    except ScenarioMismatchError as e:
+        return JSONResponse(e.report, 409)
+    except (KeyError, TypeError, ValueError, AttributeError):
+        raise HTTPException(422, "Invalid scenario")

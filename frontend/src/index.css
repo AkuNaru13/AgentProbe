@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@plugin "daisyui" {
+  themes: light --default;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px var(--ui);
+  min-height: 100vh;
+}
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  transition: box-shadow 0.18s;
+  min-width: 0;
+}
+.panel:hover {
+  box-shadow: 0 4px 15px #162a5108;
+}
+.badge {
+  background: #eef1f7;
+  border: 0;
+  transition: background 0.2s;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.pass {
+  color: var(--pass);
+  background: #dcf7ec;
+}
+.fail {
+  color: var(--fail);
+  background: #ffe6ec;
+}
+.unknown {
+  color: var(--unknown);
+  background: #fff0d7;
+}
+code,
+pre {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 13px;
+}
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+h2 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.pad {
+  padding: var(--space);
+}
+button:focus-visible {
+  outline: 3px solid var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

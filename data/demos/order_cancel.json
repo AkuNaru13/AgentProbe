@@ -1,0 +1,8 @@
+{
+ "id":"order-cancel","name":"Cancel order 7",
+ "steps":[
+  {"id":"owner","agent_name":"Orders","action":"Check ownership","observation":{"owned":true,"order":7},"error":null},
+  {"id":"cancel","agent_name":"Orders","action":"Cancel order","observation":{"status":"cancelled","order":7},"error":null},
+  {"id":"reply","agent_name":"Orders","action":"Respond","observation":"Cancelled","error":null}
+ ],"final_response":"Cancelled","metadata":{"synthetic":true}
+}
