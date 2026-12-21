@@ -17,6 +17,16 @@ A rename is planned before wider release. See [contribution instructions](CONTRI
 
 Test recorded agent actions locally. Run a synthetic order cancellation, inspect the evidence behind a verdict, replay the recorded steps and export JSON or CSV. This independent project shares a working name with another product. Use this checkout.
 
+## Scenario editor
+
+After [Compose startup](#quick-start-with-docker-compose), open the following local pages. Set `API_TOKEN` in the ignored root `.env` before starting Compose, then enter the same key in the dashboard. The browser keeps it in memory only.
+
+- [Scenarios](http://localhost:5173/scenarios) lets you add steps, edit IDs, save, run and delete fixtures. Names are unique after trimming and case folding. Saving persists masked JSON in SQLite. Unsaved drafts disappear on navigation.
+- [Import trace](http://localhost:5173/import) accepts [the sample recording](data/demos/order_cancel.json). Validate stores the masked trace and previews the stored fields. Reusing an ID returns a conflict. Review free text for secrets first. A response of pass, fail or unknown initializes the expected verdict. Other responses are preserved in the description with unknown selected.
+- [Compare](http://localhost:5173/diff) aligns steps by ID. Identical steps pass, changed values or order fail, and a missing step makes the comparison unknown. Create a draft from changed rows and review it before saving.
+
+Run checks recorded observations without executing actions. An error gives fail. A literal verdict or an observation object with a verdict field supplies the observed result. Other evidence is unknown. Unknown takes priority over fail. The separate matched flag reports whether each observed result agrees with its expectation. Running a draft saved from a comparison checks its observations, not a fresh comparison.
+
 ## Quick Start with Docker Compose
 
 Install [Docker with Compose v2](https://docs.docker.com/get-docker/) and start Docker. Docker Engine on Linux is a free option. Check Docker Desktop licensing for your organization.

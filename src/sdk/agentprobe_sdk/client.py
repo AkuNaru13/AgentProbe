@@ -14,13 +14,13 @@ class AgentProbeClient:
         r = httpx.request(
             method,
             self.base + path,
-            headers=self.headers,
+            headers=kwargs.pop("headers", self.headers),
             trust_env=False,
             timeout=10,
             **kwargs,
         )
         r.raise_for_status()
-        return r.json()
+        return None if r.status_code == 204 else r.json()
 
     def upload_trace(self, trace: dict) -> dict:
         return self._request("POST", "/traces", json=trace)
@@ -36,4 +36,26 @@ class AgentProbeClient:
             "POST",
             "/traces/" + quote(trace_id, safe="") + "/assert",
             json={"rules": rules},
+        )
+
+    def list_scenarios(self) -> list[dict]:
+        return self._request("GET", "/scenarios")
+
+    def create_scenario(self, name: str, description: str, steps: list[dict]) -> dict:
+        return self._request(
+            "POST",
+            "/scenarios",
+            json={"name": name, "description": description, "steps": steps},
+        )
+
+    def update_scenario(self, id: str, payload: dict) -> dict:
+        return self._request("PUT", "/scenarios/" + quote(id, safe=""), json=payload)
+
+    def delete_scenario(self, id: str) -> None:
+        self._request("DELETE", "/scenarios/" + quote(id, safe=""))
+
+    def run_scenario(self, id: str, api_key: str | None = None) -> dict:
+        headers = self.headers if api_key is None else {"X-API-KEY": api_key}
+        return self._request(
+            "POST", "/scenarios/" + quote(id, safe="") + "/run", headers=headers
         )

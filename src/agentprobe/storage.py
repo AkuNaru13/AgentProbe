@@ -14,6 +14,7 @@ def get_connection():
     con = sqlite3.connect(DB)
     con.executescript("""
  PRAGMA foreign_keys=ON;
+ CREATE TABLE IF NOT EXISTS scenarios(id TEXT PRIMARY KEY,name_key TEXT UNIQUE NOT NULL,payload JSON NOT NULL);
  CREATE TABLE IF NOT EXISTS traces(id TEXT PRIMARY KEY,payload JSON NOT NULL);
  CREATE TABLE IF NOT EXISTS steps(trace_id TEXT REFERENCES traces(id) ON DELETE CASCADE,position INTEGER,payload JSON NOT NULL,PRIMARY KEY(trace_id,position));
  CREATE TABLE IF NOT EXISTS trace_results(id INTEGER PRIMARY KEY,trace_id TEXT REFERENCES traces(id) ON DELETE CASCADE,payload JSON NOT NULL);

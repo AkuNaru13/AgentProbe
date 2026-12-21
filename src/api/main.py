@@ -6,9 +6,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from src.agentprobe import __version__, demo_agent, storage
+from src.agentprobe import __version__, demo_agent, editor, storage
 from src.agentprobe.assertions import evaluate
 from src.agentprobe.auth import verify_api_key
+from src.agentprobe.editor import Scenario
 from src.agentprobe.execution import execute_trace
 from src.agentprobe.models import Trace, redact_secrets
 from src.agentprobe.replay import replay_trace
@@ -48,7 +49,7 @@ async def guard(request: Request, call_next):
         "http://localhost:8000",
     ):
         return JSONResponse({"detail": "Origin denied"}, 403)
-    if request.method == "POST":
+    if request.method in ("POST", "PUT"):
         body = bytearray()
         async for part in request.stream():
             if len(body) + len(part) > 1048576:
@@ -134,10 +135,48 @@ def replay(id: str):
     return replay_trace(load(id))
 
 
+@protected.get("/scenarios")
+def scenarios() -> list[Scenario]:
+    return editor.list_all()
+
+
+def persist(item, create):
+    try:
+        saved = editor.save(item, create=create)
+    except IntegrityError:
+        raise HTTPException(409, "Scenario name already exists")
+    if not saved:
+        raise HTTPException(404, "Unknown scenario")
+    return saved
+
+
+@protected.post("/scenarios", status_code=201)
+def create_scenario(item: Scenario) -> Scenario:
+    item.id = uuid4().hex
+    return persist(item, True)
+
+
+@protected.put("/scenarios/{id}")
+def update_scenario(id: str, item: Scenario) -> Scenario:
+    if "id" in item.model_fields_set and item.id != id:
+        raise HTTPException(422, "Scenario ID mismatch")
+    item.id = id
+    return persist(item, False)
+
+
+@protected.delete("/scenarios/{id}", status_code=204)
+def delete_scenario(id: str):
+    if not editor.remove(id):
+        raise HTTPException(404, "Unknown scenario")
+
+
 @protected.post("/scenarios/{id}/run")
 def scenario(id: str, case: dict | None = None):
     if case is None:
         if id not in ("order-cancel", "wrong-owner", "missing-owner"):
+            report = editor.run(id)
+            if report is not None:
+                return report
             raise HTTPException(404, "Unknown scenario")
         t = demo_agent.run(id)
         t.id = id + "-" + uuid4().hex[:8]

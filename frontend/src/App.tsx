@@ -1,14 +1,25 @@
 import { useState, useEffect, useRef } from "react";
 import Dashboard from "./pages/Dashboard";
 import TraceViewer, { type Trace } from "./pages/TraceViewer";
+import ScenarioEditor from "./pages/ScenarioEditor";
+import TraceImporter from "./pages/TraceImporter";
+import VisualDiff from "./pages/VisualDiff";
+import type { Scenario } from "./scenarios";
 let apiKey = "dev-secret-token";
-async function api(path: string, method = "GET") {
+async function api(path: string, method = "GET", body?: unknown) {
   const r = await fetch("/api" + path, {
     method,
-    headers: { "X-API-KEY": apiKey },
+    headers: {
+      "X-API-KEY": apiKey,
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
     redirect: "error",
   });
   if (r.status === 401) throw Error("API key required");
+  if (!r.ok && r.status < 500)
+    throw Error((await r.json()).detail ?? "Request failed");
+  if (r.status === 204) return;
   if (!r.ok)
     throw Error(
       "API request failed (" + r.status + "). Check the local server.",
@@ -16,6 +27,27 @@ async function api(path: string, method = "GET") {
   return r.json();
 }
 export default function App() {
+  const [path, route] = useState(location.pathname);
+  const [draft, prepare] = useState<Scenario>();
+  const [connected, ready] = useState(false);
+  function go(to: string, item?: Scenario) {
+    history.pushState(null, "", to);
+    prepare(item);
+    route(to);
+    window.scrollTo(0, 0);
+    if (to === "/" || to === "/diff") void open(undefined, true);
+  }
+  function create(item: Scenario) {
+    go("/scenarios", item);
+  }
+  useEffect(() => {
+    function pop() {
+      route(location.pathname);
+      prepare(undefined);
+    }
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
+  }, []);
   const [rows, setRows] = useState<Trace[]>([]);
   const [t, setTrace] = useState<Trace>();
   const [played, setPlayed] = useState<Trace["steps"]>();
@@ -31,6 +63,7 @@ export default function App() {
         const data: Trace[] = await api("/traces");
         if (seq !== revision.current) return;
         setRows(data);
+        ready(true);
         id = id ?? data[0]?.id;
       }
       const trace = id ? await api("/traces/" + id) : undefined;
@@ -50,6 +83,7 @@ export default function App() {
       .then((data: Trace[]) => {
         if (!active || seq !== revision.current) return;
         setRows(data);
+        ready(true);
         setTrace(data[0]);
       })
       .catch((e) => {
@@ -89,36 +123,34 @@ export default function App() {
             Local workspace
           </span>
         </div>
+        <nav
+          className="max-w-6xl mx-auto flex flex-wrap px-4 gap-1"
+          aria-label="Workspace"
+        >
+          {Object.entries({
+            "/": "Dashboard",
+            "/scenarios": "Scenarios",
+            "/import": "Import trace",
+            "/diff": "Compare",
+          }).map(([url, label]) => (
+            <a
+              key={url}
+              className="px-3 py-3 text-sm text-slate-300 hover:text-white aria-[current=page]:text-teal-300 aria-[current=page]:border-b-2"
+              href={url}
+              aria-current={path === url ? "page" : undefined}
+              onClick={(e) => {
+                if (!e.ctrlKey && !e.metaKey) {
+                  e.preventDefault();
+                  if (path !== url) go(url);
+                }
+              }}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
       </header>
       <main className="max-w-6xl mx-auto px-5 py-9 space-y-6">
-        <div className="flex justify-between items-center flex-wrap gap-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">
-              Trace dashboard
-            </h1>
-            <p className="text-slate-600 mt-1">
-              Latest assertion result per recording
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <select
-              className="select w-auto"
-              aria-label="Demo scenario"
-              value={demo}
-              onChange={(e) => setDemo(e.target.value)}
-            >
-              <option value="order-cancel">Order cancellation</option>
-              <option value="wrong-owner">Wrong owner</option>
-              <option value="missing-owner">Missing evidence</option>
-            </select>
-            <button disabled={busy} className="btn btn-primary" onClick={run}>
-              Run demo
-            </button>
-            <button className="btn" onClick={() => open(undefined, true)}>
-              Refresh
-            </button>
-          </div>
-        </div>
         {error &&
           (error === "Error: API key required" ? (
             <form
@@ -146,14 +178,57 @@ export default function App() {
               {error}
             </p>
           ))}
-        <Dashboard rows={rows} />
-        <TraceViewer
-          rows={rows}
-          t={t}
-          open={open}
-          played={played}
-          replay={replay}
-        />
+        {connected &&
+          (path === "/scenarios" ? (
+            <ScenarioEditor api={api} draft={draft} />
+          ) : path === "/import" ? (
+            <TraceImporter api={api} create={create} />
+          ) : path === "/diff" ? (
+            <VisualDiff api={api} rows={rows} create={create} />
+          ) : (
+            <>
+              <div className="flex justify-between items-center flex-wrap gap-4">
+                <div>
+                  <h1 className="text-3xl font-bold tracking-tight">
+                    Trace dashboard
+                  </h1>
+                  <p className="text-slate-600 mt-1">
+                    Latest assertion result per recording
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <select
+                    className="select w-auto"
+                    aria-label="Demo scenario"
+                    value={demo}
+                    onChange={(e) => setDemo(e.target.value)}
+                  >
+                    <option value="order-cancel">Order cancellation</option>
+                    <option value="wrong-owner">Wrong owner</option>
+                    <option value="missing-owner">Missing evidence</option>
+                  </select>
+                  <button
+                    disabled={busy}
+                    className="btn btn-primary"
+                    onClick={run}
+                  >
+                    Run demo
+                  </button>
+                  <button className="btn" onClick={() => open(undefined, true)}>
+                    Refresh
+                  </button>
+                </div>
+              </div>
+              <Dashboard rows={rows} />
+              <TraceViewer
+                rows={rows}
+                t={t}
+                open={open}
+                played={played}
+                replay={replay}
+              />
+            </>
+          ))}
       </main>
     </>
   );

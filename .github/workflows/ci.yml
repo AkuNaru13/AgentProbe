@@ -49,6 +49,7 @@ jobs:
           curl -fsS http://localhost:8000/docs | grep -qi swagger
           curl -fsS --retry 30 --retry-all-errors --retry-delay 2 -H 'X-API-KEY: dev-secret-token' http://localhost:5173/api/traces
           curl -fsS http://localhost:5173/ | grep -q AgentProbe
+          PYTHONPATH=src/sdk python scripts/check_scenarios.py
           make down
 
   frontend:

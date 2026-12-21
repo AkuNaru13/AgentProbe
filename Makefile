@@ -20,6 +20,7 @@ test:
 
 lint:
 	ruff check .
+	npm --prefix frontend run lint
 
 audit:
 	python scripts/audit.py
