@@ -1,0 +1,28 @@
+.PHONY: build docker-build up down reset logs test lint audit clean
+
+build docker-build:
+	docker compose build
+
+up:
+	docker compose up -d --remove-orphans
+
+down:
+	docker compose down
+
+reset:
+	docker compose down -v
+
+logs:
+	docker compose logs -f --tail=100
+
+test:
+	python -m pytest -q
+
+lint:
+	ruff check .
+
+audit:
+	python scripts/audit.py
+
+clean:
+	rm -rf .pytest_cache .ruff_cache htmlcov .coverage coverage-badge.svg

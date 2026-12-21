@@ -9,6 +9,17 @@ A rename is planned before wider release. See [contribution instructions](CONTRI
 
 Test recorded agent actions locally. Run a synthetic order cancellation, inspect the evidence behind a verdict, replay the recorded steps and export JSON or CSV. This independent project shares a working name with another product. Use this checkout.
 
+## Quick Start with Docker Compose
+
+Install [Docker with Compose v2](https://docs.docker.com/get-docker/) and start Docker. Docker Engine on Linux is a free option. Check Docker Desktop licensing for your organization.
+
+1. From the checkout root, optionally copy `.env.example` to `.env` and uncomment and change `API_TOKEN`. Compose defaults to the public development key. Keep the services on loopback.
+2. Run `make up` or `docker compose up -d`. For a rebuild and startup checks, run `./scripts/dev-setup.sh`. The first dashboard startup installs packages in a named volume.
+3. Open [Swagger UI](http://localhost:8000/docs) and [the dashboard](http://localhost:5173). Use **Authorize** in Swagger with the configured key or `dev-secret-token`. Check [health](http://localhost:8000/health) or follow startup with `docker compose logs -f`.
+4. Run `make down` or `docker compose down` to stop. Both preserve the database. **`make reset` deletes the Compose volumes, including all stored traces.**
+
+After backend edits run `make build` then `make up`. Frontend edits are mounted directly. With the local Python environment activated, use `make test`, `make lint`, `make audit` or `./scripts/coverage.sh`. Coverage generates an HTML report in `htmlcov/` and a local badge. Live E2E tests use a separate disposable server.
+
 ## Docker
 
 Build the API from the repository root. Set a private API_TOKEN in your shell first.

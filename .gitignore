@@ -21,3 +21,6 @@ build/
 .env
 !.env.example
 !.env.test
+.coverage
+htmlcov/
+coverage-badge.svg

@@ -14,7 +14,7 @@ from src.agentprobe.models import Trace, redact_secrets
 from src.agentprobe.replay import replay_trace
 from src.agentprobe.scenario import ScenarioMismatchError, run_scenario
 
-app = FastAPI(title="AgentProbe", version="0.1.0", docs_url=None, redoc_url=None)
+app = FastAPI(title="AgentProbe", version="0.1.0", docs_url="/docs", redoc_url=None)
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
 )
@@ -45,6 +45,7 @@ async def guard(request: Request, call_next):
         "http://127.0.0.1:5173",
         "http://127.0.0.1:8000",
         "http://localhost:5173",
+        "http://localhost:8000",
     ):
         return JSONResponse({"detail": "Origin denied"}, 403)
     if request.method == "POST":

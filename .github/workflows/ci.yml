@@ -32,6 +32,19 @@ jobs:
             -d '{"id":"test","name":"smoke","steps":[{"id":"1","agent_name":"test","action":"noop","observation":"ok"}],"final_response":"ok"}' \
             http://127.0.0.1:8000/traces | grep -q '"id":"test"'
           test "$bytes" -lt 150000000
+      - name: Verify Compose startup, proxy and API image size
+        run: |
+          docker compose config --quiet
+          trap 'docker compose logs --tail=50; docker compose down -v' EXIT
+          docker compose build
+          docker compose up -d --wait --wait-timeout 120
+          api=$(docker compose images -q agentprobe)
+          size=$(docker image inspect "$api" --format '{{.Size}}')
+          echo "Compose image size: $size bytes"
+          test "$size" = "$(docker image inspect agentprobe:test --format '{{.Size}}')"
+          curl -fsS http://localhost:8000/health | grep -q '"ok":true'
+          curl -fsS http://localhost:8000/docs | grep -qi swagger
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 2 -H 'X-API-KEY: dev-secret-token' http://localhost:5173/api/traces
 
   frontend:
     runs-on: ubuntu-latest
