@@ -6,7 +6,7 @@ from src.api.main import app
 
 
 def test_secret():
-    c = TestClient(app)
+    c = TestClient(app, headers={"X-API-KEY": "dev-secret-token"})
     t = run("secret")
     t.metadata["api_key"] = "sk-synthetic"
     assert c.post("/traces", json=t.model_dump()).status_code == 201

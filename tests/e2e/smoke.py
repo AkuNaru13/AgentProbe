@@ -1,5 +1,6 @@
 """Run explicitly against a fresh CI server."""
 
+import os
 import time
 
 import httpx
@@ -19,6 +20,9 @@ def test_live_api():
                 time.sleep(0.25)
         assert response.status_code == 200
         assert response.json() == {"ok": True}
-        traces = client.get("/traces")
+        assert client.get("/traces").status_code == 401
+        traces = client.get(
+            "/traces", headers={"X-API-KEY": os.getenv("API_TOKEN", "dev-secret-token")}
+        )
         assert traces.status_code == 200
         assert isinstance(traces.json(), list)

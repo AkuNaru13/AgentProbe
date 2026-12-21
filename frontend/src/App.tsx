@@ -1,8 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import Dashboard from "./pages/Dashboard";
 import TraceViewer, { type Trace } from "./pages/TraceViewer";
+let apiKey = "dev-secret-token";
 async function api(path: string, method = "GET") {
-  const r = await fetch("/api" + path, { method });
+  const r = await fetch("/api" + path, {
+    method,
+    headers: { "X-API-KEY": apiKey },
+    redirect: "error",
+  });
+  if (r.status === 401) throw Error("API key required");
   if (!r.ok)
     throw Error(
       "API request failed (" + r.status + "). Check the local server.",
@@ -113,11 +119,33 @@ export default function App() {
             </button>
           </div>
         </div>
-        {error && (
-          <p role="alert" className="fail p-3">
-            {error}
-          </p>
-        )}
+        {error &&
+          (error === "Error: API key required" ? (
+            <form
+              className="flex flex-wrap gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                apiKey = String(new FormData(e.currentTarget).get("key"));
+                e.currentTarget.reset();
+                void open(undefined, true);
+              }}
+            >
+              <input
+                className="input"
+                name="key"
+                type="password"
+                required
+                autoComplete="off"
+                aria-label="API key"
+                placeholder="Enter the server API key"
+              />
+              <button className="btn btn-primary">Connect</button>
+            </form>
+          ) : (
+            <p role="alert" className="fail p-3">
+              {error}
+            </p>
+          ))}
         <Dashboard rows={rows} />
         <TraceViewer
           rows={rows}

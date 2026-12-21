@@ -13,7 +13,9 @@ def test_client(monkeypatch):
     c = TestClient(app)
     monkeypatch.setattr(
         "src.sdk.client.httpx.request",
-        lambda method, url, **kw: c.request(method, url, json=kw.get("json")),
+        lambda method, url, **kw: c.request(
+            method, url, headers=kw["headers"], json=kw.get("json")
+        ),
     )
     sdk = AgentProbeClient()
     key = sdk.upload_trace(run("sample").model_dump())["id"]

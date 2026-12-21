@@ -4,7 +4,7 @@ from src.api.main import app
 
 
 def test_api():
-    c = TestClient(app)
+    c = TestClient(app, headers={"X-API-KEY": "dev-secret-token"})
     for name, status in zip(
         ["order-cancel", "wrong-owner", "missing-owner"], ["pass", "fail", "unknown"]
     ):

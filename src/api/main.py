@@ -1,13 +1,14 @@
 from sqlite3 import IntegrityError
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from src.agentprobe import demo_agent, storage
 from src.agentprobe.assertions import evaluate
+from src.agentprobe.auth import verify_api_key
 from src.agentprobe.execution import execute_trace
 from src.agentprobe.models import Trace, redact_secrets
 from src.agentprobe.replay import replay_trace
@@ -76,6 +77,9 @@ def health():
     return {"ok": True}
 
 
+protected = APIRouter(dependencies=[Depends(verify_api_key)])
+
+
 def load(id):
     t = storage.get_trace(id)
     if t is None:
@@ -83,7 +87,7 @@ def load(id):
     return t.model_dump()
 
 
-@app.post("/traces", status_code=201)
+@protected.post("/traces", status_code=201)
 def upload(trace: dict):
     try:
         if trace.get("allow_empty"):
@@ -97,19 +101,19 @@ def upload(trace: dict):
         raise HTTPException(422, "Invalid trace or size limit exceeded")
 
 
-@app.get("/traces")
+@protected.get("/traces")
 def traces():
     return [
         dict(t.model_dump(), result=storage.latest(t.id)) for t in storage.list_traces()
     ]
 
 
-@app.get("/traces/{id}")
+@protected.get("/traces/{id}")
 def get(id: str):
     return dict(load(id), result=storage.latest(id))
 
 
-@app.post("/traces/{id}/assert")
+@protected.post("/traces/{id}/assert")
 def check(id: str, body: dict | list[dict]):
     trace = load(id)
     rules = body.get("rules") if isinstance(body, dict) else body
@@ -124,12 +128,12 @@ def check(id: str, body: dict | list[dict]):
     return result
 
 
-@app.post("/traces/{id}/replay")
+@protected.post("/traces/{id}/replay")
 def replay(id: str):
     return replay_trace(load(id))
 
 
-@app.post("/scenarios/{id}/run")
+@protected.post("/scenarios/{id}/run")
 def scenario(id: str, case: dict | None = None):
     if case is None:
         if id not in ("order-cancel", "wrong-owner", "missing-owner"):
@@ -158,3 +162,6 @@ def scenario(id: str, case: dict | None = None):
         return JSONResponse(e.report, 409)
     except (KeyError, TypeError, ValueError, AttributeError):
         raise HTTPException(422, "Invalid scenario")
+
+
+app.include_router(protected)

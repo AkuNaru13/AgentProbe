@@ -8,6 +8,14 @@ A rename is planned before wider release. See [contribution instructions](CONTRI
 
 Test recorded agent actions locally. Run a synthetic order cancellation, inspect the evidence behind a verdict, replay the recorded steps and export JSON or CSV. This independent project shares a working name with another product. Use this checkout.
 
+## Authentication
+
+Send the X-API-KEY header for all trace and scenario requests, including reads and replay. Health and OpenAPI metadata remain public. Missing or incorrect keys return 401. The default dev-secret-token is public and intended only for local development.
+
+Set a private API_TOKEN before starting Uvicorn and restart after changes. For example, use `export API_TOKEN="my-secret"` in Bash or `$env:API_TOKEN="my-secret"` in PowerShell. Replace the example with a random private value and keep it out of Git.
+
+The SDK sends the default automatically. For a custom key use `AgentProbeClient(api_key=os.environ["API_TOKEN"])` with os imported and the variable set in the client shell. The dashboard asks for the key when the default fails and keeps it in memory until reload.
+
 ## Windows quickstart
 
 From the project root in PowerShell with Python 3.13 and Node 22, install once.

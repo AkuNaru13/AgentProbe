@@ -4,12 +4,20 @@ import httpx
 
 
 class AgentProbeClient:
-    def __init__(self, base_url="http://127.0.0.1:8000"):
+    def __init__(
+        self, base_url="http://127.0.0.1:8000", api_key: str = "dev-secret-token"
+    ):
+        self.headers = {"X-API-KEY": api_key}
         self.base = base_url.rstrip("/")
 
     def _request(self, method, path, **kwargs):
         r = httpx.request(
-            method, self.base + path, trust_env=False, timeout=10, **kwargs
+            method,
+            self.base + path,
+            headers=self.headers,
+            trust_env=False,
+            timeout=10,
+            **kwargs,
         )
         r.raise_for_status()
         return r.json()
