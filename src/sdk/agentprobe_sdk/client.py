@@ -38,8 +38,17 @@ class AgentProbeClient:
             json={"rules": rules},
         )
 
-    def list_scenarios(self) -> list[dict]:
-        return self._request("GET", "/scenarios")
+    def list_scenarios(self, limit: int | None = None, offset: int = 0) -> list[dict]:
+        params = {"offset": offset}
+        if limit is not None:
+            params["limit"] = limit
+        return self._request("GET", "/scenarios", params=params)
+
+    def get_scenario(self, id: str) -> dict:
+        return self._request("GET", "/scenarios/" + quote(id, safe=""))
+
+    def run_scenarios(self, ids: list[str]) -> dict:
+        return self._request("POST", "/scenarios/run", json={"ids": ids})
 
     def create_scenario(self, name: str, description: str, steps: list[dict]) -> dict:
         return self._request(

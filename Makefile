@@ -21,6 +21,9 @@ test:
 lint:
 	ruff check .
 	npm --prefix frontend run lint
+ifneq ($(wildcard build/a11y/node_modules/eslint-plugin-jsx-a11y),)
+	node scripts/check-a11y.cjs
+endif
 
 audit:
 	python scripts/audit.py

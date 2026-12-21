@@ -64,11 +64,14 @@ def remove(id):
         return c.execute("DELETE FROM scenarios WHERE id=?", (id,)).rowcount
 
 
-def list_all():
+def list_all(limit=None, offset=0):
     with closing(get_connection()) as c:
         return [
             Scenario.model_validate_json(row[0])
-            for row in c.execute("SELECT payload FROM scenarios ORDER BY rowid DESC")
+            for row in c.execute(
+                "SELECT payload FROM scenarios ORDER BY rowid DESC LIMIT ? OFFSET ?",
+                (-1 if limit is None else limit, offset),
+            )
         ]
 
 
@@ -83,12 +86,16 @@ def observed(step):
     return "unknown"
 
 
-def run(id):
+def get(id):
     with closing(get_connection()) as c:
         row = c.execute("SELECT payload FROM scenarios WHERE id=?", (id,)).fetchone()
-    if not row:
+    return Scenario.model_validate_json(row[0]) if row else None
+
+
+def run(id):
+    item = get(id)
+    if not item:
         return None
-    item = Scenario.model_validate_json(row[0])
     results = []
     for step in item.steps:
         actual = observed(step)

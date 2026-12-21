@@ -31,6 +31,11 @@ export default function App() {
   const [draft, prepare] = useState<Scenario>();
   const [connected, ready] = useState(false);
   function go(to: string, item?: Scenario) {
+    if (
+      document.querySelector("[data-unsaved]") &&
+      !confirm("Discard unsaved changes?")
+    )
+      return;
     history.pushState(null, "", to);
     prepare(item);
     route(to);
@@ -42,6 +47,13 @@ export default function App() {
   }
   useEffect(() => {
     function pop() {
+      if (
+        document.querySelector("[data-unsaved]") &&
+        !confirm("Discard unsaved changes?")
+      ) {
+        history.pushState(null, "", "/scenarios");
+        return;
+      }
       route(location.pathname);
       prepare(undefined);
     }

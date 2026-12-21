@@ -1,9 +1,11 @@
 from sqlite3 import IntegrityError
+from typing import Annotated, Any
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
+from fastapi import APIRouter, Body, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from src.agentprobe import __version__, demo_agent, editor, storage
@@ -136,8 +138,62 @@ def replay(id: str):
 
 
 @protected.get("/scenarios")
-def scenarios() -> list[Scenario]:
-    return editor.list_all()
+def scenarios(
+    limit: Annotated[int | None, Query(ge=1)] = None,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[Scenario]:
+    return editor.list_all(limit, offset)
+
+
+@protected.get("/scenarios/{id}")
+def get_scenario(id: str) -> Scenario:
+    item = editor.get(id)
+    if item is None:
+        raise HTTPException(404, "Unknown scenario")
+    return item
+
+
+def validation_errors(exc: ValidationError):
+    return [
+        ".".join(map(str, e["loc"])) + ": " + e["msg"]
+        for e in exc.errors(include_input=False)
+    ]
+
+
+@protected.post("/scenarios/validate")
+def validate_scenario(payload: Annotated[Any, Body()] = None):
+    try:
+        Scenario.model_validate(payload)
+    except ValidationError as exc:
+        return {"valid": False, "errors": validation_errors(exc)}
+    return {"valid": True, "errors": []}
+
+
+@protected.post("/scenarios/import")
+def import_scenarios(payload: list[Any]):
+    created, errors = [], []
+    skipped = 0
+    for index, record in enumerate(payload, 1):
+        try:
+            item = Scenario.model_validate(record)
+            item.id = uuid4().hex
+            created.append(editor.save(item, create=True))
+        except ValidationError as exc:
+            errors.extend(f"Item {index} · {msg}" for msg in validation_errors(exc))
+        except IntegrityError:
+            skipped += 1
+    return {"created": created, "skipped": skipped, "errors": errors}
+
+
+@protected.post("/scenarios/run")
+def run_scenarios(ids: Annotated[list[str], Body(embed=True, max_length=500)]):
+    results = []
+    for id in ids:
+        report = editor.run(id)
+        if report is None:
+            raise HTTPException(404, "Unknown scenario")
+        results.append({"id": id, "verdict": report["verdict"]})
+    return {"results": results}
 
 
 def persist(item, create):

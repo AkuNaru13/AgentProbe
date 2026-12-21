@@ -1,17 +1,26 @@
-import { useEffect, useState } from "react";
-import { display, type Scenario, type Api } from "../scenarios";
+import { useEffect, useState, useRef } from "react";
+import { type Api, type Scenario, type Verdict, display } from "../scenarios";
 function row(): Scenario["steps"][number] {
   return {
     id: crypto.randomUUID(),
     agent_name: "",
     action: "",
     observation: "",
-    error: null,
     expected_verdict: "unknown",
+    error: null,
   };
 }
 function blank(): Scenario {
   return { name: "", description: "", steps: [row()] };
+}
+function download(data: Scenario[]) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+  );
+  a.download = "scenarios.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 export default function ScenarioEditor({
   api,
@@ -21,69 +30,113 @@ export default function ScenarioEditor({
   draft?: Scenario;
 }) {
   const [item, set] = useState(() => draft ?? blank());
+  const [saved, baseline] = useState<Scenario | undefined>(() =>
+    draft ? undefined : item,
+  );
+  const dirty = item !== saved;
+  const [past, history] = useState<Scenario[]>([]);
+  const [future, next] = useState<Scenario[]>([]);
   const [items, list] = useState<Scenario[]>([]);
-  const [error, fail] = useState("");
+  const [selection, select] = useState<number>();
+  const [ids, choose] = useState<string[]>([]);
+  const [results, report] = useState<{ id: string; verdict: Verdict }[]>([]);
+  const [errors, issues] = useState<string[]>([]);
   const [info, note] = useState("");
   const [busy, wait] = useState(false);
-  const [dirty, mark] = useState(!!draft);
+  const file = useRef<HTMLInputElement>(null);
   useEffect(() => {
     let active = true;
     api("/scenarios")
       .then((data) => {
         if (active) list(data);
       })
-      .catch((e) => fail(String(e)));
+      .catch((e) => issues([String(e)]));
     return () => {
       active = false;
     };
   }, [api]);
-  function edit(s: Scenario) {
-    if (dirty && !confirm("Discard unsaved changes?")) return;
+  function reset(s: Scenario) {
     set(s);
-    mark(false);
-    fail("");
+    baseline(s);
+    history([]);
+    next([]);
+    issues([]);
+    select(undefined);
     note("");
-    window.scrollTo(0, 0);
+  }
+  function edit(s: Scenario) {
+    if (!dirty || confirm("Discard unsaved changes?")) {
+      reset(s);
+      window.scrollTo(0, 0);
+    }
   }
   function patch(p: Partial<Scenario>) {
-    mark(true);
+    history([...past.slice(-99), item]);
+    next([]);
+    issues([]);
     note("");
     set({ ...item, ...p });
   }
-  async function perform(fn: () => Promise<void>) {
+  function travel(back: boolean) {
+    const stack = back ? past : future;
+    if (!stack.length) return;
+    set(stack[stack.length - 1]);
+    select(undefined);
+    issues([]);
+    note("");
+    if (back) {
+      history(past.slice(0, -1));
+      next([...future, item]);
+    } else {
+      next(future.slice(0, -1));
+      history([...past, item]);
+    }
+  }
+  function drop(index: number) {
+    patch({ steps: item.steps.filter((_, j) => j !== index) });
+    select(undefined);
+  }
+  async function perform(fn: () => Promise<unknown>) {
+    if (busy) return;
     wait(true);
-    fail("");
+    issues([]);
     note("");
     try {
       await fn();
     } catch (e) {
-      fail(String(e));
+      const message = String(e);
+      issues([
+        message.includes("already exists")
+          ? "name: Name already exists."
+          : message,
+      ]);
     } finally {
       wait(false);
     }
   }
   async function save() {
-    if (
-      !item.name.trim() ||
-      item.steps.some((s) => !s.id.trim() || !s.agent_name.trim())
-    )
-      throw Error("Name, step IDs and agent names are required.");
-    if (new Set(item.steps.map((s) => s.id)).size !== item.steps.length)
-      throw Error("Each step needs a distinct ID.");
-    const data = await api(
+    const result = await api("/scenarios/validate", "POST", item);
+    if (!result.valid) {
+      issues(result.errors);
+      return;
+    }
+    const data: Scenario = await api(
       "/scenarios" + (item.id ? "/" + item.id : ""),
       item.id ? "PUT" : "POST",
       item,
     );
-    list([data, ...items.filter((s) => s.id !== data.id)]);
-    set(data);
-    mark(false);
+    list((old) => [data, ...old.filter((s) => s.id !== data.id)]);
+    reset(data);
+    report([]);
     note("Saved " + data.name);
+    return data;
   }
-  async function run(s: Scenario) {
-    const result = await api("/scenarios/" + s.id + "/run", "POST");
+  async function run(s?: Scenario) {
+    const target = s ?? (dirty || !item.id ? await save() : item);
+    if (!target) return;
+    const result = await api("/scenarios/" + target.id + "/run", "POST");
     note(
-      s.name +
+      target.name +
         " · " +
         result.verdict +
         " · " +
@@ -97,20 +150,181 @@ export default function ScenarioEditor({
     );
   }
   async function remove(s: Scenario) {
-    if (!confirm("Delete “" + s.name + "” permanently?")) return;
+    if (!confirm("Delete " + s.name + " permanently?")) return;
     await api("/scenarios/" + s.id, "DELETE");
     list(items.filter((x) => x.id !== s.id));
-    if (item.id === s.id) {
-      set(blank());
-      mark(false);
-    }
+    choose(ids.filter((id) => id !== s.id));
+    report([]);
+    if (item.id === s.id) reset(blank());
     note("Scenario deleted.");
+  }
+  async function merge(f: File) {
+    if (f.size > 1048576) throw Error("Import exceeds 1 MiB.");
+    let data;
+    try {
+      data = JSON.parse(await f.text());
+    } catch {
+      throw Error("Invalid JSON file.");
+    }
+    if (!Array.isArray(data))
+      throw Error("Expected a JSON array of scenarios.");
+    const result = await api("/scenarios/import", "POST", data);
+    list((old) => [...result.created, ...old]);
+    issues(result.errors);
+    note(
+      "Imported " +
+        result.created.length +
+        " · Skipped duplicates: " +
+        result.skipped,
+    );
+  }
+  async function batch() {
+    report([]);
+    const data = await api("/scenarios/run", "POST", { ids });
+    report(data.results);
+  }
+  useEffect(() => {
+    if (!dirty) return;
+    function unload(e: BeforeUnloadEvent) {
+      e.preventDefault();
+      e.returnValue = true;
+    }
+    window.addEventListener("beforeunload", unload);
+    return () => window.removeEventListener("beforeunload", unload);
+  }, [dirty]);
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (e.isComposing) return;
+      const k = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && k === "s") {
+        e.preventDefault();
+        void perform(save);
+      }
+      if (busy) return;
+      if ((e.ctrlKey || e.metaKey) && (k === "z" || k === "y")) {
+        e.preventDefault();
+        travel(k === "z" && !e.shiftKey);
+      }
+      if (
+        k === "delete" &&
+        selection !== undefined &&
+        item.steps.length > 1 &&
+        !(
+          e.target instanceof Element &&
+          e.target.matches(
+            "textarea,select,input:not([type=radio]),[contenteditable]",
+          )
+        )
+      ) {
+        e.preventDefault();
+        drop(selection);
+      }
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
+  function issue(path: string) {
+    return errors.find((e) => e.startsWith(path + ":"))?.slice(path.length + 2);
   }
   return (
     <>
       <h1>Scenario editor</h1>
+      {dirty && (
+        <p data-unsaved className="unknown p-3 rounded-lg">
+          Unsaved changes · Run saves edits first.
+        </p>
+      )}
+      <fieldset disabled={busy} className="panel p-3 flex flex-wrap gap-2">
+        <legend className="sr-only">Scenario toolbar</legend>
+        <button
+          className="btn btn-primary"
+          onClick={() => perform(() => run())}
+        >
+          Run
+        </button>
+        <button className="btn" onClick={() => perform(save)}>
+          Save
+        </button>
+        <button
+          className="btn btn-ghost"
+          disabled={!past.length}
+          onClick={() => travel(true)}
+        >
+          Undo
+        </button>
+        <button
+          className="btn btn-ghost"
+          disabled={!future.length}
+          onClick={() => travel(false)}
+        >
+          Redo
+        </button>
+        <button
+          className="btn"
+          disabled={!item.id || dirty}
+          title="Save before exporting"
+          onClick={() => download([item])}
+        >
+          Export JSON
+        </button>
+        <button className="btn" onClick={() => file.current?.click()}>
+          Import JSON
+        </button>
+        <input
+          hidden
+          ref={file}
+          aria-label="Scenario JSON file"
+          type="file"
+          accept=".json"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) void perform(() => merge(f));
+          }}
+        />
+        <button
+          className="btn text-rose-800 ml-auto"
+          disabled={!item.id}
+          onClick={() => perform(() => remove(item))}
+        >
+          Delete
+        </button>
+      </fieldset>
+      {errors.length > 0 && (
+        <p
+          role="alert"
+          className="fail p-3 whitespace-pre-wrap max-h-44 overflow-auto"
+        >
+          {errors.join("\n")}
+        </p>
+      )}
+      <output className="block break-words">{info}</output>
+      {!!results.length && (
+        <section className="panel pad">
+          <h2>Batch results · {results.length}</h2>
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              {results.map((r) => (
+                <tr key={r.id}>
+                  <td>{items.find((s) => s.id === r.id)?.name}</td>
+                  <td>
+                    <span className={"badge " + r.verdict}>{r.verdict}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
       <div className="grid gap-6 lg:grid-cols-[1fr_310px] items-start">
         <form
+          noValidate
           className="panel pad"
           onSubmit={(e) => {
             e.preventDefault();
@@ -132,11 +346,12 @@ export default function ScenarioEditor({
               Scenario name
               <input
                 required
-                maxLength={150}
                 className="input"
+                aria-invalid={!!issue("name")}
                 value={item.name}
                 onChange={(e) => patch({ name: e.target.value })}
               />
+              {issue("name") && <small>{issue("name")}</small>}
             </label>
             <label>
               Description (optional)
@@ -165,25 +380,34 @@ export default function ScenarioEditor({
                   className="rounded-xl bg-slate-50 border border-slate-200 p-4 grid gap-3 sm:grid-cols-2 min-w-0"
                 >
                   <legend className="font-semibold">Step {i + 1}</legend>
-                  <label>
-                    Step ID
+                  <label className="sm:col-span-2 !flex items-center">
                     <input
-                      className="input font-mono text-xs"
-                      required
-                      maxLength={128}
-                      value={s.id}
-                      onChange={(e) => change("id", e.target.value)}
+                      type="radio"
+                      name="active"
+                      className="radio !w-4 h-4"
+                      checked={selection === i}
+                      onChange={() => select(i)}
                     />
+                    Select row {i + 1}
                   </label>
-                  <label>
-                    Agent name
-                    <input
-                      className="input"
-                      required
-                      value={s.agent_name}
-                      onChange={(e) => change("agent_name", e.target.value)}
-                    />
-                  </label>
+                  {(["id", "agent_name"] as const).map((k) => {
+                    const error =
+                      issue("steps." + i + "." + k) ??
+                      (k === "id" ? issue("steps") : undefined);
+                    return (
+                      <label key={k}>
+                        {k === "id" ? "Step ID" : "Agent name"}
+                        <input
+                          className="input"
+                          required
+                          aria-invalid={!!error}
+                          value={s[k]}
+                          onChange={(e) => change(k, e.target.value)}
+                        />
+                        {error && <small>{error}</small>}
+                      </label>
+                    );
+                  })}
                   {(["action", "observation"] as const).map((k) => (
                     <label key={k}>
                       {k === "action" ? "Action" : "Observation"}
@@ -217,9 +441,7 @@ export default function ScenarioEditor({
                     type="button"
                     disabled={item.steps.length === 1}
                     className="btn btn-ghost self-end justify-self-end"
-                    onClick={() =>
-                      patch({ steps: item.steps.filter((_, j) => i !== j) })
-                    }
+                    onClick={() => drop(i)}
                   >
                     Remove row
                   </button>
@@ -240,18 +462,49 @@ export default function ScenarioEditor({
         </form>
         <aside className="space-y-3 lg:sticky lg:top-5">
           <h2>Saved scenarios · {items.length}</h2>
-          {error && (
-            <p className="fail p-3" role="alert">
-              {error}
-            </p>
-          )}
-          <output className="break-words">
-            {info}
-          </output>
+          <div className="flex gap-2 flex-wrap">
+            <button
+              disabled={busy || !ids.length}
+              className="btn btn-sm btn-primary"
+              onClick={() => perform(batch)}
+            >
+              Batch Run ({ids.length})
+            </button>
+            <button
+              disabled={busy || !ids.length}
+              className="btn btn-sm"
+              onClick={() => download(items.filter((s) => ids.includes(s.id!)))}
+            >
+              Export selected as JSON
+            </button>
+            <button
+              disabled={busy}
+              className="btn btn-sm"
+              onClick={() => file.current?.click()}
+            >
+              Import from JSON
+            </button>
+          </div>
           {!items.length && <p>Saved scenarios will appear here.</p>}
           {items.map((s) => (
             <article className="panel p-4 space-y-3" key={s.id}>
-              <h3 className="font-semibold break-words">{s.name}</h3>
+              <label className="!flex items-center break-all">
+                <input
+                  type="checkbox"
+                  className="checkbox !w-5 h-5"
+                  disabled={busy}
+                  checked={ids.includes(s.id!)}
+                  onChange={(e) => {
+                    choose(
+                      e.target.checked
+                        ? [...ids, s.id!]
+                        : ids.filter((id) => id !== s.id),
+                    );
+                    report([]);
+                  }}
+                />
+                {s.name}
+              </label>
               <p className="text-sm">{s.steps.length} steps</p>
               <div className="flex gap-2 flex-wrap">
                 <button

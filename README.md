@@ -17,11 +17,36 @@ A rename is planned before wider release. See [contribution instructions](CONTRI
 
 Test recorded agent actions locally. Run a synthetic order cancellation, inspect the evidence behind a verdict, replay the recorded steps and export JSON or CSV. This independent project shares a working name with another product. Use this checkout.
 
-## Scenario editor
+## Interactive scenario editor
+
+Open [Scenarios](http://localhost:5173/scenarios). The toolbar lets you **Run**, **Save**, **Delete**, **Export JSON** and **Import JSON**. Save validates the draft before creating or updating it. Run saves changes first. Delete permanently removes the saved scenario after confirmation. A banner and navigation prompt help prevent losing unsaved edits.
+
+- **Ctrl/Cmd+S** saves. **Ctrl/Cmd+Z** undoes an edit. **Ctrl/Cmd+Shift+Z** or **Ctrl/Cmd+Y** redoes it. History keeps up to 100 edits and resets after saving or changing records.
+- Select a step with its radio button and press **Delete** to remove the row. The last row stays in place. Text fields keep their normal Delete behavior.
+- Select saved scenarios with the checkboxes and choose **Batch Run** for an ordered summary of up to 500 verdicts. Each saved recording uses the same observation checks as a single run.
+- **Export JSON** downloads a saved scenario. **Export selected as JSON** downloads all checked scenarios. Both produce an array with steps. Review free text before sharing.
+- **Import from JSON** accepts a JSON array up to 1 MiB. Valid entries get fresh IDs. Duplicate names are skipped, including case and surrounding whitespace variants. Rename a modified export to add a copy. Invalid entries show item and field errors.
+
+Install the current SDK with `pip install ./src/sdk` and set `API_TOKEN` in the client shell to the same value as the API.
+
+```python
+import os
+from agentprobe_sdk import AgentProbeClient
+
+client = AgentProbeClient(api_key=os.environ["API_TOKEN"])
+page = client.list_scenarios(limit=20, offset=0)
+if page:
+    print(client.get_scenario(page[0]["id"]))
+    print(client.run_scenarios([s["id"] for s in page]))
+```
+
+For an additional ESLint accessibility pass, install isolated development tools with `npm install --prefix build/a11y --ignore-scripts --no-save eslint@9 eslint-plugin-jsx-a11y @typescript-eslint/parser@8`. Then `make lint` includes the editor check alongside Ruff and Oxlint. Inter is served locally under the [SIL Open Font License](frontend/public/fonts/OFL.txt).
+
+### Importing traces and comparing recordings
 
 After [Compose startup](#quick-start-with-docker-compose), open the following local pages. Set `API_TOKEN` in the ignored root `.env` before starting Compose, then enter the same key in the dashboard. The browser keeps it in memory only.
 
-- [Scenarios](http://localhost:5173/scenarios) lets you add steps, edit IDs, save, run and delete fixtures. Names are unique after trimming and case folding. Saving persists masked JSON in SQLite. Unsaved drafts disappear on navigation.
+- [Scenarios](http://localhost:5173/scenarios) lets you add steps, edit IDs, save, run and delete fixtures. Names are unique after trimming and case folding. Saving persists masked JSON in SQLite. Unsaved drafts stay in memory only.
 - [Import trace](http://localhost:5173/import) accepts [the sample recording](data/demos/order_cancel.json). Validate stores the masked trace and previews the stored fields. Reusing an ID returns a conflict. Review free text for secrets first. A response of pass, fail or unknown initializes the expected verdict. Other responses are preserved in the description with unknown selected.
 - [Compare](http://localhost:5173/diff) aligns steps by ID. Identical steps pass, changed values or order fail, and a missing step makes the comparison unknown. Create a draft from changed rows and review it before saving.
 

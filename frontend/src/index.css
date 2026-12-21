@@ -96,3 +96,14 @@ main textarea {
     transition: none;
   }
 }
+main [aria-invalid="true"] {
+  border: 2px solid #ab1835;
+}
+main label small {
+  color: #991b36;
+  font-size: 0.85rem;
+}
+main :is(input, select, textarea, button, a):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
