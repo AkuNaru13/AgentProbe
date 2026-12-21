@@ -3,7 +3,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&label=CI)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.13-blue)
 [![Docker build and CI](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&label=Docker%20build)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
-![License](https://img.shields.io/badge/license-unspecified-lightgrey)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A rename is planned before wider release. See [contribution instructions](CONTRIBUTING.md).
 
