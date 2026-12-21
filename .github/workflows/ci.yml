@@ -41,7 +41,9 @@ jobs:
           api=$(docker compose images -q agentprobe)
           size=$(docker image inspect "$api" --format '{{.Size}}')
           echo "Compose image size: $size bytes"
-          test "$size" = "$(docker image inspect agentprobe:test --format '{{.Size}}')"
+          test "$size" -lt 150000000
+          layers() { docker image inspect "$1" --format '{{json .RootFS.Layers}}'; }
+          test "$(layers "$api")" = "$(layers agentprobe:test)"
           curl -fsS http://localhost:8000/health | grep -q '"ok":true'
           curl -fsS http://localhost:8000/docs | grep -qi swagger
           curl -fsS --retry 30 --retry-all-errors --retry-delay 2 -H 'X-API-KEY: dev-secret-token' http://localhost:5173/api/traces
