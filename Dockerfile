@@ -6,7 +6,8 @@ WORKDIR /build
 COPY requirements.txt src/sdk/pyproject.toml ./
 RUN pip wheel --no-cache-dir -c requirements.txt -w /wheels fastapi uvicorn regex \
     && pip install --no-index --find-links=/wheels --no-compile --no-cache-dir \
-       -c requirements.txt fastapi uvicorn regex
+       -c requirements.txt fastapi uvicorn regex \
+    && python -m pip uninstall -y pip
 
 FROM python:3.13-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1

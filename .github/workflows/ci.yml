@@ -25,12 +25,12 @@ jobs:
         run: |
           docker run -d -p 127.0.0.1:8000:8000 -e API_TOKEN=ci-docker-token --name ap-test agentprobe:test
           trap 'docker logs ap-test; docker rm -f ap-test' EXIT
-          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health | grep -q '"ok":true'
+          bytes=$(docker image inspect agentprobe:test --format '{{.Size}}')
+          echo "Image size: $bytes bytes"
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 http://127.0.0.1:8000/health | grep -q '"ok":true'
           curl -fsS -H 'X-API-KEY: ci-docker-token' -H 'Content-Type: application/json' \
             -d '{"id":"test","name":"smoke","steps":[{"id":"1","agent_name":"test","action":"noop","observation":"ok"}],"final_response":"ok"}' \
             http://127.0.0.1:8000/traces | grep -q '"id":"test"'
-          bytes=$(docker image inspect agentprobe:test --format '{{.Size}}')
-          echo "Image size: $bytes bytes"
           test "$bytes" -lt 150000000
 
   frontend:
