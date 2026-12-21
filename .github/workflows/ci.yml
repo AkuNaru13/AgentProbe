@@ -1,28 +1,60 @@
-name: Local-first checks
-on: [push, pull_request]
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
+
 jobs:
-  test:
+  backend:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - run: python -m pip install fastapi sqlmodel pytest httpx uvicorn ruff regex pip-audit
+          cache: pip
+      - run: pip install -r requirements.txt ruff pip-audit
       - run: ruff check .
-      - run: python -m pytest tests/unit tests/integration tests/security
+      - run: python scripts/audit.py
+      - run: pytest tests/unit tests/integration tests/security -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '26'
-      - run: npm ci --ignore-scripts && npm run lint && npm run build
-        working-directory: frontend
-      - run: pip-audit
-        continue-on-error: true
-      - run: npm audit
-        working-directory: frontend
-        continue-on-error: true
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm audit --audit-level=high
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          if-no-files-found: error
+          retention-days: 1
+
+  smoke:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: |
+          uvicorn src.api.main:app --host 127.0.0.1 --port 8000 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          pytest tests/e2e/smoke.py -q

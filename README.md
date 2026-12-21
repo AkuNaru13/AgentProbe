@@ -1,10 +1,16 @@
 # AgentProbe · v0.1.0
 
+[![CI](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&label=CI)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.13-blue)
+![License](https://img.shields.io/badge/license-unspecified-lightgrey)
+
+A rename is planned before wider release. See [contribution instructions](CONTRIBUTING.md).
+
 Test recorded agent actions locally. Run a synthetic order cancellation, inspect the evidence behind a verdict, replay the recorded steps and export JSON or CSV. This independent project shares a working name with another product. Use this checkout.
 
 ## Windows quickstart
 
-From the project root in PowerShell with Python 3.13 and Node 26, install once.
+From the project root in PowerShell with Python 3.13 and Node 22, install once.
 
 ```powershell
 python -m venv .venv
