@@ -1,18 +1,18 @@
 import json
 import sys
 
+from agentprobe_sdk import AgentProbeClient
 from fastapi.testclient import TestClient
 
 from src.agentprobe.demo_agent import run
 from src.api.main import app
 from src.cli.__main__ import main
-from src.sdk.client import AgentProbeClient
 
 
 def test_client(monkeypatch):
     c = TestClient(app)
     monkeypatch.setattr(
-        "src.sdk.client.httpx.request",
+        "agentprobe_sdk.client.httpx.request",
         lambda method, url, **kw: c.request(
             method, url, headers=kw["headers"], json=kw.get("json")
         ),

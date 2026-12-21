@@ -15,3 +15,6 @@ data/*
 data/demos/*
 !data/demos/order_cancel.json
 .ruff_cache/
+build/
+*.egg-info/
+.eggs/

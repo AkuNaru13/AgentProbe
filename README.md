@@ -8,6 +8,10 @@ A rename is planned before wider release. See [contribution instructions](CONTRI
 
 Test recorded agent actions locally. Run a synthetic order cancellation, inspect the evidence behind a verdict, replay the recorded steps and export JSON or CSV. This independent project shares a working name with another product. Use this checkout.
 
+## SDK
+
+Install the [MIT-licensed Python SDK](src/sdk/README.md) from this checkout with `pip install ./src/sdk`. The future package command is `pip install agentprobe-sdk`. No official index release yet.
+
 ## Authentication
 
 Send the X-API-KEY header for all trace and scenario requests, including reads and replay. Health and OpenAPI metadata remain public. Missing or incorrect keys return 401. The default dev-secret-token is public and intended only for local development.

@@ -1,19 +1,28 @@
-# Local Python SDK
-Run from the project root with the API running. HTTPX is required. Duplicate IDs raise an HTTP status error.
+# AgentProbe Python SDK
+
+Requires Python 3.10+ and a running AgentProbe API. From the repository root, install with `pip install ./src/sdk`. Use `pip install agentprobe-sdk` only after an official index release.
+
+## Quickstart
 
 ```python
-import json
-from pathlib import Path
-from src.sdk.client import AgentProbeClient
+import os
+from uuid import uuid4
 
-client = AgentProbeClient()
-trace = json.loads(Path("data/demos/order_cancel.json").read_text())
+from agentprobe_sdk import AgentProbeClient
+
+client = AgentProbeClient(api_key=os.getenv("API_TOKEN", "dev-secret-token"))
+trace = {
+    "id": uuid4().hex,
+    "name": "Order status",
+    "steps": [{"id": "lookup", "agent_name": "Orders",
+               "action": "Check status", "observation": "Cancelled"}],
+    "final_response": "Cancelled",
+}
 key = client.upload_trace(trace)["id"]
-print(
-    client.run_assertion(
-        key, [{"path": "final_response", "op": "eq", "value": "Cancelled"}]
-    )
-)
-print(client.get_trace(key))
-print(client.list_traces())
+rules = [{"path": "final_response", "op": "eq", "value": "Cancelled"}]
+print(client.run_assertion(key, rules)["verdict"])
 ```
+
+## Authentication
+
+The client sends `X-API-KEY` to `http://127.0.0.1:8000` by default. Set `API_TOKEN` in both shells before starting the server and running this example. The public fallback `dev-secret-token` is for local development only.
