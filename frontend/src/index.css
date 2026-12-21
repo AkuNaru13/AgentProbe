@@ -107,3 +107,11 @@ main :is(input, select, textarea, button, a):focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
+
+main input[type="file"]:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+main input[type="file"][aria-invalid="true"] {
+  border: 2px solid #991b36;
+}

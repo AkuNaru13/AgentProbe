@@ -12,7 +12,7 @@ const lint = new ESLint({
     rules: plugin.configs.recommended.rules,
   },
 });
-lint.lintFiles(["frontend/src/App.tsx", "frontend/src/pages/ScenarioEditor.tsx"]).then(async results => {
+lint.lintFiles(["frontend/src/App.tsx", "frontend/src/pages/ScenarioEditor.tsx","frontend/src/pages/TraceImporter.tsx"]).then(async results => {
   console.log((await lint.loadFormatter("stylish")).format(results) || "JSX accessibility checks passed.");
   if (results.some(result => result.messages.length)) process.exitCode = 1;
 });

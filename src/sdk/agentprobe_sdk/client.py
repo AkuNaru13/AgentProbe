@@ -2,6 +2,8 @@ from urllib.parse import quote
 
 import httpx
 
+from .csv_import import parse_csv
+
 
 class AgentProbeClient:
     def __init__(
@@ -24,6 +26,13 @@ class AgentProbeClient:
 
     def upload_trace(self, trace: dict) -> dict:
         return self._request("POST", "/traces", json=trace)
+
+    def validate_trace(self, trace: dict) -> dict:
+        return self._request("POST", "/traces/validate", json=trace)
+
+    def import_trace_csv(self, csv_text: str) -> dict:
+        """Inspect CSV rows offline without uploading or saving a trace."""
+        return parse_csv(csv_text)[0]
 
     def list_traces(self) -> list[dict]:
         return self._request("GET", "/traces")

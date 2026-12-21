@@ -17,6 +17,38 @@ A rename is planned before wider release. See [contribution instructions](CONTRI
 
 Test recorded agent actions locally. Run a synthetic order cancellation, inspect the evidence behind a verdict, replay the recorded steps and export JSON or CSV. This independent project shares a working name with another product. Use this checkout.
 
+## Trace import
+
+Open [Import trace](http://localhost:5173/import), select JSON or CSV and choose a UTF-8 file. **Validate only – don’t save** is on by default. Validate sends data to the local authenticated API. Inspect the masked preview and row errors, then choose one of these actions.
+
+- **Discard preview** clears the selected file and report without deleting saved data.
+- **Create Scenario from Trace** opens an unsaved draft. Save explicitly before running it. No trace upload is required.
+- Clear the checkbox and select **Save trace** to persist a validated recording. Reusing a trace ID returns a conflict. Validation checks content without querying the database.
+
+Try the [sample JSON](data/demos/order_cancel.json). CSV accepts these five columns in order, with or without the header.
+
+```csv
+step_id,agent_name,action,observation,expected_verdict
+,Orders,"Check ownership, then report",pass,pass
+cancel,Orders,Cancel order,Cancelled,unknown
+```
+
+Blank IDs receive UUIDs. Other columns are required. Use unique IDs and pass, fail or unknown. Error numbers count data records starting at one. Invalid rows block saving the entire file. Expectations are stored in metadata and copied to individual draft steps. CSV has no final response. JSON objects or arrays in CSV action and observation cells receive the same key-based masking as JSON traces. Check free text manually before sending. The API caps requests at 1 MiB and normalized traces at 100 KiB.
+
+Authenticated `POST /traces/validate` accepts a trace and returns `valid`, `redacted` and `errors`. For CSV, use `POST /traces/validate?csv=true` with `{"csv_text":"..."}` for additional row counts. The SDK CSV method checks rows offline. It does not upload or enforce the aggregate server limit.
+
+```python
+import json
+import os
+from pathlib import Path
+from agentprobe_sdk import AgentProbeClient
+
+client = AgentProbeClient(api_key=os.getenv("API_TOKEN", "dev-secret-token"))
+trace = json.loads(Path("data/demos/order_cancel.json").read_text())
+print(client.validate_trace(trace)["valid"])
+print(client.import_trace_csv(",Orders,Check ownership,pass,pass"))
+```
+
 ## Interactive scenario editor
 
 Open [Scenarios](http://localhost:5173/scenarios). The toolbar lets you **Run**, **Save**, **Delete**, **Export JSON** and **Import JSON**. Save validates the draft before creating or updating it. Run saves changes first. Delete permanently removes the saved scenario after confirmation. A banner and navigation prompt help prevent losing unsaved edits.
@@ -47,7 +79,7 @@ For an additional ESLint accessibility pass, install isolated development tools 
 After [Compose startup](#quick-start-with-docker-compose), open the following local pages. Set `API_TOKEN` in the ignored root `.env` before starting Compose, then enter the same key in the dashboard. The browser keeps it in memory only.
 
 - [Scenarios](http://localhost:5173/scenarios) lets you add steps, edit IDs, save, run and delete fixtures. Names are unique after trimming and case folding. Saving persists masked JSON in SQLite. Unsaved drafts stay in memory only.
-- [Import trace](http://localhost:5173/import) accepts [the sample recording](data/demos/order_cancel.json). Validate stores the masked trace and previews the stored fields. Reusing an ID returns a conflict. Review free text for secrets first. A response of pass, fail or unknown initializes the expected verdict. Other responses are preserved in the description with unknown selected.
+- [Import trace](http://localhost:5173/import) previews JSON or CSV before saving. See [Trace import](#trace-import).
 - [Compare](http://localhost:5173/diff) aligns steps by ID. Identical steps pass, changed values or order fail, and a missing step makes the comparison unknown. Create a draft from changed rows and review it before saving.
 
 Run checks recorded observations without executing actions. An error gives fail. A literal verdict or an observation object with a verdict field supplies the observed result. Other evidence is unknown. Unknown takes priority over fail. The separate matched flag reports whether each observed result agrees with its expectation. Running a draft saved from a comparison checks its observations, not a fresh comparison.

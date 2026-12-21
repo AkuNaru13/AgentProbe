@@ -16,6 +16,7 @@ from src.agentprobe.execution import execute_trace
 from src.agentprobe.models import Trace, redact_secrets
 from src.agentprobe.replay import replay_trace
 from src.agentprobe.scenario import ScenarioMismatchError, run_scenario
+from src.sdk.agentprobe_sdk.csv_import import parse_csv
 
 app = FastAPI(title="AgentProbe", version=__version__, docs_url="/docs", redoc_url=None)
 app.add_middleware(
@@ -91,13 +92,54 @@ def load(id):
     return t.model_dump()
 
 
+def inspect_trace(payload):
+    if not isinstance(payload, dict) or payload.get("allow_empty"):
+        raise ValueError("Expected a trace object with at least one step")
+    trace = Trace.model_validate(redact_secrets(payload))
+    execute_trace(trace)
+    return trace
+
+
+@protected.post("/traces/validate")
+def validate_trace(payload: Annotated[Any, Body()] = None, csv: bool = False):
+    errors = []
+    extra = {}
+    preview = {}
+    try:
+        if csv:
+            if not isinstance(payload, dict) or not isinstance(
+                payload.get("csv_text"), str
+            ):
+                raise ValueError("Expected csv_text")
+            summary, steps, verdicts = parse_csv(payload["csv_text"])
+            errors.extend(summary["errors"])
+            extra["counts"] = {k: summary[k] for k in ("rows", "valid", "invalid")}
+            payload = {
+                "id": uuid4().hex,
+                "name": "CSV import " + uuid4().hex[:8],
+                "steps": steps,
+                "final_response": None,
+                "metadata": {"expected_verdicts": verdicts},
+            }
+            if not steps:
+                return {"valid": False, "redacted": {}, "errors": errors, **extra}
+        trace = inspect_trace(payload)
+        preview = trace.model_dump()
+        # Validation is not execution history. Do not synthesize capture times.
+        preview["metadata"] = redact_secrets(payload.get("metadata", {}))
+    except ValidationError as exc:
+        errors.extend(validation_errors(exc))
+    except RecursionError:
+        errors.append("Trace nesting exceeds the supported limit")
+    except ValueError as exc:
+        errors.append(str(exc))
+    return {"valid": not errors, "redacted": preview, "errors": errors, **extra}
+
+
 @protected.post("/traces", status_code=201)
 def upload(trace: dict):
     try:
-        if trace.get("allow_empty"):
-            raise ValueError
-        t = Trace.model_validate(redact_secrets(trace))
-        execute_trace(t)
+        t = inspect_trace(trace)
         return {"id": storage.save_trace(t).id}
     except IntegrityError:
         raise HTTPException(409, "Duplicate ID")

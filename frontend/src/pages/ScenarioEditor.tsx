@@ -231,13 +231,17 @@ export default function ScenarioEditor({
       <h1>Scenario editor</h1>
       {dirty && (
         <p data-unsaved className="unknown p-3 rounded-lg">
-          Unsaved changes · Run saves edits first.
+          Unsaved changes ·{" "}
+          {draft && !item.id
+            ? "Save this draft before running."
+            : "Run saves edits first."}
         </p>
       )}
       <fieldset disabled={busy} className="panel p-3 flex flex-wrap gap-2">
         <legend className="sr-only">Scenario toolbar</legend>
         <button
           className="btn btn-primary"
+          disabled={!!draft && !item.id}
           onClick={() => perform(() => run())}
         >
           Run

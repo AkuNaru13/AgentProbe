@@ -61,10 +61,40 @@ def main():
         page.get_by_role("button", name="Delete", exact=True).click()
         expect(page.locator("output")).to_contain_text("deleted")
         page.get_by_role("link", name="Import trace").click()
+        before = sdk.list_traces()
+        assert sdk.import_trace_csv(",Orders,check,ok,pass")["valid"] == 1
+        page.get_by_role("button", name="CSV", exact=True).click()
+        upload = page.locator("input[type=file]")
+        valid_csv = b",Orders,check,ok,fail"
+        for content in [valid_csv + b"\n2,Orders,check,ok,invalid", valid_csv]:
+            upload.set_input_files(
+                {"name": "steps.csv", "mimeType": "text/csv", "buffer": content}
+            )
+            page.get_by_role("button", name="Validate", exact=True).click()
+            expect(page.locator("table tbody tr")).to_have_count(1)
+            if content != valid_csv:
+                expect(page.get_by_role("alert")).to_contain_text("Row 2")
+                expect(page.get_by_text("Create Scenario from Trace")).to_have_count(0)
+                page.get_by_text("Discard preview").click()
+        expect(page.get_by_text("Validated · Not saved")).to_be_visible()
+        saved_cases = sdk.list_scenarios()
+        page.get_by_text("Create Scenario from Trace").click()
+        expect(page.get_by_label("Expected verdict")).to_have_value("fail")
+        assert sdk.list_traces() == before and sdk.list_scenarios() == saved_cases
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.get_by_role("link", name="Import trace").click()
         page.locator("input[type=file]").set_input_files(
             Path("data/demos/order_cancel.json")
         )
         page.get_by_role("button", name="Validate").click()
+        expect(page.get_by_text("Validated · Not saved")).to_be_visible()
+        assert sdk.list_traces() == before
+        assert sdk.validate_trace(
+            json.loads(Path("data/demos/order_cancel.json").read_text())
+        )["valid"]
+        page.get_by_role("checkbox").uncheck()
+        page.get_by_role("button", name="Save trace").click()
+        expect(page.locator("output")).to_have_text("Saved")
         page.get_by_role("button", name="Create Scenario from Trace").click()
         expect(page.get_by_role("textbox", name="Action")).to_have_count(3)
         page.get_by_text("Save scenario").click()

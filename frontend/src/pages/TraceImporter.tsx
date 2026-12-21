@@ -1,6 +1,27 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Trace } from "./TraceViewer";
-import { display, imported, type Api, type Draft } from "../scenarios";
+import {
+  display,
+  imported,
+  type Api,
+  type Draft,
+  type Verdict,
+} from "../scenarios";
+
+type Preview = Trace & { metadata: { expected_verdicts?: Verdict[] } };
+type Report = {
+  valid: boolean;
+  redacted: Preview;
+  errors: string[];
+  counts?: { rows: number; valid: number; invalid: number };
+};
+
+function masked(value: unknown): number {
+  if (value === "[REDACTED]") return 1;
+  if (!value || typeof value !== "object") return 0;
+  return Object.values(value).reduce<number>((sum, v) => sum + masked(v), 0);
+}
+
 export default function TraceImporter({
   api,
   create,
@@ -8,19 +29,46 @@ export default function TraceImporter({
   api: Api;
   create: Draft;
 }) {
+  const [format, choose] = useState("JSON");
+  const input = useRef<HTMLInputElement>(null);
   const [file, pick] = useState<File>();
-  const [trace, show] = useState<Trace>();
+  const [dry, toggle] = useState(true);
+  const [report, show] = useState<Report>();
+  const [saved, mark] = useState(false);
   const [error, fail] = useState("");
   const [busy, wait] = useState(false);
+  const csv = format === "CSV";
+  const trace = report?.redacted?.steps ? report.redacted : undefined;
+  const problems = error ? [error] : (report?.errors ?? []);
+  function reset(f?: File) {
+    pick(f);
+    show(undefined);
+    mark(false);
+    fail("");
+  }
   async function validate() {
     if (!file) return;
     wait(true);
     fail("");
     try {
       if (file.size > 1048576) throw Error("File exceeds 1 MiB.");
-      const data = JSON.parse(await file.text());
-      const { id } = await api("/traces", "POST", data);
-      show(await api("/traces/" + id));
+      let result = report;
+      if (!result?.valid) {
+        const text = await file.text();
+        const data = csv ? { csv_text: text } : JSON.parse(text);
+        if (!csv && (!data || typeof data !== "object" || Array.isArray(data)))
+          throw Error("Expected a JSON trace object.");
+        result = (await api(
+          "/traces/validate" + (csv ? "?csv=true" : ""),
+          "POST",
+          data,
+        )) as Report;
+        show(result);
+      }
+      if (result.valid && !dry) {
+        await api("/traces", "POST", result.redacted);
+        mark(true);
+      }
     } catch (e) {
       fail(
         e instanceof SyntaxError
@@ -31,61 +79,207 @@ export default function TraceImporter({
       wait(false);
     }
   }
+  function draft() {
+    if (!trace || !report?.valid) return;
+    const item = imported(trace);
+    if (csv) {
+      item.description = "Imported from CSV";
+      item.steps.forEach((s, i) => {
+        s.expected_verdict = trace.metadata.expected_verdicts?.[i] ?? "unknown";
+      });
+    }
+    create(item);
+  }
   return (
     <>
       <h1>Import a trace</h1>
       <section className="panel pad space-y-5">
-        <p>
-          Validate saves the masked recording in local history. Review free text
-          for secrets before uploading.
-        </p>
-        <label>
-          Trace JSON
-          <input
-            type="file"
-            accept=".json"
-            className="file-input w-full"
-            disabled={busy}
-            onChange={(e) => {
-              pick(e.target.files?.[0]);
-              show(undefined);
-              fail("");
-            }}
-          />
-        </label>
-        <button
-          className="btn btn-primary"
-          disabled={!file || busy || !!trace}
-          onClick={validate}
-        >
-          Validate
-        </button>
-        {error && (
-          <p role="alert" className="fail p-3">
-            {error}
+        <fieldset disabled={busy} className="space-y-4 min-w-0">
+          <legend className="font-semibold mb-2">File type</legend>
+          <div className="join">
+            {["JSON", "CSV"].map((type) => (
+              <button
+                key={type}
+                type="button"
+                aria-pressed={type === format}
+                className={
+                  "btn join-item " + (type === format ? "btn-primary" : "")
+                }
+                onClick={() => {
+                  if (format !== type) {
+                    choose(type);
+                    reset();
+                  }
+                }}
+              >
+                {type}
+              </button>
+            ))}
+          </div>
+          {csv ? (
+            <p>
+              Optional header ·{" "}
+              <code>
+                step_id,agent_name,action,observation,expected_verdict
+              </code>
+              <br />
+              Leave step IDs blank to generate them. Use pass, fail or unknown.
+            </p>
+          ) : (
+            <p>
+              Choose a JSON recording with ordered steps and a final response.
+            </p>
+          )}
+          <label>
+            Trace {format}
+            <input
+              key={format}
+              ref={input}
+              type="file"
+              accept={csv ? ".csv" : ".json"}
+              className="file-input w-full"
+              aria-invalid={!!problems.length}
+              onChange={(e) => reset(e.target.files?.[0])}
+            />
+          </label>
+          <label className="!flex items-center">
+            <input
+              type="checkbox"
+              className="checkbox !w-5 h-5"
+              checked={dry}
+              disabled={saved}
+              onChange={(e) => {
+                toggle(e.target.checked);
+                fail("");
+              }}
+            />
+            Validate only – don’t save
+          </label>
+          <p className="text-sm text-slate-600">
+            Review free text for secrets before sending. Only matching keys are
+            masked.
           </p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              className="btn btn-primary"
+              disabled={!file || saved || !!(dry && report?.valid)}
+              onClick={validate}
+            >
+              {dry
+                ? "Validate"
+                : report?.valid
+                  ? "Save trace"
+                  : "Validate and save"}
+            </button>
+            {file && (
+              <button
+                className="btn"
+                onClick={() => {
+                  reset();
+                  toggle(true);
+                  if (input.current) input.current.value = "";
+                }}
+              >
+                Discard preview
+              </button>
+            )}
+          </div>
+        </fieldset>
+        {problems.length > 0 && (
+          <div
+            role="alert"
+            className="fail rounded-lg p-4 max-h-52 overflow-auto"
+          >
+            <ul>
+              {problems.map((e, i) => (
+                <li key={i}>{e}</li>
+              ))}
+            </ul>
+          </div>
         )}
       </section>
-      {trace && (
+      {report && (
         <section className="panel pad space-y-4">
-          <h2>Validated · {trace.id}</h2>
-          <p>
-            {trace.steps.length} steps · Final response:{" "}
-            {display(trace.final_response)}
-          </p>
-          <p>
-            Masked fields:{" "}
-            {JSON.stringify(trace).split("[REDACTED]").length - 1}
-          </p>
-          <pre className="max-h-80 overflow-auto bg-slate-50 p-4">
-            {JSON.stringify(trace, null, 2)}
-          </pre>
-          <button
-            className="btn btn-primary"
-            onClick={() => create(imported(trace))}
-          >
-            Create Scenario from Trace
-          </button>
+          <h2>
+            <output>
+              {saved
+                ? "Saved"
+                : report.valid
+                  ? "Validated · Not saved"
+                  : "Invalid · Not saved"}
+            </output>
+          </h2>
+          {report.counts && (
+            <p>
+              {report.counts.rows} rows · {report.counts.valid} valid ·{" "}
+              {report.counts.invalid} invalid
+            </p>
+          )}
+          {trace && (
+            <>
+              <p className="break-all">
+                <code>{trace.id}</code> · {trace.steps.length} steps · Masked
+                fields: {masked(trace)}
+              </p>
+              {!csv && (
+                <p className="break-words">
+                  Final response: {display(trace.final_response)}
+                </p>
+              )}
+              {csv ? (
+                <div className="overflow-auto max-h-96">
+                  <table className="table">
+                    <caption className="text-left">Validated steps</caption>
+                    <thead>
+                      <tr>
+                        {[
+                          "Step ID",
+                          "Agent",
+                          "Action",
+                          "Observation",
+                          "Expected verdict",
+                        ].map((k) => (
+                          <th key={k} scope="col">
+                            {k}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {trace.steps.map((s, i) => (
+                        <tr key={s.id}>
+                          <th scope="row">
+                            <code>{s.id}</code>
+                          </th>
+                          <td>{s.agent_name}</td>
+                          <td>
+                            <pre>{display(s.action)}</pre>
+                          </td>
+                          <td>
+                            <pre>{display(s.observation)}</pre>
+                          </td>
+                          <td>{trace.metadata.expected_verdicts?.[i]}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <pre className="max-h-80 overflow-auto bg-slate-50 p-4">
+                  {JSON.stringify(trace, null, 2)}
+                </pre>
+              )}
+              {report.valid && (
+                <button
+                  className="btn btn-primary"
+                  disabled={busy}
+                  onClick={draft}
+                >
+                  Create Scenario from Trace
+                </button>
+              )}
+            </>
+          )}
         </section>
       )}
     </>
