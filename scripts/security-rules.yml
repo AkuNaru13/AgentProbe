@@ -1,0 +1,35 @@
+rules:
+  - id: dynamic-code
+    message: Avoid dynamic code.
+    languages: [python, javascript, typescript]
+    severity: ERROR
+    pattern: eval(...)
+  - id: html-injection
+    message: Render untrusted data as text.
+    languages: [javascript, typescript]
+    severity: ERROR
+    pattern-either:
+      - pattern: $EL.innerHTML = $VALUE
+      - pattern: $EL.insertAdjacentHTML(...)
+      - pattern: document.write(...)
+      - pattern: <$TAG ... dangerouslySetInnerHTML={$OBJ} ... />
+  - id: unsafe-deserialization
+    message: Use a safe parser.
+    languages: [python]
+    severity: ERROR
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: yaml.unsafe_load(...)
+  - id: dynamic-sql
+    message: Review SQL formatting and bind untrusted values.
+    languages: [python]
+    severity: WARNING
+    pattern-either:
+      - pattern: $DB.execute(f"...", ...)
+      - pattern: $DB.execute($A + $B, ...)
+  - id: jwt-unverified
+    languages: [python]
+    message: Verify signatures.
+    severity: ERROR
+    pattern: 'jwt.decode(..., options={..., "verify_signature": False, ...}, ...)'

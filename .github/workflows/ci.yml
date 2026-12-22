@@ -19,6 +19,13 @@ jobs:
       - run: ruff check .
       - name: Python dependency audit (pip-audit with advisory severity gate)
         run: python scripts/audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-audit
+          path: build/pip-audit.json
+          if-no-files-found: error
+          retention-days: 7
       - run: pytest tests/unit tests/integration tests/security -q
       - name: Build Docker image
         run: docker build -t agentprobe:test .
@@ -70,7 +77,17 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - name: npm dependency audit
-        run: npm audit --audit-level=high
+        run: |
+          mkdir -p ../build
+          npm audit --audit-level=high --json | tee ../build/npm-audit.json
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: npm-audit
+          path: build/npm-audit.json
+          if-no-files-found: error
+          retention-days: 7
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:

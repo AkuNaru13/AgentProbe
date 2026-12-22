@@ -1,5 +1,6 @@
 .git
 .github
+logs
 .venv
 venv
 **/__pycache__

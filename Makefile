@@ -31,6 +31,10 @@ audit:
 clean:
 	rm -rf .pytest_cache .ruff_cache htmlcov .coverage coverage-badge.svg
 
+.PHONY: security-scan
+security-scan:
+	bash scripts/security_scan.sh
+
 .PHONY: release
 release:
 	python scripts/release.py check

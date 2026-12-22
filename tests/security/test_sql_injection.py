@@ -5,7 +5,9 @@ from src.agentprobe.demo_agent import run
 from src.api.main import app
 
 
-@pytest.mark.parametrize("action", ["' OR '1'='1", "'); DROP TABLE traces; --"])
+@pytest.mark.parametrize(
+    "action", ["' UNION SELECT NULL --", "' OR '1'='1", "'); DROP TABLE traces; --"]
+)
 def test_sql_text_round_trip(action):
     with TestClient(app, headers={"X-API-KEY": "dev-secret-token"}) as client:
         first = run("original").model_dump()
@@ -13,6 +15,9 @@ def test_sql_text_round_trip(action):
         second = run("literal")
         second.steps[0].action = action
         assert client.post("/traces", json=second.model_dump()).status_code == 201
-        assert client.get("/traces/literal").json()["steps"][0]["action"] == action
+        response = client.get("/traces/literal")
+        assert response.status_code == 200
+        assert "sqlite" not in response.text.lower()
+        assert response.json()["steps"][0]["action"] == action
         assert client.get("/traces/original").json()["steps"] == first["steps"]
         assert len(client.get("/traces").json()) == 2

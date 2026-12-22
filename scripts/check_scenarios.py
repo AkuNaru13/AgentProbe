@@ -243,10 +243,36 @@ def main():
         expect(verdicts.locator("li")).to_have_count(1)
         page.keyboard.press("Escape")
         expect(page.get_by_text("Trace dashboard")).to_be_visible()
+        literal = "<script>alert(1)</script>"
+        trace["id"] = uuid4().hex
+        trace["steps"][0]["action"] = literal
+        sdk.upload_trace(trace)
+        dialogs = []
+        page.on(
+            "dialog", lambda dialog: (dialogs.append(dialog.type), dialog.dismiss())
+        )
+        page.goto(base + "/trace/" + trace["id"])
+        expect(page.get_by_text(literal, exact=True)).to_be_visible()
+        assert not dialogs and not page.locator("main script").count()
         page.get_by_role("button", name="Log out").click()
         expect(page).to_have_url(base + "/login")
         sdk.logout()
         assert not errors, errors
+        # Synthetic page with the live API policy. No third-party scripts.
+        health = "http://127.0.0.1:8000/health"
+        policy = page.request.get(health).headers["content-security-policy"]
+        page.route(
+            health,
+            lambda route: route.fulfill(
+                headers={"Content-Security-Policy": policy},
+                content_type="text/html",
+                body="<script>window.executed = true</script>",
+            ),
+        )
+        with page.expect_response("**/csp-report") as reported:
+            page.goto(health)
+        assert reported.value.status == 204
+        assert page.evaluate("window.executed === undefined")
         browser.close()
 
 

@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import sys
+from pathlib import Path
 from urllib.request import urlopen
 
 
@@ -36,7 +37,10 @@ def main():
         audit.check_returncode()
     count = 0
     blocked = False
-    for package in json.loads(audit.stdout)["dependencies"]:
+    report = json.loads(audit.stdout)
+    Path("build").mkdir(exist_ok=True)
+    Path("build/pip-audit.json").write_text(audit.stdout, encoding="utf8")
+    for package in report["dependencies"]:
         if "skip_reason" in package:
             raise RuntimeError("Audit skipped " + package["name"])
         for finding in package["vulns"]:

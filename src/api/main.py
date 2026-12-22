@@ -1,3 +1,7 @@
+import json
+import logging
+from logging.handlers import RotatingFileHandler
+from pathlib import Path
 from secrets import token_urlsafe
 from sqlite3 import IntegrityError
 from typing import Annotated, Any
@@ -7,7 +11,7 @@ from fastapi import APIRouter, Body, Depends, FastAPI, HTTPException, Query, Req
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.openapi.docs import get_swagger_ui_html
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import ValidationError
 from starlette.datastructures import MutableHeaders
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -38,7 +42,7 @@ SECURITY_HEADERS = {
         "default-src 'self'; script-src 'self' https://cdn.tailwindcss.com; "
         "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
         "connect-src 'self'; font-src 'self'; object-src 'none'; "
-        "base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
+        "base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /csp-report;"
     ),
 }
 
@@ -46,7 +50,9 @@ SECURITY_HEADERS = {
 @app.exception_handler(Exception)
 async def server_error(request, exc):
     # Starlette generates unhandled errors outside application middleware.
-    return JSONResponse({"detail": "Internal server error"}, 500, headers=SECURITY_HEADERS)
+    return JSONResponse(
+        {"detail": "Internal server error"}, 500, headers=SECURITY_HEADERS
+    )
 
 
 @app.get("/docs", include_in_schema=False)
@@ -54,9 +60,13 @@ def swagger(request: Request):
     nonce = token_urlsafe(24)
     request.state.swagger_nonce = nonce
     page = get_swagger_ui_html(
-        openapi_url="/openapi.json", title="AgentProbe API", swagger_favicon_url="data:,"
+        openapi_url="/openapi.json",
+        title="AgentProbe API",
+        swagger_favicon_url="data:,",
     )
-    return HTMLResponse(page.body.decode().replace("<script", f'<script nonce="{nonce}"'))
+    return HTMLResponse(
+        page.body.decode().replace("<script", f'<script nonce="{nonce}"')
+    )
 
 
 class Guard:
@@ -78,7 +88,9 @@ class Guard:
                     policy = SECURITY_HEADERS["Content-Security-Policy"]
                     headers["Content-Security-Policy"] = policy.replace(
                         "https://cdn.tailwindcss.com", f"'nonce-{nonce}'"
-                    ).replace("style-src 'self'", "style-src 'self' https://cdn.jsdelivr.net")
+                    ).replace(
+                        "style-src 'self'", "style-src 'self' https://cdn.jsdelivr.net"
+                    )
             await downstream(message)
 
         async def forward(request):
@@ -103,15 +115,18 @@ async def guard(request: Request, call_next):
     ):
         return JSONResponse({"detail": "Origin denied"}, 403)
     if request.method in ("POST", "PUT"):
+        report = request.url.path == "/csp-report"
+        limit = 16384 if report else 1048576
         body = bytearray()
         async for part in request.stream():
-            if len(body) + len(part) > 1048576:
+            if len(body) + len(part) > limit:
                 return JSONResponse({"detail": "Payload too large"}, 413)
             body.extend(part)
+        mime = request.headers.get("content-type", "").split(";")[0]
         if (
             body
-            and request.headers.get("content-type", "").split(";")[0]
-            != "application/json"
+            and mime != "application/json"
+            and not (report and mime == "application/csp-report")
         ):
             return JSONResponse({"detail": "Expected JSON"}, 415)
 
@@ -125,6 +140,58 @@ async def guard(request: Request, call_next):
 @app.exception_handler(RequestValidationError)
 async def invalid(request, exc):
     return JSONResponse({"detail": "Invalid request"}, 422)
+
+
+def report_logger(path: Path):
+    logger = logging.getLogger(f"agentprobe.csp.{path.resolve()}")
+    logger.setLevel(logging.INFO)
+    logger.propagate = False
+    if logger.handlers:
+        return logger
+    handler = RotatingFileHandler(
+        path, maxBytes=262144, backupCount=3, delay=True, encoding="utf8"
+    )
+    handler.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
+    logger.addHandler(handler)
+    return logger
+
+
+report_path = Path("logs/csp.log")
+reports = report_logger(report_path)
+
+
+@app.post("/csp-report", status_code=204, include_in_schema=False)
+async def csp_report(request: Request):
+    try:
+        body = await request.json()
+    except (ValueError, RecursionError):
+        raise HTTPException(400, "Invalid CSP report") from None
+    report = body.get("csp-report") if isinstance(body, dict) else None
+    if not isinstance(report, dict):
+        raise HTTPException(400, "Invalid CSP report")
+    # Never retain request URLs, script samples, policy nonces or client identifiers.
+    directive = report.get("effective-directive") or report.get("violated-directive")
+    if directive not in (
+        "script-src",
+        "script-src-elem",
+        "script-src-attr",
+        "style-src",
+        "connect-src",
+        "img-src",
+        "font-src",
+        "frame-ancestors",
+        "object-src",
+        "base-uri",
+        "form-action",
+        "default-src",
+    ):
+        directive = "other"
+    blocked = report.get("blocked-uri")
+    if blocked not in ("inline", "eval", "data", "blob"):
+        blocked = "other"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    reports.info(json.dumps({"directive": directive, "blocked": blocked}))
+    return Response(status_code=204)
 
 
 @app.head("/health", include_in_schema=False)

@@ -94,6 +94,7 @@ def package():
                 ".env.example",
                 "package.json",
                 "requirements.txt",
+                "requirements-security.txt",
                 "pyproject.toml",
                 "pytest.ini",
                 "robots.txt",
