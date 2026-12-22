@@ -395,7 +395,7 @@ export default function ScenarioEditor({
               return (
                 <fieldset
                   key={i}
-                  className="motion-safe:hover:-translate-y-0.5 transition-transform duration-150 rounded-xl bg-slate-50 border border-slate-200 p-4 grid gap-3 sm:grid-cols-2 min-w-0"
+                  className="motion-safe:hover:-translate-y-0.5 motion-safe:transition-transform duration-150 rounded-xl bg-slate-50 border border-slate-200 p-4 grid gap-3 sm:grid-cols-2 min-w-0"
                 >
                   <legend className="font-semibold">Step {i + 1}</legend>
                   <label className="sm:col-span-2 !flex items-center">

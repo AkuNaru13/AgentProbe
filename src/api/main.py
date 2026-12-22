@@ -150,6 +150,7 @@ def my_scenarios(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge
     return {"items": rows[:limit], "has_more": len(rows) > limit}
 
 
+@protected.get("/traces/{id}/visualize", dependencies=private)
 @protected.post("/traces/{id}/visualize", dependencies=private)
 def visualize(id: str):
     steps = load(id)["steps"]

@@ -37,13 +37,18 @@ def test_lifecycle(monkeypatch):
         }
     )
     a.run_assertion("demo", [{"path": "steps.one.action", "op": "eq", "value": "test"}])
-    assert a.get_scene_data("demo")["positions"][0]["verdict"] == "pass"
+    scene = a.get_scene_data(trace_id="demo")
+    assert scene["positions"][0]["verdict"] == "pass"
+    route = "/traces/demo/visualize"
+    assert c.post(route, headers=a.headers).json() == scene
+    assert c.get(route, headers=b.headers).status_code == 404
+    assert c.get(route, headers=AgentProbeClient().headers).status_code == 401
     assert (
         a.list_my_traces()["items"][0]["steps"][0]["observation"]["password"]
         == "[REDACTED]"
     )
     assert not b.list_my_traces()["items"] and not AgentProbeClient().list_traces()
-    assert c.get("/traces/demo",headers=b.headers).status_code == 404
+    assert c.get("/traces/demo", headers=b.headers).status_code == 404
     item = a.create_scenario(
         "Private",
         "",

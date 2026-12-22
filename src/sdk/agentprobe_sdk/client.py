@@ -58,8 +58,11 @@ class AgentProbeClient:
             "GET", "/scenarios/my", params={"limit": limit, "offset": offset}
         )
 
-    def get_scene_data(self, id: str) -> dict:
-        return self._request("POST", "/traces/" + quote(id, safe="") + "/visualize")
+    def get_scene_data(self, trace_id: str) -> dict:
+        """Return ordered step positions and verdicts for the signed-in user."""
+        return self._request(
+            "GET", "/traces/" + quote(trace_id, safe="") + "/visualize"
+        )
 
     def upload_trace(self, trace: dict) -> dict:
         return self._request("POST", "/traces", json=trace)

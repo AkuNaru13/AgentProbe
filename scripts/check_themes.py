@@ -47,16 +47,35 @@ def main():
             os.getenv("API_TOKEN", "dev-secret-token")
         )
         page.get_by_role("button", name="Sign up", exact=True).click()
-        page.get_by_role("button", name="Run demo").click()
+        with page.expect_response("**/scenarios/order-cancel/run") as run:
+            page.get_by_role("button", name="Run demo").click()
+        viewer = "/trace3d/" + run.value.json()["id"]
+        headers = run.value.request.all_headers()
+        result = page.request.post(
+            home + "/api/traces/" + run.value.json()["id"] + "/assert",
+            headers={
+                "Authorization": headers["authorization"],
+                "X-API-KEY": headers["x-api-key"],
+            },
+            data=[
+                {"path": "steps.owner.observation.owned", "op": "eq", "value": True},
+                {"path": "steps.cancel.action", "op": "eq", "value": "Mismatch"},
+            ],
+        )
+        assert result.ok
         expect(page.get_by_text("Execution timeline")).to_be_visible()
         for mode in ["light", "dark"]:
             if mode == "dark":
                 page.get_by_role("button", name="Toggle dark mode").click()
                 page.reload()
-            for path in ["/", "/scenarios", "/trace-importer", "/diff"]:
+            for path in ["/", "/scenarios", "/trace-importer", "/diff", viewer]:
                 page.goto(home + path)
                 expect(page.locator("main h1")).to_be_visible()
                 expect(page.locator("html")).to_have_attribute("data-theme", mode)
+                if path == viewer:
+                    expect(
+                        page.get_by_role("list", name="Step verdicts").locator(".badge")
+                    ).to_have_text(["pass", "fail", "unknown"])
                 if path == "/scenarios":
                     page.get_by_role("button", name="Save", exact=True).click()
                     expect(page.get_by_role("alert")).to_be_visible()
@@ -78,6 +97,17 @@ def main():
                 page.evaluate("document.fonts.ready")
                 for width in (360, 768, 1280):
                     page.set_viewport_size({"width": width, "height": 850})
+                    if path == viewer:
+                        if width <= 768:
+                            expect(
+                                page.get_by_role("img", name="Step verdict preview")
+                            ).to_be_visible()
+                        else:
+                            expect(
+                                page.locator(
+                                    "canvas,svg[aria-label='Step verdict preview']"
+                                )
+                            ).to_be_visible()
                     page.evaluate(
                         "Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished.catch(()=>{})))"
                     )
@@ -99,7 +129,7 @@ def main():
         browser.close()
     if failures:
         raise AssertionError(failures)
-    print("Theme persistence, reduced motion and 24 contrast/viewport checks passed")
+    print("Theme persistence, reduced motion and 30 contrast/viewport checks passed")
 
 
 if __name__ == "__main__":

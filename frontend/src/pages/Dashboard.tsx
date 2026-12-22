@@ -89,7 +89,7 @@ export default function Dashboard({
                   <button
                     className="btn btn-sm"
                     aria-label={"3-D " + t.name}
-                    onClick={() => go("/3d/" + t.id)}
+                    onClick={() => go("/trace3d/" + t.id)}
                   >
                     3-D
                   </button>

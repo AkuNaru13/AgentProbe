@@ -29,6 +29,9 @@ function currentPath() {
 }
 export default function App({ email }: { email: string }) {
   const [path, route] = useState(currentPath);
+  const sceneId = /^\/(?:trace3d|3d)\/([a-zA-Z0-9_-]{1,100})\/?$/.exec(
+    path,
+  )?.[1];
   const [draft, prepare] = useState<Scenario>();
   const [connected, ready] = useState(false);
   function go(to: string, item?: Scenario) {
@@ -42,7 +45,7 @@ export default function App({ email }: { email: string }) {
     route(to);
     if (to.startsWith("/trace/")) void open(to.slice(7));
     window.scrollTo(0, 0);
-    if (to === "/" || to === "/diff") void open(undefined, true);
+    if (!sceneId && (to === "/" || to === "/diff")) void open(undefined, true);
   }
   function create(item: Scenario) {
     go("/scenarios", item);
@@ -93,6 +96,7 @@ export default function App({ email }: { email: string }) {
     }
   }
   useEffect(() => {
+    if (sceneId) return;
     const seq = ++revision.current;
     let active = true;
     historyRows()
@@ -110,7 +114,7 @@ export default function App({ email }: { email: string }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [sceneId]);
   async function run() {
     setBusy(true);
     try {
@@ -134,7 +138,7 @@ export default function App({ email }: { email: string }) {
   return (
     <>
       <header className="bg-slate-950 text-white">
-        <div className="max-w-6xl mx-auto p-5 flex flex-wrap items-center gap-3">
+        <div className="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-3">
           <a href="/" aria-label="Home" className="flex items-center gap-2">
             <img src={logo} width="36" height="36" alt="" />
             <b className="text-xl">AgentProbe</b>
@@ -183,10 +187,10 @@ export default function App({ email }: { email: string }) {
             {error}
           </p>
         )}
-        {connected &&
-          (path.startsWith("/3d/") ? (
+        {(sceneId || connected) &&
+          (sceneId ? (
             <Suspense fallback={<p>Loading trajectory…</p>}>
-              <Trace3D key={path} id={path.slice(4)} back={() => go("/")} />
+              <Trace3D key={sceneId} id={sceneId} back={() => go("/")} />
             </Suspense>
           ) : path.startsWith("/trace/") ? (
             <>

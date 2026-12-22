@@ -18,6 +18,26 @@ A rename is planned before wider release. See [contribution instructions](CONTRI
 
 Test recorded agent actions locally. Run a synthetic order cancellation, inspect the evidence behind a verdict, replay the recorded steps and export JSON or CSV. This independent project shares a working name with another product. Use this checkout.
 
+## 3-D trace viewer
+
+Sign in and choose **3-D** on a dashboard card, or open `/trace3d/<id>`.
+Existing `/3d/<id>` links still work. The viewer loads one recording and
+its authenticated verdicts. Each numbered sphere matches a step in the list.
+Green means pass, red means fail and orange means unknown. Missing evidence
+remains unknown. Spacing represents sequence, not elapsed time.
+
+- Drag to orbit, right-drag to pan or scroll to zoom. The camera buttons
+  also work with Tab and Enter. Interacting pauses automatic rotation.
+- Use **Previous steps** and **Next steps** for recordings over ten steps.
+  Press Esc, close the viewer or choose **Back to dashboard** to return.
+- With reduced motion enabled the camera starts still. At 768 CSS pixels
+  or narrower, or if WebGL fails, a static SVG shows the selected steps
+  and their verdicts alongside the text list.
+
+After SDK login, `client.get_scene_data(trace_id="order-cancel")` calls
+`GET /traces/{id}/visualize` with the API key and bearer token. Replace
+the example ID with a trace in your own workspace. POST remains supported.
+
 ## Trace import
 
 Open [Import trace](http://localhost:5173/import), select JSON or CSV and choose a UTF-8 file. **Validate only – don’t save** is on by default. Validate sends data to the local authenticated API. Inspect the masked preview and row errors, then choose one of these actions.

@@ -8,14 +8,28 @@ Verified on Windows with Python 3.13, Node 26 and Chrome. Results apply to local
 - [x] Check JSON dry-run and save, CSV validation, errors and scenario drafts.
 - [x] Render the desktop WebGL canvas and switch to a static SVG on mobile.
 - [x] Check CSP, nosniff, frame, referrer, cache and rate-limit headers. Inspect /health with curl.
-- [x] Run make lint and make test (63 tests). The live suite passed 64 including E2E.
-- [x] Check 24 workspace combinations for contrast, button names and overflow, plus 30 static website checks.
+- [x] Run make lint and make test (64 tests). The live suite passed 65 including E2E.
+- [x] Check 30 workspace combinations for contrast, button names and overflow, plus 30 static website checks.
 - [x] Audit npm and Python requirements. No known vulnerabilities reported.
 - [x] Measure production builds with Lighthouse 13.9.1 on loopback.
 - [x] Back up temporary account and workspace databases with SQLite and verify integrity.
 - [ ] Start Docker Compose on a Docker-equipped host. Docker was unavailable here.
 - [ ] Verify backend, frontend and integration_e2e on GitHub. Local-only work has no remote run.
 - [x] Incremental spend ₹0. No paid services, uploaded packages or published images.
+
+## Step 17 trajectory viewer
+
+- [x] Verified a signed-in viewer with pass, fail and unknown steps. Checked SDK GET, legacy POST, missing JWT and cross-account denial.
+- [x] Verified desktop WebGL at 769 and 1280 pixels, static previews at 360 and 768 pixels, zoom, reset, pause, reduced motion, pagination and Escape.
+- [x] Exercised an eleven-step recording. Chrome counted 982 triangles on the ten-step page.
+- [x] Built the production app and checked both palettes with axe-core for contrast and button names. These checks cover selected states, not full accessibility conformance.
+
+Lighthouse measured the signed-in production viewer using a synthetic three-step
+trace (656 triangles). The desktop preset scored 100 with 0.66 s LCP, zero CLS
+and 13 ms total blocking time. With 4× CPU slowdown and 1.64 Mbps simulated
+throughput, the desktop viewport scored 69 with 2.61 s LCP, zero CLS and
+331 ms blocking time. Both reports are local lab snapshots under ignored
+`build/lighthouse-3d*.json`. No new packages or paid services were added.
 
 ## Step 16 branding
 
@@ -54,9 +68,9 @@ and append --themes. JSX lint uses the isolated tools documented in the Makefile
 These are local lab readings. FID needs real user input and was not measured.
 Lighthouse JSON stays under ignored build/. The home entry JS and CSS total about
 106 KB gzipped. The local home page transferred 178 KB in total. Dashboard readings used the same browser session after signing in. The 67 KB Latin font subset has a full Inter fallback.
-The separate 149 KB gzipped Three.js chunk exceeds the 500 KB uncompressed
+The separate 129 KB gzipped Three.js chunk exceeds the 500 KB uncompressed
 Vite warning threshold and loads only for the desktop trajectory. The viewer
-draws up to 80 steps (962 triangles including the ground) and lists all steps.
+draws up to ten steps per page, with geometry adjusted to stay below 1,000 triangles.
 
 ## Local security and recovery
 
