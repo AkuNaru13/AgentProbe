@@ -1,6 +1,8 @@
 """Run against the disposable development stack with axe-core available."""
 
+import os
 from pathlib import Path
+from uuid import uuid4
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -12,12 +14,19 @@ def main():
         page = browser.new_page(color_scheme="light")
         page.set_default_timeout(10000)
         home = "http://127.0.0.1:5173"
-        page.goto(home)
+        page.goto(home + "/signup")
+        page.get_by_label("Email", exact=True).fill(uuid4().hex + "@example.com")
+        page.get_by_label("Password", exact=True).fill(uuid4().hex)
+        page.locator("summary").click()
+        page.get_by_label("API key", exact=True).fill(
+            os.getenv("API_TOKEN", "dev-secret-token")
+        )
+        page.get_by_role("button", name="Sign up", exact=True).click()
         page.get_by_role("button", name="Run demo").click()
         expect(page.get_by_text("Execution timeline")).to_be_visible()
         for mode in ["light", "dark"]:
             if mode == "dark":
-                page.get_by_role("button", name="Dark mode").click()
+                page.get_by_role("button", name="Toggle dark mode").click()
                 page.reload()
             for path in ["/", "/scenarios", "/trace-importer", "/diff"]:
                 page.goto(home + path)

@@ -1,9 +1,10 @@
-# AgentProbe · v0.1.1
+# <img src="frontend/src/assets/logo/agentprobe.svg" width="40" alt=""> AgentProbe · v0.1.3
 
 [![CI](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&label=CI)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.13-blue)
 [![Docker build and CI](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&label=Docker%20build)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Made with AgentProbe](https://img.shields.io/badge/Made%20with-AgentProbe-0f172a)
 
 [![Backend](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&logo=githubactions&label=backend)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
 [![Frontend](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&logo=githubactions&label=frontend)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
@@ -76,7 +77,7 @@ For an additional ESLint accessibility pass, install isolated development tools 
 
 ### Importing traces and comparing recordings
 
-After [Compose startup](#quick-start-with-docker-compose), open the following local pages. Set `API_TOKEN` in the ignored root `.env` before starting Compose, then enter the same key in the dashboard. The browser keeps it in memory only.
+After [Compose startup](#quick-start-with-docker-compose), open the following local pages. Set `API_TOKEN` in the ignored root `.env` before starting Compose, then enter the same key under **Custom API key** when signing up or logging in.
 
 - [Scenarios](http://localhost:5173/scenarios) lets you add steps, edit IDs, save, run and delete fixtures. Names are unique after trimming and case folding. Saving persists masked JSON in SQLite. Unsaved drafts stay in memory only.
 - [Import trace](http://localhost:5173/import) previews JSON or CSV before saving. See [Trace import](#trace-import).
@@ -110,7 +111,7 @@ For the live integration test, start Uvicorn with `--env-file .env.test` and no 
 
 ## Installation
 
-**Dark mode** — run `npm --prefix frontend run dev` with the API running and use the moon or sun button. The first visit follows the OS theme. Only your theme choice is saved locally. Inter loads from the bundled font, even offline. Set `API_TOKEN` on the API server, never in the frontend bundle.
+**Dark mode** — run `npm --prefix frontend run dev` with the API running and use the moon or sun button. The first visit follows the OS theme. The theme persists across visits. Sign-in state lasts for the tab session. Inter loads from the bundled font, even offline. Set `API_TOKEN` on the API server, never in the frontend bundle.
 
 For editable SDK development, run `pip install -e ".[sdk]"` from the checkout root.
 
@@ -122,7 +123,23 @@ Send the X-API-KEY header for all trace and scenario requests, including reads a
 
 Set a private API_TOKEN before starting Uvicorn and restart after changes. For example, use `export API_TOKEN="my-secret"` in Bash or `$env:API_TOKEN="my-secret"` in PowerShell. Replace the example with a random private value and keep it out of Git.
 
-The SDK sends the default automatically. For a custom key use `AgentProbeClient(api_key=os.environ["API_TOKEN"])` with os imported and the variable set in the client shell. The dashboard asks for the key when the default fails and keeps it in memory until reload.
+The SDK sends the default automatically. For a custom key use `AgentProbeClient(api_key=os.environ["API_TOKEN"])` with os imported and the variable set in the client shell. Open [Sign up](http://127.0.0.1:5173/signup) to create a local account. Use at least 12 characters and at most 72 UTF-8 bytes. The browser keeps the key and one-hour bearer token in tab-scoped session storage, accessible to JavaScript. Log out to revoke that session. A restart invalidates tokens unless you provide a stable random `JWT_SECRET` of at least 32 bytes. Keep the app on loopback. The proxy may share its five-per-minute login and registration limits across clients.
+
+API-key-only SDK calls use the original shared database. Sign in before uploading to see traces in your personal dashboard.
+
+```python
+client.login(email, password)  # or client.signup(email, password) once
+try:
+    print(client.get_me())
+    print(client.list_my_traces(limit=20, offset=0))
+    print(client.list_my_scenarios())
+finally:
+    client.logout()
+```
+
+Back up the entire data directory while stopped, including the main database and every user workspace. See [local QA](CHECKLIST.md).
+
+Current incremental spend: ₹0. No paid services or registries are used.
 
 ## Windows quickstart
 
@@ -148,7 +165,7 @@ cd frontend
 npm run dev
 ```
 
-Open the [dashboard](http://127.0.0.1:5173/). Choose Order cancellation, Wrong owner or Missing evidence and press Run demo. Each stores a new synthetic trace. Inspect assertions, replay the timeline and download either format. Refresh to include SDK uploads. Stop each process with Ctrl+C.
+Open the [dashboard](http://127.0.0.1:5173/). Choose Order cancellation, Wrong owner or Missing evidence and press Run demo. Each stores a new synthetic trace. Inspect assertions, replay the timeline and download either format. Refresh to include SDK uploads made under the same account. Stop each process with Ctrl+C.
 
 ## Test and compare
 
@@ -175,3 +192,18 @@ React and Vite proxy /api to loopback FastAPI. The Python core validates and mas
 The mandatory incremental budget is **₹0** on existing hardware. No model keys, subscriptions, cloud storage or paid hosting are required. Package installation needs registry access. Keep GitHub Actions within available free allowances if enabling it later.
 
 Read [security limitations](docs/SECURITY.md), [API](docs/API_SPECIFICATION.md), [trace format](docs/TRACE_SCHEMA.md), [storage](docs/DATABASE_DESIGN.md) and [milestone status](MASTER_PLAN.md). Earlier planning documents describe longer-term goals.
+
+## Public website
+
+Run `npm ci --prefix frontend` and `npm run build` from the repository root.
+The five static routes are written to `frontend/dist/site` for the
+`/AgentProbe/` base path. The local dashboard still uses
+`npm --prefix frontend run dev`. Build the dashboard first when building
+both, because its production build replaces `frontend/dist`.
+
+To opt into public deployment, select GitHub Actions as the Pages source and set the repository variable `AGENTPROBE_PAGES` to `enabled`. The Website workflow checks
+pull requests and deploys only the site directory on main. Set the public
+repository variable `AGENTPROBE_CONTACT_EMAIL` to enable email drafts
+(locally, set `VITE_CONTACT_EMAIL` before building). The address is visible
+in the bundle. Without an inbox the site links to public GitHub Issues.
+No submissions are stored. Keep private traces out of public reports.

@@ -1,17 +1,23 @@
 import json
+import os
 import sqlite3
 from contextlib import closing
+from contextvars import ContextVar
 from pathlib import Path
 
 from .models import Trace, redact_secrets
 
 DATA = Path(__file__).resolve().parents[2] / "data"
-DB = DATA / "agentprobe.db"
+DB = Path(os.getenv("AGENTPROBE_DB", DATA / "agentprobe.db"))
+owner: ContextVar[str | None] = ContextVar("owner", default=None)
 
 
-def get_connection():
+def get_connection(*, shared=False):
     DB.parent.mkdir(exist_ok=True, parents=True)
-    con = sqlite3.connect(DB)
+    uid = owner.get()
+    con = sqlite3.connect(
+        DB if shared or not uid else DB.with_name(f"{DB.stem}-{uid}.db")
+    )
     con.executescript("""
  PRAGMA foreign_keys=ON;
  CREATE TABLE IF NOT EXISTS scenarios(id TEXT PRIMARY KEY,name_key TEXT UNIQUE NOT NULL,payload JSON NOT NULL);
@@ -53,11 +59,14 @@ def get_trace(trace_id: str) -> Trace | None:
         return read(c, row) if row else None
 
 
-def list_traces() -> list[Trace]:
+def list_traces(limit=-1, offset=0) -> list[Trace]:
     with closing(get_connection()) as c:
         return [
             read(c, r)
-            for r in c.execute("SELECT payload FROM traces ORDER BY rowid DESC")
+            for r in c.execute(
+                "SELECT payload FROM traces ORDER BY rowid DESC LIMIT ? OFFSET ?",
+                (limit, offset),
+            )
         ]
 
 

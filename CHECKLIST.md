@@ -1,0 +1,72 @@
+# AgentProbe local QA
+
+Verified on Windows with Python 3.13, Node 26 and Chrome. Results apply to local builds.
+
+- [x] Sign up, sign in, reload, sign out and reject revoked, expired and disabled sessions.
+- [x] Require an active JWT for dashboard data. Verify separate users and legacy API-key-only storage.
+- [x] Search and filter trace cards, open details and run a scenario.
+- [x] Check JSON dry-run and save, CSV validation, errors and scenario drafts.
+- [x] Render the desktop WebGL canvas and switch to a static SVG on mobile.
+- [x] Check CSP, nosniff, frame, referrer, cache and rate-limit headers. Inspect /health with curl.
+- [x] Run make lint and make test (63 tests). The live suite passed 64 including E2E.
+- [x] Check 16 dashboard and editor combinations for contrast and overflow.
+- [x] Audit npm and Python requirements. No known vulnerabilities reported.
+- [x] Measure production builds with Lighthouse 13.9.1 on loopback.
+- [x] Back up temporary account and workspace databases with SQLite and verify integrity.
+- [ ] Start Docker Compose on a Docker-equipped host. Docker was unavailable here.
+- [ ] Verify backend, frontend and integration_e2e on GitHub. Local-only work has no remote run.
+- [x] Incremental spend ₹0. No paid services, uploaded packages or published images.
+
+## Reproduce
+
+Activate the project virtual environment and install requirements.txt, frontend packages
+with npm ci --prefix frontend, and Chrome. Keep ports 8000 and 5173 free.
+
+```bash
+make lint
+make test
+bash scripts/local_smoke_test.sh
+```
+
+The wrapper starts loopback servers, uses .env.test and temporary databases,
+runs pytest and Playwright, and closes the processes on exit. On Windows,
+python scripts/local_smoke.py runs the same check. Browser captures remain
+in ignored build/dashboard.png and build/trajectory.png. To add theme checks,
+install axe-core with npm install --prefix build/contrast --ignore-scripts --no-save axe-core@4.11.0
+and append --themes. JSX lint uses the isolated tools documented in the Makefile.
+
+## Performance snapshot
+
+| Page | Performance | LCP | CLS | Total blocking time |
+| --- | ---: | ---: | ---: | ---: |
+| Home | 99 | 1.96 s | 0 | 0 ms |
+| Signed-in dashboard with a demo | 100 | 1.40 s | 0 | 72 ms |
+
+These are local lab readings. FID needs real user input and was not measured.
+Lighthouse JSON stays under ignored build/. The home entry JS and CSS total about
+91 KB gzipped. The 67 KB Latin font subset has a full Inter fallback.
+The separate 149 KB gzipped Three.js chunk exceeds the 500 KB uncompressed
+Vite warning threshold and loads only for the desktop trajectory. The viewer
+draws up to 80 steps (962 triangles including the ground) and lists all steps.
+
+## Local security and recovery
+
+Stop both services and copy data/agentprobe.db together with data/agentprobe-*.db
+to private storage. For Compose back up the named data volume. Restore the
+complete set while stopped. The main DB holds accounts, session records and
+legacy data. User files are named by server-generated UUID. Keep both the
+databases and the signing key private. Personal workspaces start empty.
+
+Use only a trusted, local browser. The tab stores credentials in sessionStorage.
+The API applies strict CSP with a Swagger-specific exception for its UI.
+No internal administrator interface exists. CSV parsing stays on the server
+using the standard Python CSV reader. React escapes displayed trace values.
+Do not expose the development server publicly.
+
+## Added free tooling
+
+- bcrypt and PyJWT for password verification and session tokens.
+- React Router, Three.js r128 and its type declarations for navigation and rendering.
+- Lucide React for the separate marketing site.
+- Lighthouse, FontTools and Brotli used locally for measurements and font subsetting.
+- Existing Playwright and axe-core for browser checks. No new hosted services.

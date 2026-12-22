@@ -10,13 +10,35 @@ from playwright.sync_api import expect, sync_playwright
 
 
 def main():
-    sdk = AgentProbeClient()
+    key = os.getenv("API_TOKEN", "dev-secret-token")
+    sdk = AgentProbeClient(api_key=key)
+    email = uuid4().hex + "@example.com"
+    password = uuid4().hex
     name = "UI " + uuid4().hex
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel=os.getenv("BROWSER_CHANNEL", "chrome"))
         page = browser.new_page()
         page.set_default_timeout(15000)
-        page.goto("http://127.0.0.1:5173/scenarios")
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        base = "http://127.0.0.1:5173"
+        page.goto(base + "/scenarios")
+        expect(page).to_have_url(base + "/login")
+        page.get_by_role("link", name="Sign up").click()
+        for action in ("Sign up", "Log in"):
+            page.get_by_label("Email", exact=True).fill(email)
+            page.get_by_label("Password", exact=True).fill(password)
+            page.locator("summary").click()
+            page.get_by_label("API key", exact=True).fill(key)
+            page.get_by_role("button", name=action, exact=True).click()
+            expect(page.get_by_text("Trace dashboard")).to_be_visible()
+            if action == "Sign up":
+                page.get_by_role("button", name="Log out").click()
+                expect(page).to_have_url(base + "/login")
+        sdk.login(email, password)
+        assert sdk.get_me()["email"] == email
+        assert sdk.list_my_traces()["items"] == []
+        page.get_by_role("link", name="Scenarios").click()
         page.get_by_role("button", name="Save", exact=True).click()
         expect(page.get_by_role("alert")).to_contain_text("name")
         page.get_by_label("Scenario name").fill(name)
@@ -35,6 +57,7 @@ def main():
         page.keyboard.press("Control+s")
         expect(page.locator("output")).to_contain_text("Saved")
         saved = next(s for s in sdk.list_scenarios() if s["name"] == name)
+        assert saved in sdk.list_my_scenarios()["items"]
         assert sdk.run_scenario(saved["id"])["verdict"] == "pass"
         page.get_by_role("button", name="Run", exact=True).first.click()
         expect(page.locator("output")).to_contain_text("Expectations matched")
@@ -113,6 +136,33 @@ def main():
         expect(page.locator("table")).to_be_visible()
         page.get_by_role("button", name="Create scenario from diff").click()
         expect(page.get_by_role("textbox", name="Action")).to_have_value("Changed")
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.get_by_role("link", name="Dashboard").click()
+        expect(
+            page.locator("article button").filter(has_text="3-D").first
+        ).to_be_visible()
+        page.get_by_label("Search traces").fill("no matching synthetic trace")
+        expect(page.get_by_label("Trace cards").locator("article")).to_have_count(0)
+        page.get_by_label("Search traces").fill("")
+        page.get_by_label("Filter verdict").select_option("unknown")
+        expect(page.get_by_label("Trace cards").locator("article")).to_have_count(2)
+        page.locator("article button").filter(has_text="View").first.click()
+        expect(page.get_by_text("Execution timeline")).to_be_visible()
+        page.get_by_text("Back to dashboard").click()
+        page.screenshot(path="build/dashboard.png")
+        page.locator("article button").filter(has_text="3-D").first.click()
+        expect(
+            page.locator("canvas,svg[aria-label='Step verdict preview']")
+        ).to_be_visible()
+        print("Desktop canvas count", page.locator("canvas").count())
+        page.screenshot(path="build/trajectory.png")
+        page.set_viewport_size({"width": 360, "height": 820})
+        expect(page.get_by_role("img", name="Step verdict preview")).to_be_visible()
+        page.get_by_text("Back to dashboard").click()
+        page.get_by_role("button", name="Log out").click()
+        expect(page).to_have_url(base + "/login")
+        sdk.logout()
+        assert not errors, errors
         browser.close()
 
 

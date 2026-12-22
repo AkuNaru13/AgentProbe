@@ -4,6 +4,7 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     environment:
+      JWT_SECRET: ${JWT_SECRET:-}
       API_TOKEN: ${API_TOKEN:-dev-secret-token}
     volumes:
       - agentprobe-data:/app/data

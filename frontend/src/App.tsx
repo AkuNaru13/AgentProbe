@@ -1,3 +1,4 @@
+import logo from "./assets/logo/agentprobe.svg";
 import { useState, useEffect, useRef } from "react";
 import ThemeToggle from "./ThemeToggle";
 import Dashboard from "./pages/Dashboard";
@@ -6,33 +7,26 @@ import ScenarioEditor from "./pages/ScenarioEditor";
 import TraceImporter from "./pages/TraceImporter";
 import VisualDiff from "./pages/VisualDiff";
 import type { Scenario } from "./scenarios";
-let apiKey = "dev-secret-token";
-async function api(path: string, method = "GET", body?: unknown) {
-  const r = await fetch("/api" + path, {
-    method,
-    headers: {
-      "X-API-KEY": apiKey,
-      ...(body ? { "Content-Type": "application/json" } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-    redirect: "error",
-  });
-  if (r.status === 401) throw Error("API key required");
-  if (!r.ok && r.status < 500)
-    throw Error((await r.json()).detail ?? "Request failed");
-  if (r.status === 204) return;
-  if (!r.ok)
-    throw Error(
-      "API request failed (" + r.status + "). Check the local server.",
-    );
-  return r.json();
+import { api } from "./session";
+import Navbar from "./pages/Navbar";
+import { lazy, Suspense } from "react";
+const Trace3D = lazy(() => import("./pages/Trace3D"));
+async function historyRows() {
+  const rows: Trace[] = [];
+  for (;;) {
+    const page = await api("/traces/my?limit=100&offset=" + rows.length);
+    rows.push(...page.items);
+    if (!page.has_more) return rows;
+  }
 }
 function currentPath() {
+  if (location.pathname === "/dashboard") return "/";
+  if (location.pathname === "/visual-diff") return "/diff";
   return location.pathname === "/trace-importer"
     ? "/import"
     : location.pathname;
 }
-export default function App() {
+export default function App({ email }: { email: string }) {
   const [path, route] = useState(currentPath);
   const [draft, prepare] = useState<Scenario>();
   const [connected, ready] = useState(false);
@@ -45,6 +39,7 @@ export default function App() {
     history.pushState(null, "", to);
     prepare(item);
     route(to);
+    if (to.startsWith("/trace/")) void open(to.slice(7));
     window.scrollTo(0, 0);
     if (to === "/" || to === "/diff") void open(undefined, true);
   }
@@ -61,6 +56,8 @@ export default function App() {
         return;
       }
       route(currentPath());
+      if (location.pathname.startsWith("/trace/"))
+        void open(location.pathname.slice(7));
       prepare(undefined);
     }
     window.addEventListener("popstate", pop);
@@ -78,13 +75,15 @@ export default function App() {
 
     try {
       if (refresh) {
-        const data: Trace[] = await api("/traces");
+        const data: Trace[] = await historyRows();
         if (seq !== revision.current) return;
         setRows(data);
         ready(true);
         id = id ?? data[0]?.id;
       }
-      const trace = id ? await api("/traces/" + id) : undefined;
+      const trace = id
+        ? await api("/traces/by-id/" + id)
+        : undefined;
       if (seq === revision.current) {
         setError("");
         setPlayed(undefined);
@@ -97,12 +96,14 @@ export default function App() {
   useEffect(() => {
     const seq = ++revision.current;
     let active = true;
-    api("/traces")
+    historyRows()
       .then((data: Trace[]) => {
         if (!active || seq !== revision.current) return;
         setRows(data);
         ready(true);
-        setTrace(data[0]);
+        setTrace(
+          data.find((t) => location.pathname === "/trace/" + t.id) ?? data[0],
+        );
       })
       .catch((e) => {
         if (active && seq === revision.current) setError(String(e));
@@ -134,12 +135,13 @@ export default function App() {
   return (
     <>
       <header className="bg-slate-950 text-white">
-        <div className="max-w-6xl mx-auto p-5 flex items-center gap-3">
-          <span className="font-mono text-teal-300 text-xl">[✓]</span>
+        <div className="max-w-6xl mx-auto p-5 flex flex-wrap items-center gap-3">
+          <img src={logo} width="36" height="36" alt="" />
           <b className="text-xl">AgentProbe</b>
           <span className="ml-auto text-slate-300 text-sm hidden sm:block">
             Local workspace
           </span>
+          <Navbar email={email} />
           <div className="ml-auto sm:ml-0">
             <ThemeToggle />
           </div>
@@ -175,35 +177,30 @@ export default function App() {
         key={path}
         className="page-enter max-w-6xl mx-auto px-4 sm:px-5 py-6 sm:py-9 space-y-6"
       >
-        {error &&
-          (error === "Error: API key required" ? (
-            <form
-              className="flex flex-wrap gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                apiKey = String(new FormData(e.currentTarget).get("key"));
-                e.currentTarget.reset();
-                void open(undefined, true);
-              }}
-            >
-              <input
-                className="input"
-                name="key"
-                type="password"
-                required
-                autoComplete="off"
-                aria-label="API key"
-                placeholder="Enter the server API key"
-              />
-              <button className="btn btn-primary">Connect</button>
-            </form>
-          ) : (
-            <p role="alert" className="fail p-3">
-              {error}
-            </p>
-          ))}
+        {error && (
+          <p role="alert" className="fail p-3">
+            {error}
+          </p>
+        )}
         {connected &&
-          (path === "/scenarios" ? (
+          (path.startsWith("/3d/") ? (
+            <Suspense fallback={<p>Loading trajectory…</p>}>
+              <Trace3D key={path} id={path.slice(4)} back={() => go("/")} />
+            </Suspense>
+          ) : path.startsWith("/trace/") ? (
+            <>
+              <button className="btn" onClick={() => go("/")}>
+                Back to dashboard
+              </button>
+              <TraceViewer
+                rows={rows}
+                t={rows.find((r) => "/trace/" + r.id === path)}
+                open={(id) => go("/trace/" + id)}
+                played={played}
+                replay={replay}
+              />
+            </>
+          ) : path === "/scenarios" ? (
             <ScenarioEditor api={api} draft={draft} />
           ) : path === "/import" ? (
             <TraceImporter api={api} create={create} />
@@ -243,7 +240,7 @@ export default function App() {
                   </button>
                 </div>
               </div>
-              <Dashboard rows={rows} />
+              <Dashboard rows={rows} go={go} />
               <TraceViewer
                 rows={rows}
                 t={t}

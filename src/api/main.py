@@ -4,18 +4,21 @@ from uuid import uuid4
 
 from fastapi import APIRouter, Body, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
+from starlette.datastructures import MutableHeaders
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from src.agentprobe import __version__, demo_agent, editor, storage
-from src.agentprobe.assertions import evaluate
+from src.agentprobe.assertions import evaluate, lookup
 from src.agentprobe.auth import verify_api_key
 from src.agentprobe.editor import Scenario
 from src.agentprobe.execution import execute_trace
 from src.agentprobe.models import Trace, redact_secrets
 from src.agentprobe.replay import replay_trace
 from src.agentprobe.scenario import ScenarioMismatchError, run_scenario
+from src.api import auth
 from src.sdk.agentprobe_sdk.csv_import import parse_csv
 
 app = FastAPI(title="AgentProbe", version=__version__, docs_url="/docs", redoc_url=None)
@@ -32,6 +35,25 @@ class Guard:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
 
+        downstream = send
+
+        async def send(message):
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                headers.update(
+                    {
+                        "Cache-Control": "no-cache, no-store",
+                        "X-Content-Type-Options": "nosniff",
+                        "X-Frame-Options": "DENY",
+                        "Referrer-Policy": "strict-origin-when-cross-origin",
+                    }
+                )
+                policy = "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+                if scope["path"] == "/docs":
+                    policy += "; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' https://fastapi.tiangolo.com"
+                headers["Content-Security-Policy"] = policy
+            await downstream(message)
+
         async def forward(request):
             await self.app(scope, request.receive, send)
 
@@ -41,6 +63,7 @@ class Guard:
 
 
 app.add_middleware(Guard)
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 
 async def guard(request: Request, call_next):
@@ -82,7 +105,77 @@ def health():
     return {"ok": True}
 
 
-protected = APIRouter(dependencies=[Depends(verify_api_key)])
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
+
+
+protected = APIRouter(dependencies=[Depends(verify_api_key), Depends(auth.workspace)])
+for action in (auth.register, auth.login):
+    protected.add_api_route(
+        "/auth/" + action.__name__,
+        action,
+        methods=["POST"],
+        dependencies=[Depends(auth.throttle)],
+    )
+protected.add_api_route("/auth/logout", auth.logout, methods=["POST"], status_code=204)
+
+
+@protected.get("/auth/me")
+@protected.get("/dashboard")
+def me(user: Annotated[auth.User, Depends(auth.get_current_user)]):
+    return user
+
+
+private = [Depends(auth.get_current_user)]
+
+
+@protected.get("/traces/my", dependencies=private)
+def mine(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0)):
+    rows = storage.list_traces(limit + 1, offset)
+    return {
+        "items": [
+            dict(t.model_dump(), result=storage.latest(t.id)) for t in rows[:limit]
+        ],
+        "has_more": len(rows) > limit,
+    }
+
+
+@protected.get("/scenarios/my", dependencies=private)
+def my_scenarios(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0)):
+    rows = editor.list_all(limit + 1, offset)
+    return {"items": rows[:limit], "has_more": len(rows) > limit}
+
+
+@protected.post("/traces/{id}/visualize", dependencies=private)
+def visualize(id: str):
+    steps = load(id)["steps"]
+    findings = (storage.latest(id) or {}).get("results", [])
+    positions = []
+
+    by_step = {}
+    for finding in findings:
+        parts = (
+            str(finding["evidence"]["path"])
+            .replace("[", ".")
+            .replace("]", "")
+            .split(".")
+        )
+        if len(parts) >= 2 and parts[0] == "steps":
+            target = lookup(steps, parts[1])
+            if isinstance(target, dict):
+                by_step.setdefault(target["id"], []).append(finding["status"])
+    for i, step in enumerate(steps):
+        statuses = by_step.get(step["id"], [])
+        verdict = (
+            "fail"
+            if step["error"] or "fail" in statuses
+            else "pass"
+            if statuses and all(x == "pass" for x in statuses)
+            else "unknown"
+        )
+        positions.append({"id": step["id"], "z": i, "verdict": verdict})
+    return {"positions": positions}
 
 
 def load(id):
@@ -154,6 +247,7 @@ def traces():
     ]
 
 
+@protected.get("/traces/by-id/{id}")
 @protected.get("/traces/{id}")
 def get(id: str):
     return dict(load(id), result=storage.latest(id))

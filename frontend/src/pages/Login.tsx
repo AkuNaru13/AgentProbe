@@ -1,0 +1,121 @@
+import { useState } from "react";
+import ThemeToggle from "../ThemeToggle";
+import Navbar from "./Navbar";
+import logo from "../assets/logo/agentprobe.svg";
+import { forget } from "../session";
+export default function Login({ signup = false }) {
+  const [show, toggle] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const label = signup ? "Sign up" : "Log in";
+  return (
+    <main className="max-w-md mx-auto px-4 py-10 space-y-6">
+      <div className="flex items-center gap-3">
+        <img src={logo} width="38" height="38" alt="AgentProbe" />
+        <div className="ml-auto">
+          <Navbar />
+        </div>
+        <ThemeToggle />
+      </div>
+      <form
+        className="panel pad grid gap-5 animate-fade-in"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          setBusy(true);
+          setError("");
+          try {
+            const key = String(data.get("key") || "dev-secret-token");
+            const r = await fetch(
+              "/api/auth/" + (signup ? "register" : "login"),
+              {
+                method: "POST",
+                redirect: "error",
+                headers: {
+                  "X-API-KEY": key,
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  email: data.get("email"),
+                  password: data.get("password"),
+                }),
+              },
+            );
+            const result = await r.json();
+            if (!r.ok) {
+              setError(result.detail);
+              return;
+            }
+            forget();
+            sessionStorage.setItem("apiKey", key);
+            sessionStorage.setItem("jwt", result.access_token);
+            location.replace("/dashboard");
+          } catch {
+            setError("Check your local server and browser storage.");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <h1>{label}</h1>
+        <p className="text-slate-600">Your local AgentProbe workspace</p>
+        <label htmlFor="email">
+          Email
+          <input
+            className="input"
+            id="email"
+            type="email"
+            name="email"
+            autoComplete="username"
+            required
+          />
+        </label>
+        <label htmlFor="password">
+          Password
+          <input
+            className="input"
+            id="password"
+            name="password"
+            type={show ? "text" : "password"}
+            autoComplete={signup ? "new-password" : "current-password"}
+            required
+            minLength={12}
+          />
+        </label>
+        <div className="flex gap-3 items-center">
+          <button
+            className="btn btn-sm"
+            type="button"
+            aria-pressed={show}
+            onClick={() => toggle(!show)}
+          >
+            {show ? "Hide" : "Show"} password
+          </button>
+          <small>12+ characters, up to 72 bytes</small>
+        </div>
+        <details>
+          <summary>Custom API key</summary>
+          <label htmlFor="key">
+            API key
+            <input
+              id="key"
+              type="password"
+              className="input"
+              name="key"
+              autoComplete="off"
+              placeholder="Default development key"
+            />
+          </label>
+        </details>
+        {error && (
+          <p role="alert" className="fail p-3">
+            {error}
+          </p>
+        )}
+        <button className="btn btn-primary" disabled={busy}>
+          {label}
+        </button>
+      </form>
+    </main>
+  );
+}

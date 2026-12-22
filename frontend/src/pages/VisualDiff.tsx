@@ -75,7 +75,9 @@ export default function VisualDiff({
             set(
               await Promise.all(
                 ["Baseline", "Candidate"].map((k) =>
-                  api("/traces/" + encodeURIComponent(String(data.get(k)))),
+                  api(
+                    "/traces/by-id/" + encodeURIComponent(String(data.get(k))),
+                  ),
                 ),
               ),
             );
@@ -116,9 +118,7 @@ export default function VisualDiff({
       {!!pair.length && (
         <section className="panel pad space-y-5">
           <div className="flex gap-3 items-center flex-wrap">
-            <output className={"badge " + verdict}>
-              {verdict}
-            </output>
+            <output className={"badge " + verdict}>{verdict}</output>
             <b>
               {changes.length} of {lines.length} steps differ
             </b>
