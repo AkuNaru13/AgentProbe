@@ -1,14 +1,31 @@
 import { useState } from "react";
 import type { Trace } from "./TraceViewer";
 export default function Dashboard({
+  loading,
   rows,
   go,
 }: {
+  loading: boolean;
   rows: Trace[];
   go: (path: string) => void;
 }) {
   const [q, search] = useState(""),
     [filter, select] = useState("");
+  if (loading)
+    return (
+      <section
+        aria-label="Loading traces"
+        aria-busy="true"
+        className="grid gap-4 md:grid-cols-3"
+      >
+        {[1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className="motion-safe:animate-pulse rounded-xl h-36 bg-slate-200 dark:bg-slate-700"
+          />
+        ))}
+      </section>
+    );
   const visible = rows.filter(
     (r) =>
       r.name.toLowerCase().includes(q.toLowerCase()) &&
@@ -75,7 +92,48 @@ export default function Dashboard({
               <article key={t.id} className="panel pad space-y-3">
                 <h2>{t.name || t.id}</h2>
                 <div className="flex gap-2">
-                  <span className={"badge " + v}>{v}</span>
+                  <button
+                    type="button"
+                    aria-label={v + " rules for " + t.name}
+                    popoverTarget={"rules-" + t.id}
+                    className={"cursor-pointer badge " + v}
+                  >
+                    {v} ▾
+                  </button>
+                  <div
+                    id={"rules-" + t.id}
+                    popover="auto"
+                    className="panel pad m-auto shadow-xl max-w-[90vw] max-h-[75vh] overflow-auto wrap-anywhere"
+                  >
+                    <h3>Rule breakdown</h3>
+                    {t.result?.results.length ? (
+                      <ol>
+                        {t.result.results.map((r, i) => (
+                          <li className="my-3" key={i}>
+                            <span className={"badge " + r.status}>
+                              {r.status}
+                            </span>{" "}
+                            {r.evidence.path}
+                            <p>
+                              Expected {JSON.stringify(r.expected)} · Actual{" "}
+                              {r.evidence.present
+                                ? JSON.stringify(r.actual)
+                                : "missing"}
+                            </p>
+                          </li>
+                        ))}
+                      </ol>
+                    ) : (
+                      <p>No assertions recorded.</p>
+                    )}
+                    <button
+                      className="btn btn-sm mt-3"
+                      popoverTarget={"rules-" + t.id}
+                      popoverTargetAction="hide"
+                    >
+                      Close
+                    </button>
+                  </div>
                   <span className="badge">{t.steps.length} steps</span>
                 </div>
                 <div className="flex gap-2">

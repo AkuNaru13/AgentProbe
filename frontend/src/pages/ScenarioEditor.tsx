@@ -1,3 +1,4 @@
+import { notify } from "../notify";
 import { useEffect, useState, useRef } from "react";
 import { type Api, type Scenario, type Verdict, display } from "../scenarios";
 function row(): Scenario["steps"][number] {
@@ -92,6 +93,14 @@ export default function ScenarioEditor({
       history([...past, item]);
     }
   }
+  const dragging = useRef<number | null>(null);
+  function move(from: number, to: number) {
+    if (from === to || to < 0 || to >= item.steps.length) return;
+    const steps = [...item.steps];
+    steps.splice(to, 0, ...steps.splice(from, 1));
+    patch({ steps });
+    select(to);
+  }
   function drop(index: number) {
     patch({ steps: item.steps.filter((_, j) => j !== index) });
     select(undefined);
@@ -135,6 +144,7 @@ export default function ScenarioEditor({
     const target = s ?? (dirty || !item.id ? await save() : item);
     if (!target) return;
     const result = await api("/scenarios/" + target.id + "/run", "POST");
+    notify("Scenario complete · " + result.verdict);
     note(
       target.name +
         " · " +
@@ -182,6 +192,7 @@ export default function ScenarioEditor({
     report([]);
     const data = await api("/scenarios/run", "POST", { ids });
     report(data.results);
+    notify("Batch complete · " + data.results.length + " scenarios");
   }
   useEffect(() => {
     if (!dirty) return;
@@ -242,6 +253,15 @@ export default function ScenarioEditor({
         className="panel p-3 flex flex-col md:flex-row justify-between items-start flex-wrap gap-2"
       >
         <legend className="sr-only">Scenario toolbar</legend>
+        <button
+          className="btn"
+          onClick={() => {
+            patch({ id: undefined, name: item.name + " - copy" });
+            report([]);
+          }}
+        >
+          Duplicate scenario
+        </button>
         <button
           className="btn btn-primary"
           aria-label="Run scenario"
@@ -393,81 +413,123 @@ export default function ScenarioEditor({
                 });
               }
               return (
-                <fieldset
+                <div
                   key={i}
-                  className="motion-safe:hover:-translate-y-0.5 motion-safe:transition-transform duration-150 rounded-xl bg-slate-50 border border-slate-200 p-4 grid gap-3 sm:grid-cols-2 min-w-0"
+                  onDragOver={(e) => {
+                    if (dragging.current !== null) e.preventDefault();
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (dragging.current !== null) move(dragging.current, i);
+                    dragging.current = null;
+                  }}
                 >
-                  <legend className="font-semibold">Step {i + 1}</legend>
-                  <label className="sm:col-span-2 !flex items-center">
-                    <input
-                      type="radio"
-                      name="active"
-                      className="radio !w-4 h-4"
-                      checked={selection === i}
-                      onChange={() => select(i)}
-                    />
-                    Select row {i + 1}
-                  </label>
-                  {(["id", "agent_name"] as const).map((k) => {
-                    const error =
-                      issue("steps." + i + "." + k) ??
-                      (k === "id" ? issue("steps") : undefined);
-                    return (
-                      <label key={k}>
-                        {k === "id" ? "Step ID" : "Agent name"}
-                        <input
-                          className="input transition animate-fade-in"
-                          required
-                          aria-invalid={!!error}
-                          aria-describedby={
-                            error ? "error-" + i + k : undefined
+                  <fieldset className="motion-safe:hover:-translate-y-0.5 motion-safe:transition-transform duration-150 rounded-xl bg-slate-50 border border-slate-200 p-4 grid gap-3 sm:grid-cols-2 min-w-0">
+                    <legend className="font-semibold">Step {i + 1}</legend>
+                    <div className="sm:col-span-2 flex gap-2 items-center">
+                      <span
+                        draggable
+                        onDragStart={(e) => {
+                          dragging.current = i;
+                          e.dataTransfer.setData("text/plain", String(i));
+                        }}
+                        onDragEnd={() => (dragging.current = null)}
+                        className="cursor-grab"
+                      >
+                        ⠿ Drag step
+                      </span>
+                      {[-1, 1].map((n) => (
+                        <button
+                          key={n}
+                          className="btn btn-sm"
+                          type="button"
+                          aria-label={
+                            "Move step " + (i + 1) + (n < 0 ? " up" : " down")
                           }
-                          value={s[k]}
+                          disabled={!item.steps[i + n]}
+                          onClick={() => move(i, i + n)}
+                        >
+                          {n < 0 ? "↑" : "↓"}
+                        </button>
+                      ))}
+                    </div>
+                    <label className="sm:col-span-2 !flex items-center">
+                      <input
+                        type="radio"
+                        name="active"
+                        className="radio !w-4 h-4"
+                        checked={selection === i}
+                        onChange={() => select(i)}
+                      />
+                      Select row {i + 1}
+                    </label>
+                    {(["id", "agent_name"] as const).map((k) => {
+                      const error =
+                        issue("steps." + i + "." + k) ??
+                        (k === "id" ? issue("steps") : undefined);
+                      return (
+                        <label key={k}>
+                          {k === "id" ? "Step ID" : "Agent name"}
+                          <input
+                            className="input transition animate-fade-in"
+                            required
+                            aria-invalid={!!error}
+                            aria-describedby={
+                              error ? "error-" + i + k : undefined
+                            }
+                            value={s[k]}
+                            onChange={(e) => change(k, e.target.value)}
+                          />
+                          {error && (
+                            <small id={"error-" + i + k}>{error}</small>
+                          )}
+                        </label>
+                      );
+                    })}
+                    {(["action", "observation"] as const).map((k) => (
+                      <label key={k}>
+                        {k === "action" ? "Action" : "Observation"}
+                        <textarea
+                          aria-label={k === "action" ? "Action" : "Observation"}
+                          className="textarea transition animate-fade-in"
+                          value={display(s[k])}
                           onChange={(e) => change(k, e.target.value)}
                         />
-                        {error && <small id={"error-" + i + k}>{error}</small>}
+                        <small className="text-slate-600">
+                          {display(s[k]).match(/\S+/g)?.length ?? 0} words
+                        </small>
                       </label>
-                    );
-                  })}
-                  {(["action", "observation"] as const).map((k) => (
-                    <label key={k}>
-                      {k === "action" ? "Action" : "Observation"}
-                      <textarea
-                        className="textarea transition animate-fade-in"
-                        value={display(s[k])}
-                        onChange={(e) => change(k, e.target.value)}
-                      />
+                    ))}
+                    {s.error && (
+                      <p className="fail sm:col-span-2">
+                        Recorded error: {s.error}
+                      </p>
+                    )}
+                    <label>
+                      Expected verdict
+                      <select
+                        className="select transition animate-fade-in"
+                        value={s.expected_verdict}
+                        onChange={(e) =>
+                          change("expected_verdict", e.target.value)
+                        }
+                      >
+                        {["pass", "fail", "unknown"].map((v) => (
+                          <option key={v}>{v}</option>
+                        ))}
+                      </select>
                     </label>
-                  ))}
-                  {s.error && (
-                    <p className="fail sm:col-span-2">
-                      Recorded error: {s.error}
-                    </p>
-                  )}
-                  <label>
-                    Expected verdict
-                    <select
-                      className="select transition animate-fade-in"
-                      value={s.expected_verdict}
-                      onChange={(e) =>
-                        change("expected_verdict", e.target.value)
-                      }
+                    <button
+                      aria-label={"Remove row " + (i + 1)}
+                      type="button"
+                      disabled={item.steps.length === 1}
+                      className="btn btn-ghost self-end justify-self-end"
+                      onClick={() => drop(i)}
                     >
-                      {["pass", "fail", "unknown"].map((v) => (
-                        <option key={v}>{v}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <button
-                    aria-label={"Remove row " + (i + 1)}
-                    type="button"
-                    disabled={item.steps.length === 1}
-                    className="btn btn-ghost self-end justify-self-end"
-                    onClick={() => drop(i)}
-                  >
-                    Remove row
-                  </button>
-                </fieldset>
+                      Remove row
+                    </button>
+                  </fieldset>
+                </div>
               );
             })}
             <div className="flex justify-between gap-2 flex-wrap">

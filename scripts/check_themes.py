@@ -72,6 +72,9 @@ def main():
                 page.goto(home + path)
                 expect(page.locator("main h1")).to_be_visible()
                 expect(page.locator("html")).to_have_attribute("data-theme", mode)
+                if path == "/":
+                    page.locator("article button.badge").first.click()
+                    expect(page.get_by_text("Rule breakdown")).to_be_visible()
                 if path == viewer:
                     expect(
                         page.get_by_role("list", name="Step verdicts").locator(".badge")
@@ -115,6 +118,11 @@ def main():
                         "document.documentElement.scrollWidth > innerWidth"
                     ):
                         failures.append((mode, path, width, "overflow"))
+                    if path == "/":
+                        page.evaluate(
+                            "window.dispatchEvent(new CustomEvent('agentprobe:toast',{detail:'Trace imported'}))"
+                        )
+                        expect(page.get_by_text("Trace imported")).to_be_visible()
                     violations = page.evaluate(
                         """async () => (await axe.run(document,{runOnly:['color-contrast','button-name']})).violations.flatMap(v=>v.nodes.map(n=>[n.target,n.failureSummary]))"""
                     )

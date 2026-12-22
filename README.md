@@ -18,6 +18,14 @@ A rename is planned before wider release. See [contribution instructions](CONTRI
 
 Test recorded agent actions locally. Run a synthetic order cancellation, inspect the evidence behind a verdict, replay the recorded steps and export JSON or CSV. This independent project shares a working name with another product. Use this checkout.
 
+## Daily trial guide
+
+1. Run `make up` with Docker or use the [native instructions](DEPLOY.md). Open [AgentProbe](http://localhost:5173) and choose **Get Early Access** to register locally.
+2. Record a synthetic run or start with `data/demos/order_cancel.json`. Open **Import trace**, validate the file, clear **Validate only** and save. Use a fresh trace ID for subsequent days.
+3. Choose **Create Scenario from Trace**. Drag the step handle or use the arrow buttons to reorder. Save and run the scenario. **Duplicate scenario** creates an unsaved copy for the next comparison.
+4. On the dashboard, open a verdict for its rules, then choose **3-D**. Scrub the timeline and export a PNG on desktop, or swipe between steps on mobile.
+5. Stop both services before running `bash scripts/local_smoke_test.sh` each day. This uses temporary data. Note the date, trace ID and unexpected verdicts in your private trial log.
+
 ## 3-D trace viewer
 
 Sign in and choose **3-D** on a dashboard card, or open `/trace3d/<id>`.
@@ -31,8 +39,7 @@ remains unknown. Spacing represents sequence, not elapsed time.
 - Use **Previous steps** and **Next steps** for recordings over ten steps.
   Press Esc, close the viewer or choose **Back to dashboard** to return.
 - With reduced motion enabled the camera starts still. At 768 CSS pixels
-  or narrower, or if WebGL fails, a static SVG shows the selected steps
-  and their verdicts alongside the text list.
+  or narrower, or if WebGL fails, swipe through SVG previews or use the timeline.
 
 After SDK login, `client.get_scene_data(trace_id="order-cancel")` calls
 `GET /traces/{id}/visualize` with the API key and bearer token. Replace

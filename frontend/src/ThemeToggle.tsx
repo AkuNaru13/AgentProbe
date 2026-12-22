@@ -1,3 +1,4 @@
+import { notify } from "./notify";
 import { useState } from "react";
 
 export default function ThemeToggle() {
@@ -10,6 +11,7 @@ export default function ThemeToggle() {
     root.dataset.theme = theme;
     root.classList.toggle("dark", !dark);
     setDark(!dark);
+    notify(dark ? "Light mode on" : "Dark mode on");
     try {
       localStorage.setItem("agentprobe.theme", theme);
     } catch {

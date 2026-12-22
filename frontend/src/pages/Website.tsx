@@ -57,7 +57,7 @@ function NavBar() {
         <ThemeToggle />
         <a
           className="cta small hidden sm:flex"
-          href={local ? "/signup" : base + "#contact"}
+          href={local ? "/auth/register" : base + "#contact"}
         >
           {local ? "Sign up" : "Get Started"} <ArrowRight size={16} />
         </a>
@@ -369,7 +369,8 @@ function Home() {
             Open source · MIT licensed
           </div>
           <h1>
-            Evidence-based <span>AI-Agent</span> Regression Testing
+            Run, replay &amp; assert AI‑agent trajectories locally – zero cloud,
+            zero cost.
           </h1>
           <p className="copy animate-fade-in">
             Turn recorded traces into repeatable tests. See which action
@@ -381,7 +382,7 @@ function Home() {
             <li>Explore each step in the 3-D viewer</li>
           </ul>
           <div className="flex flex-wrap gap-5 mt-8">
-            <a className="cta" href={local ? "/signup" : "#contact"}>
+            <a className="cta" href={local ? "/auth/register" : "#contact"}>
               Get Early Access <ArrowRight size={18} />
             </a>
             <a
@@ -401,6 +402,46 @@ function Home() {
           </div>
         </div>
         <Trace />
+      </section>
+      <section className="blockspace text-center">
+        <h2>How it works</h2>
+        <ol className="grid sm:grid-cols-3 gap-5 my-7">
+          {(
+            [
+              [FileInput, "Record", "Import a JSON or CSV trace."],
+              [ListChecks, "Assert", "Set expectations for each step."],
+              [
+                GitBranch,
+                "Regress",
+                "Compare the next run with your baseline.",
+              ],
+            ] as const
+          ).map(([Icon, label, copy], i) => (
+            <li key={label}>
+              <Icon
+                className="mx-auto mb-3 text-[var(--link)]"
+                aria-hidden="true"
+              />
+              <strong>
+                {i + 1}. {label}
+              </strong>
+              <p>{copy}</p>
+            </li>
+          ))}
+        </ol>
+        <details>
+          <summary className="cursor-pointer font-semibold">
+            Watch the 2-minute demo
+          </summary>
+          <img
+            src={base + "demo.gif"}
+            loading="lazy"
+            alt="AgentProbe demo of importing, asserting and comparing order traces"
+            width="800"
+            height="410"
+            className="rounded-lg shadow-lg max-w-full mx-auto my-6"
+          />
+        </details>
       </section>
       <Features home />
       <ContactForm home />

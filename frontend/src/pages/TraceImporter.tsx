@@ -1,3 +1,4 @@
+import { notify } from "../notify";
 import { useRef, useState } from "react";
 import type { Trace } from "./TraceViewer";
 import {
@@ -73,6 +74,7 @@ export default function TraceImporter({
       if (result.valid && !dry) {
         await api("/traces", "POST", result.redacted);
         mark(true);
+        notify("Trace imported");
       }
     } catch (e) {
       fail(

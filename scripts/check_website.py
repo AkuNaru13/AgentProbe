@@ -28,9 +28,9 @@ with sync_playwright() as pw:
     static = b.new_page(java_script_enabled=False)
     static.goto(url)
     expect(static.locator("h1")).to_have_text(
-        "Evidence-based AI-Agent Regression Testing"
+        "Run, replay & assert AI‑agent trajectories locally – zero cloud, zero cost."
     )
-    static.locator("summary").click()
+    static.locator("summary").last.click()
     expect(static.locator("#topic")).to_be_visible()
     static.locator("main > img").evaluate("img => img.decode()")
     static.close()
@@ -61,7 +61,7 @@ with sync_playwright() as pw:
             assert "127.0.0.1" not in source
             assert source.count('property="og:title"') == 1
             assert source.count('name="description"') == 1
-            assert ("Evidence-based AI-Agent Regression Testing" in source) == (
+            assert ("Run, replay &amp; assert" in source) == (
                 path == ""
             )
             assert all(

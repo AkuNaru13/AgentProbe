@@ -70,7 +70,16 @@ function Preview({ points }: { points: Point[] }) {
   );
 }
 
-function Trajectory({ points }: { points: Point[] }) {
+function Trajectory({
+  points,
+  index,
+  move,
+}: {
+  points: Point[];
+  index: number;
+  move: (delta: number) => void;
+}) {
+  const touch = useRef(0);
   const box = useRef<HTMLDivElement>(null);
   const small = useMedia("(max-width: 768px)");
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
@@ -103,6 +112,7 @@ function Trajectory({ points }: { points: Point[] }) {
     scene?.rotate(rotating);
     return () => scene?.rotate(false);
   }, [scene, rotating]);
+  useEffect(() => scene?.highlight(index), [scene, index]);
   return (
     <>
       <div className="relative overflow-hidden rounded-xl bg-slate-950">
@@ -116,7 +126,16 @@ function Trajectory({ points }: { points: Point[] }) {
           }
         />
         {flat ? (
-          <Preview points={points} />
+          <div
+            className="touch-pan-y"
+            onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              const dx = e.changedTouches[0].clientX - touch.current;
+              if (Math.abs(dx) > 40) move(dx < 0 ? 1 : -1);
+            }}
+          >
+            <Preview points={[points[index]]} />
+          </div>
         ) : !scene ? (
           <p className="absolute inset-0 grid place-items-center text-white">
             Preparing 3-D view…
@@ -125,7 +144,7 @@ function Trajectory({ points }: { points: Point[] }) {
       </div>
       {flat ? (
         <p className="text-sm text-slate-600">
-          Static preview ·{" "}
+          Swipe between steps ·{" "}
           {small
             ? "Open on a wider screen for orbit controls."
             : "WebGL is unavailable."}
@@ -137,6 +156,20 @@ function Trajectory({ points }: { points: Point[] }) {
           </p>
           <fieldset className="flex flex-wrap gap-2">
             <legend className="sr-only">Camera controls</legend>
+            <button
+              className="btn btn-sm"
+              disabled={!scene}
+              onClick={() => {
+                if (scene) {
+                  const a = document.createElement("a");
+                  a.download = "trajectory.png";
+                  a.href = scene.png();
+                  a.click();
+                }
+              }}
+            >
+              Export PNG
+            </button>
             {!reduced && (
               <button
                 className="btn btn-sm"
@@ -187,7 +220,8 @@ export default function Trace3D({
 }) {
   const [data, setData] = useState<{ trace: Trace; positions: Point[] }>();
   const [error, fail] = useState(false);
-  const [start, setStart] = useState(0);
+  const [active, seek] = useState(0);
+  const start = Math.floor(active / pageSize) * pageSize;
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
@@ -267,7 +301,28 @@ export default function Trace3D({
       ) : !all.length ? (
         <p>No steps recorded.</p>
       ) : (
-        <StepGroup points={points} trace={data.trace} />
+        <>
+          <Trajectory
+            points={points}
+            index={active - start}
+            move={(delta) =>
+              seek(Math.min(all.length - 1, Math.max(0, active + delta)))
+            }
+          />
+          <label>
+            Step {active + 1} of {all.length} · {all[active].id}
+            <input
+              type="range"
+              className="w-full accent-[var(--focus)]"
+              aria-label="Step timeline"
+              min={1}
+              max={all.length}
+              value={active + 1}
+              onChange={(e) => seek(Number(e.target.value) - 1)}
+            />
+          </label>
+          <StepGroup points={points} trace={data.trace} active={active} />
+        </>
       )}
       {all.length > pageSize && (
         <div className="flex justify-between">
@@ -275,7 +330,7 @@ export default function Trace3D({
             className="btn btn-sm"
             aria-label="Previous steps"
             disabled={!start}
-            onClick={() => setStart(start - pageSize)}
+            onClick={() => seek(start - pageSize)}
           >
             Previous steps
           </button>
@@ -283,7 +338,7 @@ export default function Trace3D({
             className="btn btn-sm"
             aria-label="Next steps"
             disabled={start + pageSize >= all.length}
-            onClick={() => setStart(start + pageSize)}
+            onClick={() => seek(start + pageSize)}
           >
             Next steps
           </button>
@@ -293,10 +348,17 @@ export default function Trace3D({
   );
 }
 
-function StepGroup({ points, trace }: { points: Point[]; trace: Trace }) {
+function StepGroup({
+  points,
+  trace,
+  active,
+}: {
+  points: Point[];
+  trace: Trace;
+  active: number;
+}) {
   return (
     <>
-      <Trajectory points={points} />
       <ol
         className="grid gap-3 md:grid-cols-2 lg:grid-cols-3"
         aria-label="Step verdicts"
@@ -304,7 +366,8 @@ function StepGroup({ points, trace }: { points: Point[]; trace: Trace }) {
         {points.map((p) => (
           <li
             key={p.id}
-            className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 min-w-0"
+            aria-current={p.z === active ? "step" : undefined}
+            className="aria-[current=step]:ring-2 ring-[var(--focus)] flex items-center gap-3 p-3 rounded-xl bg-slate-50 min-w-0"
           >
             <span className="font-mono text-slate-600">
               {String(p.z + 1).padStart(2, "0")}

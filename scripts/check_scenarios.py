@@ -47,6 +47,21 @@ def main():
         page.get_by_label("Observation").fill("pass")
         page.get_by_label("Expected verdict").select_option("pass")
         page.get_by_role("button", name="Add row").click()
+        handles = page.get_by_text("Drag step")
+        handles.first.evaluate(
+            "el=>el.scrollIntoView({block:'start',behavior:'instant'})"
+        )
+        handles.first.hover()
+        page.mouse.down()
+        box = handles.last.bounding_box()
+        page.mouse.move(box["x"] + 10, box["y"] + 10, steps=18)
+        page.mouse.move(box["x"] + 18, box["y"] + 10)
+        page.mouse.up()
+        expect(page.get_by_label("Action", exact=True).last).to_have_value(
+            "Check ownership"
+        )
+        page.get_by_label("Move step 2 up").click()
+        expect(page.get_by_text("2 words", exact=True)).to_be_visible()
         page.get_by_label("Select row 2").check()
         page.keyboard.press("Delete")
         expect(page.get_by_text("Remove row")).to_have_count(1)
@@ -61,6 +76,10 @@ def main():
         assert sdk.run_scenario(saved["id"])["verdict"] == "pass"
         page.get_by_role("button", name="Run scenario", exact=True).first.click()
         expect(page.locator("output")).to_contain_text("Expectations matched")
+        expect(page.get_by_text("Scenario complete · pass")).to_be_visible()
+        page.get_by_text("Duplicate scenario").click()
+        expect(page.get_by_label("Scenario name")).to_have_value(name + " - copy")
+        page.keyboard.press("Control+z")
         page.get_by_role("checkbox", name=name).check()
         with page.expect_download() as download:
             page.get_by_text("Export selected as JSON").click()
@@ -118,6 +137,7 @@ def main():
         page.get_by_role("checkbox").uncheck()
         page.get_by_role("button", name="Save trace").click()
         expect(page.locator("output")).to_have_text("Saved")
+        expect(page.get_by_text("Trace imported", exact=True)).to_be_visible()
         page.get_by_role("button", name="Create Scenario from Trace").click()
         expect(page.get_by_role("textbox", name="Action")).to_have_count(3)
         page.get_by_text("Save scenario").click()
@@ -167,6 +187,12 @@ def main():
         print("Desktop canvas count", page.locator("canvas").count())
         if page.locator("canvas").count():
             page.get_by_role("button", name="Pause rotation").click()
+            slider = page.get_by_label("Step timeline")
+            slider.press("ArrowRight")
+            expect(slider).to_have_value("2")
+            with page.expect_download() as png:
+                page.get_by_text("Export PNG").click()
+            assert png.value.path().read_bytes().startswith(b"\x89PNG")
             page.get_by_role("button", name="Zoom in").click()
             page.get_by_role("button", name="Reset camera").click()
             for width, height in [(1280, 500), (769, 400)]:
@@ -179,6 +205,18 @@ def main():
             page.set_viewport_size({"width": width, "height": 820})
             expect(page.get_by_role("img", name="Step verdict preview")).to_be_visible()
             expect(page.locator("canvas")).to_have_count(0)
+            svg = page.get_by_role("img", name="Step verdict preview")
+            slider = page.get_by_label("Step timeline")
+            slider.press("Home")
+            svg.dispatch_event(
+                "touchstart",
+                {"touches": [{"identifier": 1, "clientX": 240, "clientY": 50}]},
+            )
+            svg.dispatch_event(
+                "touchend",
+                {"changedTouches": [{"identifier": 1, "clientX": 40, "clientY": 50}]},
+            )
+            expect(slider).to_have_value("2")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.get_by_role("button", name="Close 3-D viewer").click()
         expect(page.get_by_text("Trace dashboard")).to_be_visible()

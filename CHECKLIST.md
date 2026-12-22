@@ -6,7 +6,7 @@ Verified on Windows with Python 3.13, Node 26 and Chrome. Results apply to local
 - [x] Require an active JWT for dashboard data. Verify separate users and legacy API-key-only storage.
 - [x] Search and filter trace cards, open details and run a scenario.
 - [x] Check JSON dry-run and save, CSV validation, errors and scenario drafts.
-- [x] Render the desktop WebGL canvas and switch to a static SVG on mobile.
+- [x] Render the desktop WebGL canvas and switch to an SVG carousel on mobile.
 - [x] Check CSP, nosniff, frame, referrer, cache and rate-limit headers. Inspect /health with curl.
 - [x] Run make lint and make test (66 tests). The live suite passed 67 including E2E.
 - [x] Check 30 workspace combinations for contrast, button names and overflow, plus 30 static website checks.
@@ -125,6 +125,16 @@ Docker Compose remains unverified and this work is local only. No tag or publica
 Follow the [daily trial](DAILY_DRIVER.md). Reproduce and fix any failure before repeating QA.
 Verify Compose on a Docker-equipped machine. Run remote CI only after the owner authorizes a push.
 Reassess release readiness when all checks have passed.
+
+## UI/UX polish
+
+- [x] Landing copy, signup and two-minute illustrated GIF using synthetic data.
+- [x] Toast notifications and loading placeholders for trace cards.
+- [x] Drag to reorder, move by keyboard, duplicate as draft and count words.
+- [x] Timeline, PNG download and mobile SVG swipes.
+- [x] JSX accessibility lint and axe contrast/button-name checks at 360, 768 and 1280 pixels in both themes. This is a scoped check, not a full accessibility certification.
+
+Native trial checks only. Multi-day usage and Docker remain unverified.
 
 ## Step 20 local distribution
 

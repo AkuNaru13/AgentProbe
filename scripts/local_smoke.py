@@ -114,7 +114,7 @@ def main():
                 )
             else:
                 for expected in [
-                    "Evidence-based AI-Agent Regression Testing",
+                    "Run, replay &amp; assert",
                     "Get Early Access",
                     "twitter:card",
                     "og:title",

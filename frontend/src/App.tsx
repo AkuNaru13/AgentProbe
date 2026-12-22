@@ -1,3 +1,4 @@
+import { notify } from "./notify";
 import logo from "./assets/logo/agentprobe.svg";
 import { useState, useEffect, useRef } from "react";
 import ThemeToggle from "./ThemeToggle";
@@ -79,6 +80,7 @@ export default function App({ email }: { email: string }) {
 
     try {
       if (refresh) {
+        ready(false);
         const data: Trace[] = await historyRows();
         if (seq !== revision.current) return;
         setRows(data);
@@ -120,6 +122,7 @@ export default function App({ email }: { email: string }) {
     try {
       const result = await api("/scenarios/" + demo + "/run", "POST");
       await open(result.id, true);
+      notify("Scenario complete · " + result.verdict);
     } catch (e) {
       setError(String(e));
     } finally {
@@ -187,7 +190,7 @@ export default function App({ email }: { email: string }) {
             {error}
           </p>
         )}
-        {(sceneId || connected) &&
+        {(sceneId || connected || path === "/" || path === "/dashboard") &&
           (sceneId ? (
             <Suspense fallback={<p>Loading trajectory…</p>}>
               <Trace3D key={sceneId} id={sceneId} back={() => go("/")} />
@@ -254,7 +257,7 @@ export default function App({ email }: { email: string }) {
                   </button>
                 </div>
               </div>
-              <Dashboard rows={rows} go={go} />
+              <Dashboard loading={!connected && !error} rows={rows} go={go} />
               <TraceViewer
                 rows={rows}
                 t={t}

@@ -71,6 +71,7 @@ export function createScene(
   );
   const sphere = new T.SphereGeometry(0.47, segments, rings);
   const materials = new Map<Point["verdict"], T.MeshStandardMaterial>();
+  const beads: T.Mesh[] = [];
   const markers = points.map((point, i) => {
     if (!materials.has(point.verdict))
       materials.set(
@@ -85,6 +86,7 @@ export function createScene(
     bead.position.z = i * 1.8 - span / 2;
     const tag = marker(point.z + 1);
     tag.position.set(0, 0.86, bead.position.z);
+    beads.push(bead);
     scene.add(bead, tag);
     return tag;
   });
@@ -135,6 +137,14 @@ export function createScene(
     }
   }
   return {
+    highlight(index: number) {
+      beads.forEach((bead, i) => bead.scale.setScalar(i === index ? 1.38 : 1));
+      render();
+    },
+    png() {
+      render();
+      return canvas.toDataURL("image/png");
+    },
     rotate,
     move,
     dispose() {
