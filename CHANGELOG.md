@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.3 – Public Website & SEO
+
+- Added Home, Features, Pricing, About and Contact pages with an interactive example trace.
+- Shared the AgentProbe mark, persistent dark mode and responsive layouts across the website and dashboard.
+- Added reduced-motion support, short transitions and mobile navigation.
+- Generated page-specific social previews, canonical URLs, robots.txt and a sitemap.
+- Added optional email drafts with a public GitHub Issues fallback.
+- Added GitHub Pages builds and browser checks for every website release.
+
 ## v0.1.2 – Polish & Dark-Mode
 
 - Added a light/dark toggle with system defaults and a saved preference.

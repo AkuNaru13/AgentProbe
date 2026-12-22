@@ -1,0 +1,366 @@
+import { useState } from "react";
+import {
+  ArrowRight,
+  ArrowDown,
+  CircleCheck,
+  CircleX,
+  GitBranch,
+  Boxes,
+  FileInput,
+  ListChecks,
+  UserRound,
+  Menu,
+  X,
+  ArrowUpRight,
+} from "lucide-react";
+import ThemeToggle from "../ThemeToggle";
+import logo from "../assets/logo/agentprobe.svg";
+import "../index.css";
+import "./website.css";
+
+const base = import.meta.env.BASE_URL;
+const repo = "https://github.com/AkuNaru13/AgentProbe";
+const route = location.pathname.slice(base.length).split("/")[0];
+const links = ["Home", "Features", "Pricing", "About", "Contact"];
+function NavBar() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="sticky top-0 z-10 border-b border-[var(--line)] bg-[var(--surface)]">
+      <div className="wrap flex items-center gap-3 py-4">
+        <a
+          href={base}
+          className="flex items-center gap-2 font-bold tracking-tight text-xl mr-auto"
+        >
+          <img width="36" height="36" alt="" src={logo} />
+          AgentProbe
+        </a>
+        <nav aria-label="Main" id="links" className={open ? "expanded" : ""}>
+          {links.map((name) => {
+            const path = name === "Home" ? "" : name.toLowerCase();
+            return (
+              <a
+                key={name}
+                aria-current={path === route ? "page" : undefined}
+                href={base + (path ? path + "/" : "")}
+              >
+                {name}
+              </a>
+            );
+          })}
+        </nav>
+        <ThemeToggle />
+        <a className="cta small hidden sm:flex" href={base + "#contact"}>
+          Get Started <ArrowRight size={16} />
+        </a>
+        <button
+          className="btn btn-circle btn-sm lg:hidden"
+          aria-label="Navigation menu"
+          aria-controls="links"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X size={18} /> : <Menu size={18} />}
+        </button>
+      </div>
+    </header>
+  );
+}
+
+function Trace() {
+  const [fixed, setFixed] = useState(false);
+  return (
+    <section className="trace" aria-label="Example trace">
+      <div className="flex items-center justify-between gap-2 mb-7">
+        <span className="flex items-center gap-2 font-mono text-xs text-teal-200">
+          <GitBranch size={16} /> SAMPLE TRACE
+        </span>
+        <button
+          className="text-xs border rounded-lg border-slate-500 px-3 py-2 hover:bg-slate-700"
+          onClick={() => setFixed(!fixed)}
+        >
+          {fixed ? "Show regression" : "Show fix"}
+        </button>
+      </div>
+      <h2>Cancel an order</h2>
+      <div className="mt-5">
+        {[
+          "Look up order #1042",
+          "Verify customer",
+          fixed ? "Cancel order" : "Issue refund",
+        ].map((step, i) => {
+          const fail = i === 2 && !fixed;
+          return (
+            <div
+              className="flex items-center gap-3 py-4 border-t border-slate-700"
+              key={step}
+            >
+              <span className="text-slate-400 font-mono text-xs">0{i + 1}</span>
+              {step}
+              <span
+                className={
+                  "ml-auto flex gap-1 items-center text-xs " +
+                  (fail ? "text-rose-300" : "text-teal-300")
+                }
+              >
+                {fail ? <CircleX size={16} /> : <CircleCheck size={16} />}
+                {fail ? "Fail" : "Pass"}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <p
+        aria-live="polite"
+        className="bg-slate-800 rounded-lg p-4 font-mono text-xs leading-6"
+      >
+        {fixed
+          ? "Pass · cancel_order called as expected"
+          : "Expected cancel_order, got issue_refund"}
+      </p>
+    </section>
+  );
+}
+const cards = [
+  {
+    Icon: ListChecks,
+    title: "Deterministic assertions",
+    text: "Check recorded actions against rules. See pass, fail or unknown when evidence is missing.",
+  },
+  {
+    Icon: Boxes,
+    title: "Docker Compose workflow",
+    text: "Run locally or in CI. Start the API and dashboard together with one command.",
+  },
+  {
+    Icon: FileInput,
+    title: "JSON and CSV trace import",
+    text: "Preview redactions, check for errors and turn a recording into a reusable scenario.",
+  },
+];
+function Features({ home = false }) {
+  const Heading = home ? "h2" : "h1";
+  return (
+    <section id="features" className="blockspace">
+      <Heading>From trace to test</Heading>
+      <div className="cards">
+        {cards.map(({ Icon, title, text }) => (
+          <article
+            key={title}
+            className="panel animate-fade-in duration-160 ease-out transition-transform hover:-translate-y-0.5"
+          >
+            <Icon className="text-[var(--focus)] mb-6" size={28} />
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </article>
+        ))}
+      </div>
+      <a
+        className="cta mt-8"
+        rel="noopener noreferrer"
+        href={repo + "#installation"}
+      >
+        Installation guide <ArrowUpRight size={18} />
+      </a>
+    </section>
+  );
+}
+function Pricing() {
+  return (
+    <section className="blockspace">
+      <h1>Pricing</h1>
+      <div className="cards">
+        {[
+          [
+            "Community",
+            "Free · ₹0",
+            "Self-host all core features with no license limits.",
+          ],
+          [
+            "Pro",
+            "Planned",
+            "A hosted dashboard for teams. Unavailable today.",
+          ],
+          [
+            "Enterprise",
+            "Planned",
+            "Managed deployments and support. Unavailable today.",
+          ],
+        ].map(([name, price, desc]) => (
+          <article key={name} className="panel">
+            <h2>{name}</h2>
+            <strong className="block mt-4 text-xl">{price}</strong>
+            <p className="hidden sm:block">{desc}</p>
+          </article>
+        ))}
+      </div>
+      <h2 className="mt-12">Why AgentProbe?</h2>
+      <ul className="list-disc pl-6 mt-4 space-y-2">
+        <li>Keep traces on your own infrastructure.</li>
+        <li>Review the evidence for each verdict.</li>
+        <li>Run tests without a paid model API.</li>
+      </ul>
+    </section>
+  );
+}
+function About() {
+  return (
+    <section className="blockspace max-w-2xl">
+      <h1>About AgentProbe</h1>
+      <p className="copy">
+        An agent can give the right answer after taking the wrong action. A
+        refund and a cancellation might both end with “Done.” AgentProbe lets
+        you check what actually happened.
+      </p>
+      <p className="copy">
+        Our mission is to make agent regressions easy to reproduce, inspect and
+        prevent with local, open-source tools.
+      </p>
+      <a
+        className="inline-flex items-center gap-3 mt-8 underline"
+        rel="noopener noreferrer"
+        href={repo}
+      >
+        <UserRound className="rounded-full bg-[var(--soft)] p-2" size={44} />
+        AkuNaru13 and contributors
+      </a>
+    </section>
+  );
+}
+function ContactForm({ home = false }) {
+  const Heading = home ? "h2" : "h1";
+  const email = import.meta.env.VITE_CONTACT_EMAIL;
+  return (
+    <section className="blockspace" id="contact">
+      <Heading>Get in touch</Heading>
+      <p className="copy">
+        Have a question or a workflow to suggest? Leave out API keys and private
+        traces.
+      </p>
+      {email ? (
+        <form
+          className="grid gap-5 mt-6 max-w-xl"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            const body =
+              data.get("message") +
+              "\n\n" +
+              data.get("name") +
+              " <" +
+              data.get("email") +
+              ">";
+            location.href =
+              "mailto:" +
+              email +
+              "?subject=AgentProbe%20inquiry&body=" +
+              encodeURIComponent(body);
+          }}
+        >
+          <label htmlFor="name">
+            Name
+            <input
+              id="name"
+              name="name"
+              autoComplete="name"
+              required
+              maxLength={80}
+            />
+          </label>
+          <label htmlFor="email">
+            Email
+            <input
+              id="email"
+              type="email"
+              name="email"
+              autoComplete="email"
+              required
+              maxLength={160}
+            />
+          </label>
+          <label htmlFor="message">
+            Message
+            <textarea
+              id="message"
+              name="message"
+              rows={5}
+              maxLength={900}
+              required
+            />
+          </label>
+          <button className="cta">
+            Open email draft <ArrowUpRight size={18} />
+          </button>
+          <small>Review and send in your email app, or write to {email}.</small>
+        </form>
+      ) : (
+        <a
+          className="cta mt-6"
+          rel="noopener noreferrer"
+          href={repo + "/issues/new"}
+        >
+          Start a public GitHub issue <ArrowUpRight size={18} />
+        </a>
+      )}
+    </section>
+  );
+}
+function Home() {
+  return (
+    <>
+      <section className="hero-grid grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
+        <div className="animate-fade-in duration-160 ease-out">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--focus)] mb-5">
+            <img src={logo} alt="" width="26" height="26" />
+            Open source · MIT licensed
+          </div>
+          <h1>
+            Evidence-based regression testing <span>for AI agents</span>
+          </h1>
+          <p className="copy">
+            Turn recorded traces into repeatable tests. See which action
+            changed, where it happened and why the check failed.
+          </p>
+          <div className="flex flex-wrap gap-5 mt-8">
+            <a className="cta" href="#features">
+              Get Started <ArrowDown size={18} />
+            </a>
+            <a
+              className="inline-flex items-center gap-1 font-semibold"
+              rel="noopener noreferrer"
+              href={repo}
+            >
+              View on GitHub <ArrowUpRight size={18} />
+            </a>
+          </div>
+        </div>
+        <Trace />
+      </section>
+      <Features home />
+      <ContactForm home />
+    </>
+  );
+}
+const pages: Record<string, typeof Features> = {
+  "": Home,
+  features: Features,
+  pricing: Pricing,
+  about: About,
+  contact: ContactForm,
+};
+const Page = pages[route] ?? Home;
+export default function Website() {
+  return (
+    <div className="site">
+      <NavBar />
+      <main className="wrap page-enter">
+        <Page />
+      </main>
+      <footer className="wrap py-8 border-t border-[var(--line)] text-sm">
+        AgentProbe ·{" "}
+        <a rel="noopener noreferrer" href={repo + "/blob/main/LICENSE"}>
+          MIT License
+        </a>
+      </footer>
+    </div>
+  );
+}

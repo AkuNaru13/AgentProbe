@@ -3,7 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preload" href="/fonts/Inter.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/src/assets/logo/agentprobe.svg" />
+    <link rel="preload" href="/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       let theme;
       try { theme = localStorage.getItem("agentprobe.theme"); } catch {}
@@ -11,7 +13,12 @@
       document.documentElement.dataset.theme = dark ? "dark" : "light";
       document.documentElement.classList.toggle("dark", dark);
     </script>
-    <title>AgentProbe · Trace dashboard</title>
+    <style>body{margin:0;background:#f8f9fa;color:#111827}html.dark body{background:#111827;color:#f8f9fa}</style>
+    <title>AgentProbe – Local AI-Agent Testing Platform</title>
+    <meta name="description" content="Open-source platform for evidence-based regression testing of AI agents. Run, replay and assert agent trajectories locally.">
+    <meta property="og:title" content="AgentProbe – Local AI-Agent Testing Platform">
+    <meta property="og:description" content="Run, replay and assert agent trajectories locally.">
+    <meta property="og:image" content="/agentprobe.png">
   </head>
   <body>
     <div id="root"></div>

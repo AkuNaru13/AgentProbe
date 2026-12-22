@@ -4,6 +4,13 @@
   font-weight: 100 900;
   font-display: swap;
 }
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/Inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+2000-206F,U+20B9,U+20AC,U+2190-2199;
+}
 :root {
   --space: 1.5rem;
   --ui: Inter, system-ui, sans-serif;

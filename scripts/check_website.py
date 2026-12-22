@@ -1,0 +1,84 @@
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+from playwright.sync_api import expect, sync_playwright
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kw):
+        super().__init__(*args, directory="frontend/dist/site", **kw)
+
+    def translate_path(self, path):
+        return super().translate_path(path.removeprefix("/AgentProbe"))
+
+    def log_message(self, *args):
+        pass
+
+
+srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+url = f"http://127.0.0.1:{srv.server_port}/AgentProbe/"
+with sync_playwright() as pw:
+    b = pw.chromium.launch(channel="chrome")
+    p = b.new_page(color_scheme="light")
+    p.set_default_timeout(4000)
+    errs = []
+    p.on("pageerror", lambda e: errs.append(str(e)))
+    p.on("response", lambda r: errs.append(r.url) if r.status >= 400 else None)
+    for mode in ["light", "dark"]:
+        if mode == "dark":
+            p.get_by_label("Toggle dark mode").click()
+        for path in ["", "features/", "pricing/", "about/", "contact/"]:
+            source = p.goto(url + path).text()
+            assert all(
+                x in source
+                for x in [
+                    'name="description"',
+                    'property="og:title"',
+                    'property="og:image"',
+                    'name="twitter:card"',
+                    "https://akunaru13.github.io/AgentProbe/" + path + '"',
+                ]
+            )
+            if path == "contact/":
+                p.locator("#contact").wait_for()
+                if p.locator("form").count():
+                    assert not p.locator("form").evaluate(
+                        "(form)=>form.checkValidity()"
+                    )
+                    p.get_by_label("Name", exact=True).fill("Visitor")
+                    p.get_by_label("Email", exact=True).fill("test@example.com")
+                    p.get_by_label("Message", exact=True).fill("Local test")
+                    assert p.locator("form").evaluate("(form)=>form.checkValidity()")
+                else:
+                    expect(p.get_by_text("Start a public GitHub issue")).to_be_visible()
+            expect(p.locator("h1")).to_be_visible()
+            expect(p.locator("html")).to_have_attribute("data-theme", mode)
+            p.add_script_tag(path="build/contrast/node_modules/axe-core/axe.min.js")
+            for w in [360, 768, 1280]:
+                p.set_viewport_size({"width": w, "height": 820})
+                p.evaluate("document.fonts.ready")
+                p.evaluate(
+                    "Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})))"
+                )
+                if p.evaluate("document.documentElement.scrollWidth>innerWidth"):
+                    errs.append((path, w, "overflow"))
+                issues = p.evaluate(
+                    "async()=> (await axe.run(document,{runOnly:['color-contrast']})).violations.flatMap(v=>v.nodes.map(n=>n.target))"
+                )
+                if issues:
+                    errs.append((path, mode, w, issues))
+
+            if not path:
+                p.get_by_text("Show fix").click()
+                expect(
+                    p.get_by_text("Pass · cancel_order called as expected")
+                ).to_be_visible()
+                p.locator('main a[href="#features"]').click()
+                p.set_viewport_size({"width": 360, "height": 820})
+                p.get_by_label("Navigation menu").click()
+                p.get_by_role("link", name="Pricing").click()
+                expect(p.locator("h1")).to_have_text("Pricing")
+    print("30 viewport/contrast checks", str(errs)[:800])
+    assert not errs
+    b.close()

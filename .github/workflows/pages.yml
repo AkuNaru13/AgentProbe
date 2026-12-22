@@ -1,0 +1,47 @@
+name: Website
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: npm ci --prefix frontend
+      - run: npm run build
+        env:
+          VITE_CONTACT_EMAIL: ${{ vars.AGENTPROBE_CONTACT_EMAIL }}
+      - run: pip install -r requirements.txt
+      - run: npm install --prefix build/contrast --ignore-scripts --no-save axe-core@4.11.0
+      - run: python scripts/check_website.py
+      - uses: actions/upload-pages-artifact@v3
+        if: vars.AGENTPROBE_PAGES == 'enabled' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: frontend/dist/site
+  deploy:
+    needs: site
+    if: vars.AGENTPROBE_PAGES == 'enabled' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency: github-pages
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
