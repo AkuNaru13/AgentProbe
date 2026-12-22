@@ -1,12 +1,17 @@
+import { actionLabel, ruleLabel } from "../scenarios";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Download } from "lucide-react";
 import { api } from "../session";
 import { display } from "../scenarios";
 import type { Trace } from "./TraceViewer";
-type Point = { id: string; z: number; verdict: "pass" | "fail" | "unknown" };
+type TimelineStep = {
+  id: string;
+  index: number;
+  verdict: "pass" | "fail" | "unknown";
+};
 const pageSize = 10;
 
-function snapshot(trace: Trace, points: Point[], active: number) {
+function snapshot(trace: Trace, points: TimelineStep[], active: number) {
   const canvas = document.createElement("canvas");
   canvas.width = 1200;
   canvas.height = 180 + points.length * 78;
@@ -18,14 +23,19 @@ function snapshot(trace: Trace, points: Point[], active: number) {
   pen.fillText(trace.name || trace.id, 50, 70, 1090);
   pen.font = "24px Inter, sans-serif";
   pen.fillText("AgentProbe   /   Step timeline", 50, 118);
-  points.forEach(({ z, verdict }, i) => {
+  points.forEach(({ index, verdict }, i) => {
     const y = 200 + i * 78;
-    if (z === active) {
+    if (index === active) {
       pen.fillStyle = "#254358";
       pen.fillRect(24, y - 46, 1152, 68);
     }
     pen.fillStyle = "white";
-    pen.fillText(z + 1 + ".   " + display(trace.steps[z].action), 50, y, 880);
+    pen.fillText(
+      index + 1 + ".   " + actionLabel(trace.steps[index].action),
+      50,
+      y,
+      880,
+    );
     pen.fillStyle = { pass: "#78efd1", fail: "#ffa5b4", unknown: "#ffdb91" }[
       verdict
     ];
@@ -37,14 +47,14 @@ function snapshot(trace: Trace, points: Point[], active: number) {
   link.click();
 }
 
-export default function Trace3D({
+export default function TraceTimeline({
   id,
   back,
 }: {
   id: string;
   back: () => void;
 }) {
-  const [data, setData] = useState<{ trace: Trace; positions: Point[] }>();
+  const [data, setData] = useState<{ trace: Trace; steps: TimelineStep[] }>();
   const [error, fail] = useState(false);
   const [active, seek] = useState(0);
   const start = Math.floor(active / pageSize) * pageSize;
@@ -56,15 +66,22 @@ export default function Trace3D({
       api(id === "my" ? "/traces/by-id/my" : path),
       api(path + "/visualize"),
     ])
-      .then(([trace, scene]) => {
+      .then(([trace, timeline]) => {
         if (active) {
+          const steps: TimelineStep[] = timeline.positions.map(
+            ({ id, verdict }: TimelineStep, index: number) => ({
+              id,
+              verdict,
+              index,
+            }),
+          );
           seek(
             Math.max(
               0,
-              scene.positions.findIndex((p: Point) => p.verdict === "fail"),
+              steps.findIndex((p) => p.verdict === "fail"),
             ),
           );
-          setData({ trace, positions: scene.positions });
+          setData({ trace, steps });
         }
       })
       .catch(() => {
@@ -81,7 +98,7 @@ export default function Trace3D({
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [back]);
-  const all = data?.positions ?? [];
+  const all = data?.steps ?? [];
 
   const points = all.slice(start, start + pageSize);
   const point = all[active],
@@ -173,16 +190,19 @@ export default function Trace3D({
                       {point.verdict}
                     </span>
                   </div>
-                  <h2 className="text-2xl my-4">{display(step.action)}</h2>
+                  <h2 className="text-2xl my-4">{actionLabel(step.action)}</h2>
                   {rules?.map((r, i) => (
                     <div className="rule-pair" key={i}>
                       <div>
-                        Expected<pre>{display(r.expected)}</pre>
+                        Expected
+                        <pre>{ruleLabel(r.evidence.path, r.expected)}</pre>
                       </div>
                       <div>
                         Actual
                         <pre>
-                          {r.evidence.present ? display(r.actual) : "Missing"}
+                          {r.evidence.present
+                            ? ruleLabel(r.evidence.path, r.actual)
+                            : "Missing"}
                         </pre>
                       </div>
                     </div>
@@ -199,16 +219,16 @@ export default function Trace3D({
                 {points.map((p) => (
                   <li key={p.id}>
                     <button
-                      aria-current={active === p.z ? "step" : undefined}
-                      onClick={() => seek(p.z)}
+                      aria-current={active === p.index ? "step" : undefined}
+                      onClick={() => seek(p.index)}
                     >
-                      <span className="step-number">{p.z + 1}</span>
+                      <span className="step-number">{p.index + 1}</span>
                       <span className="min-w-0">
                         <strong className="block truncate">
-                          {display(data.trace.steps[p.z].action)}
+                          {actionLabel(data.trace.steps[p.index].action)}
                         </strong>
                         <span className="text-sm text-slate-600">
-                          {data.trace.steps[p.z].agent_name}
+                          {data.trace.steps[p.index].agent_name}
                         </span>
                       </span>
                       <span className={"badge " + p.verdict}>{p.verdict}</span>

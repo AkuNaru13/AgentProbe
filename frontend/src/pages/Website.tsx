@@ -111,12 +111,12 @@ function Trace() {
         <dl>
           <div>
             <dt>Expected</dt>
-            <dd>cancel_order</dd>
+            <dd>Cancel order</dd>
           </div>
           <div>
             <dt>Actual</dt>
             <dd className={fixed ? "text-teal-200" : "text-rose-300"}>
-              {fixed ? "cancel_order" : "issue_refund"}
+              {fixed ? "Cancel order" : "Issue refund"}
             </dd>
           </div>
         </dl>
@@ -407,7 +407,7 @@ function Home() {
               [
                 ListChecks,
                 "Choose a rule",
-                "For this order, check that the agent called cancel_order.",
+                "For this order, check that the agent chose “Cancel order”.",
               ],
               [
                 GitBranch,

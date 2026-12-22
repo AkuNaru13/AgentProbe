@@ -1,3 +1,4 @@
+import { actionLabel, ruleLabel } from "../scenarios";
 type Step = {
   id: string;
   agent_name: string;
@@ -146,8 +147,10 @@ export default function TraceViewer({
               <div className="border-t border-slate-200 py-3" key={i}>
                 {badge(r.status)} <code>{r.evidence.path}</code>
                 <pre className="mt-1 text-slate-600">
-                  Expected {JSON.stringify(r.expected)} · Observed{" "}
-                  {r.evidence.present ? JSON.stringify(r.actual) : "missing"}
+                  Expected {ruleLabel(r.evidence.path, r.expected)} · Observed{" "}
+                  {r.evidence.present
+                    ? ruleLabel(r.evidence.path, r.actual)
+                    : "missing"}
                 </pre>
               </div>
             ))}
@@ -165,9 +168,7 @@ export default function TraceViewer({
                   {i + 1} / {s.agent_name}
                 </span>
                 <pre className="font-semibold my-1">
-                  {typeof s.action === "string"
-                    ? s.action
-                    : JSON.stringify(s.action)}
+                  {actionLabel(s.action)}
                 </pre>
                 <pre>{JSON.stringify(s.observation)}</pre>
                 {s.error && <pre className="fail">{s.error}</pre>}

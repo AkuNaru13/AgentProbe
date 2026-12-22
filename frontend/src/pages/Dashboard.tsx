@@ -1,3 +1,4 @@
+import { ruleLabel } from "../scenarios";
 import { ChevronDown, ListTree } from "lucide-react";
 import { useState } from "react";
 import type { Trace } from "./TraceViewer";
@@ -134,9 +135,10 @@ export default function Dashboard({
                             </span>{" "}
                             {r.evidence.path}
                             <p>
-                              Expected {JSON.stringify(r.expected)} · Actual{" "}
+                              Expected {ruleLabel(r.evidence.path, r.expected)}{" "}
+                              · Actual{" "}
                               {r.evidence.present
-                                ? JSON.stringify(r.actual)
+                                ? ruleLabel(r.evidence.path, r.actual)
                                 : "missing"}
                             </p>
                           </li>
@@ -165,7 +167,7 @@ export default function Dashboard({
                   <button
                     className="btn btn-sm"
                     aria-label={"Timeline " + t.name}
-                    onClick={() => go("/trace3d/" + t.id)}
+                    onClick={() => go("/timeline/" + t.id)}
                   >
                     <ListTree size={15} aria-hidden="true" /> Timeline
                   </button>

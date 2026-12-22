@@ -49,7 +49,7 @@ def main():
         page.get_by_role("button", name="Sign up", exact=True).click()
         with page.expect_response("**/scenarios/order-cancel/run") as run:
             page.get_by_role("button", name="Run demo").click()
-        viewer = "/trace3d/" + run.value.json()["id"]
+        viewer = "/timeline/" + run.value.json()["id"]
         headers = run.value.request.all_headers()
         result = page.request.post(
             home + "/api/traces/" + run.value.json()["id"] + "/assert",

@@ -28,7 +28,7 @@ Test recorded agent actions locally. Run a synthetic order cancellation, inspect
 
 ## Trace timeline
 
-Choose **Timeline** to inspect a recording. Existing `/trace3d/<id>` and `/3d/<id>` links still work. The first failing step opens automatically. Compare expected and actual values, then select another step, swipe or use the slider. Export PNG saves the visible group of up to ten steps. Press Escape to return.
+Choose **Timeline** to inspect a recording. The page address is `/timeline/<id>`. The first failing step opens automatically. Compare expected and actual values, then select another step, swipe or use the slider. Export PNG saves the visible group of up to ten steps. Press Escape to return.
 
 Depth and motion apply to the interface. Reduced motion keeps the selection highlight without moving panels.
 

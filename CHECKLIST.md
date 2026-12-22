@@ -130,7 +130,7 @@ Reassess release readiness when all checks have passed.
 
 ### Interface motion and trace timeline
 
-- [x] Replaced the WebGL scene with an interactive step list and evidence panel. Existing viewer links still work. The earlier WebGL checks below describe the previous version.
+- [x] Replaced the WebGL scene with an interactive step list and evidence panel. The timeline now uses /timeline/<id>. Earlier WebGL checks describe the previous version.
 - [x] Verified populated Chrome fixtures at 360, 768 and 1280 pixels across both themes for the dashboard, scenario editor and timeline. Checked button names, contrast, page width, PNG export and motion with reduced motion on and off.
 - [x] Production app build, lint and 69 offline tests passed. The full disposable live suite was not rerun to avoid interrupting the active local trial.
 

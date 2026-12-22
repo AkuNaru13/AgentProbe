@@ -1,3 +1,4 @@
+import { actionLabel } from "../scenarios";
 import { ArrowUp, ArrowDown, GripVertical, Pencil, Trash2 } from "lucide-react";
 import { notify } from "../notify";
 import { useEffect, useState, useRef } from "react";
@@ -44,6 +45,7 @@ export default function ScenarioEditor({
   const [results, report] = useState<{ id: string; verdict: Verdict }[]>([]);
   const [errors, issues] = useState<string[]>([]);
   const [info, note] = useState("");
+  const [editingAction, setEditingAction] = useState<number>();
   const [busy, wait] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -499,11 +501,23 @@ export default function ScenarioEditor({
                         <textarea
                           aria-label={k === "action" ? "Action" : "Observation"}
                           className="textarea transition animate-fade-in"
-                          value={display(s[k])}
+                          value={
+                            k === "action" && editingAction !== i
+                              ? actionLabel(s[k])
+                              : display(s[k])
+                          }
+                          onFocus={() => {
+                            if (k === "action") setEditingAction(i);
+                          }}
+                          onBlur={() => setEditingAction(undefined)}
                           onChange={(e) => change(k, e.target.value)}
                         />
                         <small className="text-slate-600">
-                          {display(s[k]).match(/\S+/g)?.length ?? 0} words
+                          {(k === "action"
+                            ? actionLabel(s[k])
+                            : display(s[k])
+                          ).match(/\S+/g)?.length ?? 0}{" "}
+                          words
                         </small>
                       </label>
                     ))}

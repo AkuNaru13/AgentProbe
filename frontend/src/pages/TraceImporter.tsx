@@ -1,3 +1,4 @@
+import { actionLabel } from "../scenarios";
 import { notify } from "../notify";
 import { useRef, useState } from "react";
 import type { Trace } from "./TraceViewer";
@@ -38,7 +39,7 @@ export default function TraceImporter({
   const [saved, mark] = useState(false);
   const [error, fail] = useState("");
   const [busy, wait] = useState(false);
-  const actionLabel = dry
+  const submitLabel = dry
     ? "Validate"
     : report?.valid
       ? "Save trace"
@@ -171,12 +172,12 @@ export default function TraceImporter({
           </p>
           <div className="flex flex-wrap gap-3">
             <button
-              aria-label={actionLabel}
+              aria-label={submitLabel}
               className="btn btn-primary"
               disabled={!file || saved || !!(dry && report?.valid)}
               onClick={validate}
             >
-              {actionLabel}
+              {submitLabel}
             </button>
             {file && (
               <button
@@ -262,7 +263,7 @@ export default function TraceImporter({
                           </th>
                           <td>{s.agent_name}</td>
                           <td>
-                            <pre>{display(s.action)}</pre>
+                            <pre>{actionLabel(s.action)}</pre>
                           </td>
                           <td>
                             <pre>{display(s.observation)}</pre>

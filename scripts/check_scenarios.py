@@ -183,7 +183,7 @@ def main():
             ],
         )
         page.locator("article button").filter(has_text="Timeline").first.click()
-        expect(page).to_have_url(base + "/trace3d/" + trace["id"])
+        expect(page).to_have_url(base + "/timeline/" + trace["id"])
         verdicts = page.get_by_role("list", name="Step verdicts")
         expect(verdicts.locator(".badge")).to_have_text(["pass", "fail", "unknown"])
         slider = page.get_by_label("Step timeline")
@@ -224,7 +224,7 @@ def main():
         sdk.upload_trace(long_trace)
         page.emulate_media(reduced_motion="reduce")
         page.set_viewport_size({"width": 1280, "height": 850})
-        page.goto(base + "/trace3d/" + long_trace["id"])
+        page.goto(base + "/timeline/" + long_trace["id"])
         expect(verdicts.locator("li")).to_have_count(10)
         expect(page.locator(".step-face")).to_have_css("animation-name", "none")
         page.get_by_role("button", name="Next steps").click()
@@ -234,6 +234,7 @@ def main():
         literal = "<script>alert(1)</script>"
         trace["id"] = uuid4().hex
         trace["steps"][0]["action"] = literal
+        trace["steps"][1]["action"] = "cancel_order"
         sdk.upload_trace(trace)
         dialogs = []
         page.on(
@@ -241,6 +242,8 @@ def main():
         )
         page.goto(base + "/trace/" + trace["id"])
         expect(page.get_by_text(literal, exact=True)).to_be_visible()
+        expect(page.get_by_text("Cancel order", exact=True).first).to_be_visible()
+        assert sdk.get_trace(trace["id"])["steps"][1]["action"] == "cancel_order"
         assert not dialogs and not page.locator("main script").count()
         page.get_by_role("button", name="Log out").click()
         expect(page).to_have_url(base + "/login")

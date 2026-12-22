@@ -12,7 +12,7 @@ import { api } from "./session";
 import Navbar from "./pages/Navbar";
 import { lazy, Suspense } from "react";
 const Dashboard = lazy(() => import("./pages/Dashboard"));
-const Trace3D = lazy(() => import("./pages/Trace3D"));
+const TraceTimeline = lazy(() => import("./pages/TraceTimeline"));
 async function historyRows() {
   const rows: Trace[] = [];
   for (;;) {
@@ -30,9 +30,7 @@ function currentPath() {
 }
 export default function App({ email }: { email: string }) {
   const [path, route] = useState(currentPath);
-  const sceneId = /^\/(?:trace3d|3d)\/([a-zA-Z0-9_-]{1,100})\/?$/.exec(
-    path,
-  )?.[1];
+  const timelineId = /^\/timeline\/([a-zA-Z0-9_-]{1,100})\/?$/.exec(path)?.[1];
   const [draft, prepare] = useState<Scenario>();
   const [connected, ready] = useState(false);
   function go(to: string, item?: Scenario) {
@@ -46,7 +44,8 @@ export default function App({ email }: { email: string }) {
     route(to);
     if (to.startsWith("/trace/")) void open(to.slice(7));
     window.scrollTo(0, 0);
-    if (!sceneId && (to === "/" || to === "/diff")) void open(undefined, true);
+    if (!timelineId && (to === "/" || to === "/diff"))
+      void open(undefined, true);
   }
   function create(item: Scenario) {
     go("/scenarios", item);
@@ -98,7 +97,7 @@ export default function App({ email }: { email: string }) {
     }
   }
   useEffect(() => {
-    if (sceneId) return;
+    if (timelineId) return;
     const seq = ++revision.current;
     let active = true;
     historyRows()
@@ -116,7 +115,7 @@ export default function App({ email }: { email: string }) {
     return () => {
       active = false;
     };
-  }, [sceneId]);
+  }, [timelineId]);
   async function run() {
     setBusy(true);
     try {
@@ -192,10 +191,14 @@ export default function App({ email }: { email: string }) {
             {error}
           </p>
         )}
-        {(sceneId || connected || path === "/" || path === "/dashboard") &&
-          (sceneId ? (
+        {(timelineId || connected || path === "/" || path === "/dashboard") &&
+          (timelineId ? (
             <Suspense fallback={<p>Loading timeline…</p>}>
-              <Trace3D key={sceneId} id={sceneId} back={() => go("/")} />
+              <TraceTimeline
+                key={timelineId}
+                id={timelineId}
+                back={() => go("/")}
+              />
             </Suspense>
           ) : path.startsWith("/trace/") ? (
             <>
