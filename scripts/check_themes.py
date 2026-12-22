@@ -103,16 +103,9 @@ def main():
                 for width in (360, 768, 1280):
                     page.set_viewport_size({"width": width, "height": 850})
                     if path == viewer:
-                        if width <= 768:
-                            expect(
-                                page.get_by_role("img", name="Step verdict preview")
-                            ).to_be_visible()
-                        else:
-                            expect(
-                                page.locator(
-                                    "canvas,svg[aria-label='Step verdict preview']"
-                                )
-                            ).to_be_visible()
+                        expect(
+                            page.get_by_role("region", name="Selected step")
+                        ).to_be_visible()
                     page.evaluate(
                         "Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished.catch(()=>{})))"
                     )

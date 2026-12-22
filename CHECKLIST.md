@@ -128,6 +128,12 @@ Reassess release readiness when all checks have passed.
 
 ## UI/UX polish
 
+### Interface motion and trace timeline
+
+- [x] Replaced the WebGL scene with an interactive step list and evidence panel. Existing viewer links still work. The earlier WebGL checks below describe the previous version.
+- [x] Verified populated Chrome fixtures at 360, 768 and 1280 pixels across both themes for the dashboard, scenario editor and timeline. Checked button names, contrast, page width, PNG export and motion with reduced motion on and off.
+- [x] Production app build, lint and 69 offline tests passed. The full disposable live suite was not rerun to avoid interrupting the active local trial.
+
 - [x] Reviewed the tool-call example and signup copy. Verified both production builds, lint, 69 offline tests, 30 static-site checks and six dashboard checks with synthetic data at 360, 768 and 1280 pixels in both themes.
 - [x] Reran `bash scripts/local_smoke_test.sh --themes` after the UI changes. All 70 tests passed, along with browser scenarios, 3-D rendering, 30 workspace contrast and viewport checks, reduced motion, theme persistence and SQLite backup verification. The drag test centers both handles to avoid browser auto-scroll.
 

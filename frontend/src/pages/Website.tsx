@@ -146,7 +146,7 @@ const cards = [
   {
     Icon: FileInput,
     title: "Inspect each step",
-    text: "Import JSON or CSV, review redactions and follow the steps in the 3-D viewer.",
+    text: "Import JSON or CSV, review redactions and follow the steps on the timeline.",
   },
 ];
 function Features() {

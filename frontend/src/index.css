@@ -181,3 +181,198 @@ main .table td {
     scroll-behavior: auto !important;
   }
 }
+
+.workspace {
+  --lift: 0 9px 20px -12px #081a3845;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.workspace .panel {
+  box-shadow: 0 5px 14px -10px #13294533;
+}
+.workspace .btn {
+  border-radius: 9px;
+  font-weight: 600;
+  box-shadow: none;
+}
+.workspace .btn-primary {
+  background: var(--focus);
+  color: var(--surface);
+}
+.dark .workspace .btn-primary {
+  color: #06281e;
+}
+.workspace :is(.input, .textarea, .select) {
+  border-radius: 9px;
+  border-color: var(--line);
+  background-color: var(--surface);
+}
+.workspace .badge {
+  border-radius: 7px;
+  font-weight: 600;
+}
+.workspace .scenario-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+.scenario-tools button[aria-label="Run scenario"] {
+  order: -2;
+}
+.scenario-tools button[aria-label="Save"] {
+  order: -1;
+}
+.saved-case[aria-current="true"] {
+  background: var(--selected);
+  border-color: var(--focus);
+}
+.workspace .trace-rows article {
+  border-color: var(--line);
+}
+.workspace .trace-rows article:focus-within {
+  background: var(--selected);
+}
+.timeline-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.step-list {
+  grid-area: 1/1;
+}
+.step-list ol {
+  margin-top: 1rem;
+}
+.step-list button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: left;
+  gap: 0.8rem;
+  padding: 0.85rem 0.6rem;
+  cursor: pointer;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.step-list button:hover {
+  background: var(--soft);
+}
+.step-list button[aria-current] {
+  background: var(--selected);
+  color: var(--focus);
+  box-shadow: inset 0 0 0 1px var(--focus);
+}
+.step-number {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+.step-detail {
+  touch-action: pan-y;
+  perspective: 1000px;
+  overflow-wrap: anywhere;
+}
+.step-face {
+  border-top: 1px solid var(--line);
+  padding-top: 1.25rem;
+  transform-origin: 50% 0;
+}
+.rule-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+.rule-pair > div {
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 1rem;
+  color: var(--secondary);
+  font-size: 0.85rem;
+}
+.rule-pair pre {
+  font-weight: 600;
+  margin-top: 0.3rem;
+  color: var(--fg);
+}
+@media (max-width: 850px) {
+  .timeline-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .step-list {
+    grid-area: auto;
+  }
+  .scenario-tools .btn {
+    flex: 1 1 7rem;
+    padding: 0.55rem 0.4rem;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+}
+@keyframes unfold-step {
+  from {
+    transform: rotateX(-14deg) translateZ(-20px);
+    opacity: 0.48;
+  }
+  to {
+    transform: rotateX(0);
+    opacity: 1;
+  }
+}
+@keyframes settle-panel {
+  from {
+    transform: perspective(1100px) translateY(10px) rotateX(-4deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .step-face {
+    animation: unfold-step 320ms var(--ease);
+  }
+  .workspace
+    :is(.trace-rows, .scenario-tools, .step-list, .step-detail, form.panel) {
+    animation: settle-panel 310ms var(--ease);
+  }
+  .workspace :is(.btn, .trace-rows article, .step-list button, .saved-case) {
+    transition:
+      transform 210ms var(--ease),
+      box-shadow 210ms var(--ease),
+      background-color 160ms,
+      border-color 160ms;
+  }
+  .workspace .btn:active:not(:disabled) {
+    transform: perspective(500px) translateZ(-14px);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .workspace :is(.btn:not(:disabled), .saved-case, .step-list button):hover {
+    transform: perspective(700px) translateY(-2px) rotateX(3deg);
+    box-shadow: var(--lift);
+  }
+  .trace-rows article:hover {
+    position: relative;
+    z-index: 1;
+    transform: perspective(1100px) rotateX(3deg) translateY(-1px);
+    box-shadow: var(--lift);
+  }
+}
+
+.step-list button[aria-current="step"] {
+  outline: 1px solid var(--focus);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+.step-list button[aria-current="step"]:focus-visible {
+  outline-offset: 2px;
+  outline-width: 2px;
+}

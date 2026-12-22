@@ -164,7 +164,7 @@ def main():
         page.once("dialog", lambda dialog: dialog.accept())
         page.get_by_role("link", name="Dashboard").click()
         expect(
-            page.locator("article button").filter(has_text="3-D").first
+            page.locator("article button").filter(has_text="Timeline").first
         ).to_be_visible()
         page.get_by_label("Search traces").fill("no matching synthetic trace")
         expect(page.get_by_label("Trace cards").locator("article")).to_have_count(0)
@@ -182,48 +182,39 @@ def main():
                 {"path": "steps.1.action", "op": "eq", "value": "Mismatch"},
             ],
         )
-        page.locator("article button").filter(has_text="3-D").first.click()
+        page.locator("article button").filter(has_text="Timeline").first.click()
         expect(page).to_have_url(base + "/trace3d/" + trace["id"])
         verdicts = page.get_by_role("list", name="Step verdicts")
         expect(verdicts.locator(".badge")).to_have_text(["pass", "fail", "unknown"])
-        expect(
-            page.locator("canvas,svg[aria-label='Step verdict preview']")
-        ).to_be_visible()
-        print("Desktop canvas count", page.locator("canvas").count())
-        if page.locator("canvas").count():
-            page.get_by_role("button", name="Pause rotation").click()
-            slider = page.get_by_label("Step timeline")
-            slider.press("ArrowRight")
-            expect(slider).to_have_value("2")
-            with page.expect_download() as png:
-                page.get_by_text("Export PNG").click()
-            assert png.value.path().read_bytes().startswith(b"\x89PNG")
-            page.get_by_role("button", name="Zoom in").click()
-            page.get_by_role("button", name="Reset camera").click()
-            for width, height in [(1280, 500), (769, 400)]:
-                page.set_viewport_size({"width": width, "height": 830})
-                expect(page.locator("canvas")).to_have_css("height", f"{height}px")
-                expect(page.locator("canvas")).to_have_attribute("height", str(height))
-            page.set_viewport_size({"width": 1280, "height": 900})
-        page.screenshot(path="build/trajectory.png")
+        slider = page.get_by_label("Step timeline")
+        expect(slider).to_have_value("2")
+        detail = page.get_by_role("region", name="Selected step")
+        expect(detail).to_contain_text("Mismatch")
+        slider.press("ArrowRight")
+        expect(slider).to_have_value("3")
+        verdicts.get_by_role("button").first.click()
+        expect(slider).to_have_value("1")
+        with page.expect_download() as png:
+            page.get_by_text("Export PNG").click()
+        assert png.value.path().read_bytes().startswith(b"\x89PNG")
         for width in (768, 360):
             page.set_viewport_size({"width": width, "height": 820})
-            expect(page.get_by_role("img", name="Step verdict preview")).to_be_visible()
+            expect(detail).to_be_visible()
             expect(page.locator("canvas")).to_have_count(0)
-            svg = page.get_by_role("img", name="Step verdict preview")
+
             slider = page.get_by_label("Step timeline")
             slider.press("Home")
-            svg.dispatch_event(
+            detail.dispatch_event(
                 "touchstart",
                 {"touches": [{"identifier": 1, "clientX": 240, "clientY": 50}]},
             )
-            svg.dispatch_event(
+            detail.dispatch_event(
                 "touchend",
                 {"changedTouches": [{"identifier": 1, "clientX": 40, "clientY": 50}]},
             )
             expect(slider).to_have_value("2")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        page.get_by_role("button", name="Close 3-D viewer").click()
+        page.get_by_role("button", name="Back to dashboard").click()
         expect(page.get_by_text("Trace dashboard")).to_be_visible()
         long_trace = {
             **trace,
@@ -235,15 +226,7 @@ def main():
         page.set_viewport_size({"width": 1280, "height": 850})
         page.goto(base + "/trace3d/" + long_trace["id"])
         expect(verdicts.locator("li")).to_have_count(10)
-        expect(
-            page.locator("canvas,svg[aria-label='Step verdict preview']")
-        ).to_be_visible()
-        expect(page.get_by_role("button", name="Pause rotation")).to_have_count(0)
-        if page.locator("canvas").count():
-            page.wait_for_selector("canvas[data-triangles]")
-            triangles = int(page.locator("canvas").get_attribute("data-triangles"))
-            assert 0 < triangles < 1000
-            print("Ten-step scene triangles", triangles)
+        expect(page.locator(".step-face")).to_have_css("animation-name", "none")
         page.get_by_role("button", name="Next steps").click()
         expect(verdicts.locator("li")).to_have_count(1)
         page.keyboard.press("Escape")

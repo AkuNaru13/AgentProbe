@@ -13,7 +13,7 @@ export default function Navbar({ email }: { email?: string }) {
       </a>
       {email ? (
         <>
-          <span className="truncate max-w-52">{email}</span>
+          <span className="truncate max-w-[28vw] sm:max-w-52">{email}</span>
           <button
             aria-label="Log out"
             className="btn btn-sm"

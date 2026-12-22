@@ -20,26 +20,17 @@ Test recorded agent actions locally. Run a synthetic order cancellation, inspect
 
 ## Daily trial guide
 
-1. Run `make up` with Docker or use the [native instructions](DEPLOY.md). Open [AgentProbe](http://localhost:5173) and choose **Get Early Access** to register locally.
+1. Run `make up` with Docker or use the [native instructions](DEPLOY.md). Open [AgentProbe](http://localhost:5173) and choose **Create local account** to register locally.
 2. Record a synthetic run or start with `data/demos/order_cancel.json`. Open **Import trace**, validate the file, clear **Validate only** and save. Use a fresh trace ID for subsequent days.
 3. Choose **Create Scenario from Trace**. Drag the step handle or use the arrow buttons to reorder. Save and run the scenario. **Duplicate scenario** creates an unsaved copy for the next comparison.
-4. On the dashboard, open a verdict for its rules, then choose **3-D**. Scrub the timeline and export a PNG on desktop, or swipe between steps on mobile.
+4. On the dashboard, open a verdict for its rules, then choose **Timeline**. Scrub the timeline and export a PNG on desktop, or swipe between steps on mobile.
 5. Stop both services before running `bash scripts/local_smoke_test.sh` each day. This uses temporary data. Note the date, trace ID and unexpected verdicts in your private trial log.
 
-## 3-D trace viewer
+## Trace timeline
 
-Sign in and choose **3-D** on a dashboard card, or open `/trace3d/<id>`.
-Existing `/3d/<id>` links still work. The viewer loads one recording and
-its authenticated verdicts. Each numbered sphere matches a step in the list.
-Green means pass, red means fail and orange means unknown. Missing evidence
-remains unknown. Spacing represents sequence, not elapsed time.
+Choose **Timeline** to inspect a recording. Existing `/trace3d/<id>` and `/3d/<id>` links still work. The first failing step opens automatically. Compare expected and actual values, then select another step, swipe or use the slider. Export PNG saves the visible group of up to ten steps. Press Escape to return.
 
-- Drag to orbit, right-drag to pan or scroll to zoom. The camera buttons
-  also work with Tab and Enter. Interacting pauses automatic rotation.
-- Use **Previous steps** and **Next steps** for recordings over ten steps.
-  Press Esc, close the viewer or choose **Back to dashboard** to return.
-- With reduced motion enabled the camera starts still. At 768 CSS pixels
-  or narrower, or if WebGL fails, swipe through SVG previews or use the timeline.
+Depth and motion apply to the interface. Reduced motion keeps the selection highlight without moving panels.
 
 After SDK login, `client.get_scene_data(trace_id="order-cancel")` calls
 `GET /traces/{id}/visualize` with the API key and bearer token. Replace
@@ -247,7 +238,7 @@ npm --prefix frontend run dev
 ```
 
 Open [the local landing page](http://127.0.0.1:5173/) in a signed-out tab.
-**Get Early Access** opens local signup. Start the API before submitting.
+**Create local account** opens local signup. Start the API before submitting.
 The Vite entry uses [the shared HTML template](frontend/public/index.html)
 for metadata and a full-height hero that also works with JavaScript off.
 The interactive demo runs in the browser. No hosted signup service is required.
@@ -276,7 +267,7 @@ Open Graph and Twitter metadata appear in the HTML source before React starts.
   Deployment requires the repository variable `AGENTPROBE_PAGES` set to `enabled`.
   Pushes to main also run a Lighthouse check with a minimum score of 80.
 
-On the public site, **Get Early Access** opens the contact form. Set the public
+On the public site, **Create local account** opens the contact form. Set the public
 repository variable `AGENTPROBE_CONTACT_EMAIL` to enable email drafts
 (locally, set `VITE_CONTACT_EMAIL` before building). This address is visible
 in the bundle. Without an inbox, the form opens a GitHub issue draft. Only

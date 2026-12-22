@@ -185,7 +185,7 @@ export default function App({ email }: { email: string }) {
       </header>
       <main
         key={path}
-        className="page-enter max-w-6xl mx-auto px-4 sm:px-5 py-6 sm:py-9 space-y-6"
+        className="workspace page-enter max-w-6xl mx-auto px-4 sm:px-5 py-6 sm:py-9 space-y-6"
       >
         {error && (
           <p role="alert" className="fail p-3">
@@ -194,7 +194,7 @@ export default function App({ email }: { email: string }) {
         )}
         {(sceneId || connected || path === "/" || path === "/dashboard") &&
           (sceneId ? (
-            <Suspense fallback={<p>Loading trajectory…</p>}>
+            <Suspense fallback={<p>Loading timeline…</p>}>
               <Trace3D key={sceneId} id={sceneId} back={() => go("/")} />
             </Suspense>
           ) : path.startsWith("/trace/") ? (

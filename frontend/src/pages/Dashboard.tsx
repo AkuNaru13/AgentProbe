@@ -1,4 +1,4 @@
-import { ChevronDown, Box } from "lucide-react";
+import { ChevronDown, ListTree } from "lucide-react";
 import { useState } from "react";
 import type { Trace } from "./TraceViewer";
 export default function Dashboard({
@@ -93,7 +93,7 @@ export default function Dashboard({
             Add trace
           </button>
         </div>
-        <div className="panel divide-y divide-[var(--line)] empty:hidden max-h-[52vh] overflow-auto">
+        <div className="trace-rows panel divide-y divide-[var(--line)] empty:hidden max-h-[52vh] overflow-auto">
           {visible.map((t) => {
             const v = t.result?.verdict ?? "unknown";
             return (
@@ -164,10 +164,10 @@ export default function Dashboard({
                   </button>
                   <button
                     className="btn btn-sm"
-                    aria-label={"3-D " + t.name}
+                    aria-label={"Timeline " + t.name}
                     onClick={() => go("/trace3d/" + t.id)}
                   >
-                    <Box size={15} aria-hidden="true" /> 3-D
+                    <ListTree size={15} aria-hidden="true" /> Timeline
                   </button>
                 </div>
               </article>

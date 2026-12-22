@@ -1,3 +1,4 @@
+import { ArrowUp, ArrowDown, GripVertical, Pencil, Trash2 } from "lucide-react";
 import { notify } from "../notify";
 import { useEffect, useState, useRef } from "react";
 import { type Api, type Scenario, type Verdict, display } from "../scenarios";
@@ -248,20 +249,8 @@ export default function ScenarioEditor({
             : "Running this scenario will save your changes."}
         </p>
       )}
-      <fieldset
-        disabled={busy}
-        className="panel p-3 flex flex-col md:flex-row justify-between items-start flex-wrap gap-2"
-      >
+      <fieldset disabled={busy} className="panel scenario-tools">
         <legend className="sr-only">Scenario toolbar</legend>
-        <button
-          className="btn"
-          onClick={() => {
-            patch({ id: undefined, name: item.name + " - copy" });
-            report([]);
-          }}
-        >
-          Duplicate scenario
-        </button>
         <button
           className="btn btn-primary"
           aria-label="Run scenario"
@@ -272,6 +261,15 @@ export default function ScenarioEditor({
         </button>
         <button aria-label="Save" className="btn" onClick={() => perform(save)}>
           Save
+        </button>
+        <button
+          className="btn"
+          onClick={() => {
+            patch({ id: undefined, name: item.name + " - copy" });
+            report([]);
+          }}
+        >
+          Duplicate scenario
         </button>
         <button
           aria-label="Undo"
@@ -334,7 +332,7 @@ export default function ScenarioEditor({
           {errors.join("\n")}
         </p>
       )}
-      <output className="block break-words">{info}</output>
+      <output className="block break-words empty:hidden">{info}</output>
       {!!results.length && (
         <section className="panel pad">
           <h2>Batch results · {results.length}</h2>
@@ -401,8 +399,8 @@ export default function ScenarioEditor({
             </label>
             <h2>Steps · {item.steps.length}</h2>
             <p className="text-sm text-slate-600">
-              Record pass, fail or unknown in Observation. Other text counts as
-              unknown. Actions are never executed.
+              Use pass, fail or unknown in Observation. A run checks the saved
+              values without calling any tools.
             </p>
             {item.steps.map((s, i) => {
               function change(key: string, v: string) {
@@ -436,7 +434,12 @@ export default function ScenarioEditor({
                         onDragEnd={() => (dragging.current = null)}
                         className="cursor-grab"
                       >
-                        ⠿ Drag step
+                        <GripVertical
+                          size={16}
+                          className="inline"
+                          aria-hidden
+                        />{" "}
+                        Drag step
                       </span>
                       {[-1, 1].map((n) => (
                         <button
@@ -449,7 +452,11 @@ export default function ScenarioEditor({
                           disabled={!item.steps[i + n]}
                           onClick={() => move(i, i + n)}
                         >
-                          {n < 0 ? "↑" : "↓"}
+                          {n < 0 ? (
+                            <ArrowUp size={16} />
+                          ) : (
+                            <ArrowDown size={16} />
+                          )}
                         </button>
                       ))}
                     </div>
@@ -577,7 +584,11 @@ export default function ScenarioEditor({
           </div>
           {!items.length && <p>Saved scenarios will appear here.</p>}
           {items.map((s) => (
-            <article className="panel p-4 space-y-3" key={s.id}>
+            <article
+              className="panel saved-case p-4 space-y-3"
+              aria-current={item.id === s.id ? "true" : undefined}
+              key={s.id}
+            >
               <label className="!flex items-center break-all">
                 <input
                   type="checkbox"
@@ -611,7 +622,7 @@ export default function ScenarioEditor({
                   className="btn btn-sm"
                   onClick={() => edit(s)}
                 >
-                  ✎ Edit
+                  <Pencil size={14} /> Edit
                 </button>
                 <button
                   aria-label={"Delete " + s.name}
@@ -619,7 +630,7 @@ export default function ScenarioEditor({
                   className="btn btn-sm text-rose-800"
                   onClick={() => perform(() => remove(s))}
                 >
-                  × Delete
+                  <Trash2 size={14} /> Delete
                 </button>
               </div>
             </article>
