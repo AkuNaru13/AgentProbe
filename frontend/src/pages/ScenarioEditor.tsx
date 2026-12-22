@@ -230,14 +230,17 @@ export default function ScenarioEditor({
     <>
       <h1>Scenario editor</h1>
       {dirty && (
-        <p data-unsaved className="unknown p-3 rounded-lg">
+        <p data-unsaved aria-live="polite" className="unknown p-3 rounded-lg">
           Unsaved changes ·{" "}
           {draft && !item.id
             ? "Save this draft before running."
             : "Run saves edits first."}
         </p>
       )}
-      <fieldset disabled={busy} className="panel p-3 flex flex-wrap gap-2">
+      <fieldset
+        disabled={busy}
+        className="panel p-3 flex flex-col md:flex-row flex-wrap gap-2"
+      >
         <legend className="sr-only">Scenario toolbar</legend>
         <button
           className="btn btn-primary"
@@ -287,7 +290,7 @@ export default function ScenarioEditor({
           }}
         />
         <button
-          className="btn text-rose-800 ml-auto"
+          className="btn text-rose-800 md:ml-auto"
           disabled={!item.id}
           onClick={() => perform(() => remove(item))}
         >
@@ -350,17 +353,18 @@ export default function ScenarioEditor({
               Scenario name
               <input
                 required
-                className="input"
+                className="input transition animate-fade-in"
                 aria-invalid={!!issue("name")}
+                aria-describedby={issue("name") ? "name-error" : undefined}
                 value={item.name}
                 onChange={(e) => patch({ name: e.target.value })}
               />
-              {issue("name") && <small>{issue("name")}</small>}
+              {issue("name") && <small id="name-error">{issue("name")}</small>}
             </label>
             <label>
               Description (optional)
               <textarea
-                className="textarea"
+                className="textarea transition animate-fade-in"
                 value={item.description}
                 onChange={(e) => patch({ description: e.target.value })}
               />
@@ -402,13 +406,16 @@ export default function ScenarioEditor({
                       <label key={k}>
                         {k === "id" ? "Step ID" : "Agent name"}
                         <input
-                          className="input"
+                          className="input transition animate-fade-in"
                           required
                           aria-invalid={!!error}
+                          aria-describedby={
+                            error ? "error-" + i + k : undefined
+                          }
                           value={s[k]}
                           onChange={(e) => change(k, e.target.value)}
                         />
-                        {error && <small>{error}</small>}
+                        {error && <small id={"error-" + i + k}>{error}</small>}
                       </label>
                     );
                   })}
@@ -416,7 +423,7 @@ export default function ScenarioEditor({
                     <label key={k}>
                       {k === "action" ? "Action" : "Observation"}
                       <textarea
-                        className="textarea"
+                        className="textarea transition animate-fade-in"
                         value={display(s[k])}
                         onChange={(e) => change(k, e.target.value)}
                       />
@@ -430,7 +437,7 @@ export default function ScenarioEditor({
                   <label>
                     Expected verdict
                     <select
-                      className="select"
+                      className="select transition animate-fade-in"
                       value={s.expected_verdict}
                       onChange={(e) =>
                         change("expected_verdict", e.target.value)

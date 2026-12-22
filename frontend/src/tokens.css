@@ -5,13 +5,6 @@
   font-display: swap;
 }
 :root {
-  --paper: #f6f7fa;
-  --ink: #172338;
-  --accent: #344ac0;
-  --line: #dde3ed;
-  --pass: #086950;
-  --fail: #b42e48;
-  --unknown: #87500b;
   --space: 1.5rem;
   --ui: Inter, system-ui, sans-serif;
   --mono: ui-monospace, monospace;

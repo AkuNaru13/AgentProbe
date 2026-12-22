@@ -1,73 +1,109 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./assets/globals.css";
+@config "../tailwind.config.cjs";
 @plugin "daisyui" {
-  themes: light --default;
+  themes:
+    light --default,
+    dark;
 }
 body {
-  background: var(--paper);
-  color: var(--ink);
-  font: 15px var(--ui);
+  background: var(--bg);
+  color: var(--fg);
+  font: 0.9375rem/1.5 var(--ui);
   min-height: 100vh;
 }
-.panel {
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  transition: box-shadow 0.18s;
-  min-width: 0;
-}
-.panel:hover {
-  box-shadow: 0 4px 15px #162a5108;
-}
-.badge {
-  background: #eef1f7;
-  border: 0;
-  transition: background 0.2s;
-  font-weight: 600;
-  text-transform: capitalize;
-}
-.pass {
-  color: var(--pass);
-  background: #dcf7ec;
-}
-.fail {
-  color: var(--fail);
-  background: #ffe6ec;
-}
-.unknown {
-  color: var(--unknown);
-  background: #fff0d7;
-}
-code,
-pre {
-  font-family: var(--mono);
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
-  white-space: pre-wrap;
-  font-size: 13px;
 }
-.btn-primary {
-  background: var(--accent);
-  color: white;
+main h1 {
+  font-size: clamp(1.5rem, 4vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 h2 {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 650;
 }
 .pad {
   padding: var(--space);
 }
-button:focus-visible {
-  outline: 3px solid var(--accent);
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  min-width: 0;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    border-color 150ms ease;
 }
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
+@media (hover: hover) {
+  article.panel:hover,
+  .panel > article:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px #09142614;
+    border-color: var(--accent);
   }
 }
-main h1 {
-  font-size: 1.85rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+.badge {
+  background: var(--soft);
+  color: var(--fg);
+  border: 0;
+  transition: background 150ms;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.pass {
+  color: var(--pass);
+  background: var(--positive);
+}
+.fail {
+  color: var(--fail);
+  background: var(--negative);
+}
+.unknown {
+  color: var(--unknown);
+  background: var(--warning);
+}
+code,
+pre {
+  font: 0.8125rem/1.55 var(--mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: #06281e;
+  text-shadow: none;
+}
+main :is(.text-slate-600, .table th, .table caption) {
+  color: var(--secondary);
+}
+main .text-indigo-700 {
+  color: var(--focus);
+}
+main .text-rose-800,
+main label small {
+  color: var(--fail);
+}
+main :is(.bg-slate-50, .bg-slate-100) {
+  background: var(--soft);
+}
+main :is(.border-slate-100, .border-slate-200, .border-indigo-200),
+main .divide-slate-100 > * {
+  border-color: var(--line);
+}
+main aside button[aria-pressed]:hover {
+  background: var(--soft);
+}
+main aside button[aria-pressed="true"] {
+  background: var(--selected);
 }
 main label {
   display: grid;
@@ -76,42 +112,86 @@ main label {
   font-size: 0.875rem;
   min-width: 0;
 }
+main label small {
+  font-size: 0.85rem;
+}
 main label :is(input, textarea, select) {
   width: 100%;
   min-width: 0;
   font-weight: 400;
-  transition:
-    border-color 0.16s,
-    box-shadow 0.16s;
-}
-main label :is(input, textarea, select):focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px #344ac022;
 }
 main textarea {
   resize: vertical;
 }
-@media (prefers-reduced-motion: reduce) {
-  main label :is(input, textarea, select) {
-    transition: none;
+main [aria-invalid="true"] {
+  border: 2px solid var(--fail);
+}
+:is(input, textarea, select, button, a) {
+  transition:
+    box-shadow 150ms,
+    border-color 150ms,
+    background-color 150ms;
+}
+:is(input, textarea, select, button, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+header :focus-visible {
+  outline-color: #5eead4;
+}
+main .table {
+  color: var(--fg);
+}
+main .table td {
+  overflow-wrap: anywhere;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
-main [aria-invalid="true"] {
-  border: 2px solid #ab1835;
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    pointer-events: none;
+  }
+  to {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
-main label small {
-  color: #991b36;
-  font-size: 0.85rem;
+.page-enter {
+  animation: page-enter 170ms ease-out;
 }
-main :is(input, select, textarea, button, a):focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
+@media (max-width: 40rem) {
+  :root {
+    --space: 1rem;
+  }
+  main .btn {
+    max-width: 100%;
+    height: auto;
+    min-height: 2.5rem;
+    white-space: normal;
+  }
+  main fieldset {
+    min-width: 0;
+  }
+  main .select {
+    max-width: 100%;
+  }
 }
-
-main input[type="file"]:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
-}
-main input[type="file"][aria-invalid="true"] {
-  border: 2px solid #991b36;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

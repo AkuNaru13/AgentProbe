@@ -139,6 +139,7 @@ export default function TraceImporter({
               accept={csv ? ".csv" : ".json"}
               className="file-input w-full"
               aria-invalid={!!problems.length}
+              aria-describedby={problems.length ? "trace-errors" : undefined}
               onChange={(e) => reset(e.target.files?.[0])}
             />
           </label>
@@ -188,6 +189,7 @@ export default function TraceImporter({
         {problems.length > 0 && (
           <div
             role="alert"
+            id="trace-errors"
             className="fail rounded-lg p-4 max-h-52 overflow-auto"
           >
             <ul>
@@ -227,8 +229,8 @@ export default function TraceImporter({
                 </p>
               )}
               {csv ? (
-                <div className="overflow-auto max-h-96">
-                  <table className="table">
+                <div className="overflow-x-auto overflow-y-auto max-h-96">
+                  <table className="table min-w-[640px]">
                     <caption className="text-left">Validated steps</caption>
                     <thead>
                       <tr>

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.2 – Polish & Dark-Mode
+
+- Added a light/dark toggle with system defaults and a saved preference.
+- Added short page and input entrances, card hover lifts and reduced-motion support.
+- Improved keyboard focus, contrast, live feedback and accessible validation labels.
+- Adjusted the mobile dashboard grid, scenario toolbar and scrolling CSV preview.
+
 ## [0.1.1] - 2024-12-22
 
 - CI verifies authenticated E2E requests, dependency audits and container startup.

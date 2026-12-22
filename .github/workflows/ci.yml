@@ -50,6 +50,8 @@ jobs:
           curl -fsS --retry 30 --retry-all-errors --retry-delay 2 -H 'X-API-KEY: dev-secret-token' http://localhost:5173/api/traces
           curl -fsS http://localhost:5173/ | grep -q AgentProbe
           PYTHONPATH=src/sdk python scripts/check_scenarios.py
+          npm install --prefix build/contrast --ignore-scripts --no-save axe-core@4.11.0
+          python scripts/check_themes.py
           make down
 
   frontend:

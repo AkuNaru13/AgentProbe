@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import ThemeToggle from "./ThemeToggle";
 import Dashboard from "./pages/Dashboard";
 import TraceViewer, { type Trace } from "./pages/TraceViewer";
 import ScenarioEditor from "./pages/ScenarioEditor";
@@ -26,8 +27,13 @@ async function api(path: string, method = "GET", body?: unknown) {
     );
   return r.json();
 }
+function currentPath() {
+  return location.pathname === "/trace-importer"
+    ? "/import"
+    : location.pathname;
+}
 export default function App() {
-  const [path, route] = useState(location.pathname);
+  const [path, route] = useState(currentPath);
   const [draft, prepare] = useState<Scenario>();
   const [connected, ready] = useState(false);
   function go(to: string, item?: Scenario) {
@@ -54,7 +60,7 @@ export default function App() {
         history.pushState(null, "", "/scenarios");
         return;
       }
-      route(location.pathname);
+      route(currentPath());
       prepare(undefined);
     }
     window.addEventListener("popstate", pop);
@@ -131,9 +137,12 @@ export default function App() {
         <div className="max-w-6xl mx-auto p-5 flex items-center gap-3">
           <span className="font-mono text-teal-300 text-xl">[✓]</span>
           <b className="text-xl">AgentProbe</b>
-          <span className="ml-auto text-slate-300 text-sm">
+          <span className="ml-auto text-slate-300 text-sm hidden sm:block">
             Local workspace
           </span>
+          <div className="ml-auto sm:ml-0">
+            <ThemeToggle />
+          </div>
         </div>
         <nav
           className="max-w-6xl mx-auto flex flex-wrap px-4 gap-1"
@@ -147,7 +156,7 @@ export default function App() {
           }).map(([url, label]) => (
             <a
               key={url}
-              className="px-3 py-3 text-sm text-slate-300 hover:text-white aria-[current=page]:text-teal-300 aria-[current=page]:border-b-2"
+              className="px-2 sm:px-3 py-3 text-xs sm:text-sm text-slate-300 hover:text-white aria-[current=page]:text-teal-300 aria-[current=page]:border-b-2"
               href={url}
               aria-current={path === url ? "page" : undefined}
               onClick={(e) => {
@@ -162,7 +171,10 @@ export default function App() {
           ))}
         </nav>
       </header>
-      <main className="max-w-6xl mx-auto px-5 py-9 space-y-6">
+      <main
+        key={path}
+        className="page-enter max-w-6xl mx-auto px-4 sm:px-5 py-6 sm:py-9 space-y-6"
+      >
         {error &&
           (error === "Error: API key required" ? (
             <form
@@ -210,7 +222,7 @@ export default function App() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <select
-                    className="select w-auto"
+                    className="select w-full sm:w-auto"
                     aria-label="Demo scenario"
                     value={demo}
                     onChange={(e) => setDemo(e.target.value)}

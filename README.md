@@ -110,6 +110,8 @@ For the live integration test, start Uvicorn with `--env-file .env.test` and no 
 
 ## Installation
 
+**Dark mode** — run `npm --prefix frontend run dev` with the API running and use the moon or sun button. The first visit follows the OS theme. Only your theme choice is saved locally. Inter loads from the bundled font, even offline. Set `API_TOKEN` on the API server, never in the frontend bundle.
+
 For editable SDK development, run `pip install -e ".[sdk]"` from the checkout root.
 
 Install the [MIT-licensed Python SDK](src/sdk/README.md) from this checkout with `pip install ./src/sdk`. The future package command is `pip install agentprobe-sdk`. No official index release yet.

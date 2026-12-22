@@ -1,0 +1,72 @@
+"""Run against the disposable development stack with axe-core available."""
+
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def main():
+    failures = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome")
+        page = browser.new_page(color_scheme="light")
+        page.set_default_timeout(10000)
+        home = "http://127.0.0.1:5173"
+        page.goto(home)
+        page.get_by_role("button", name="Run demo").click()
+        expect(page.get_by_text("Execution timeline")).to_be_visible()
+        for mode in ["light", "dark"]:
+            if mode == "dark":
+                page.get_by_role("button", name="Dark mode").click()
+                page.reload()
+            for path in ["/", "/scenarios", "/trace-importer", "/diff"]:
+                page.goto(home + path)
+                expect(page.locator("main h1")).to_be_visible()
+                expect(page.locator("html")).to_have_attribute("data-theme", mode)
+                if path == "/scenarios":
+                    page.get_by_role("button", name="Save", exact=True).click()
+                    expect(page.get_by_role("alert")).to_be_visible()
+                    expect(page.locator("#name-error")).to_be_visible()
+                if path == "/trace-importer":
+                    page.get_by_role("button", name="CSV", exact=True).click()
+                    page.locator("input[type=file]").set_input_files(
+                        {
+                            "name": "demo.csv",
+                            "mimeType": "text/csv",
+                            "buffer": b",Agent,Check,ok,pass",
+                        }
+                    )
+                    page.get_by_role("button", name="Validate").click()
+                    expect(page.locator("table")).to_be_visible()
+                page.add_script_tag(
+                    path=Path("build/contrast/node_modules/axe-core/axe.min.js")
+                )
+                page.evaluate("document.fonts.ready")
+                for width in (360, 1280):
+                    page.set_viewport_size({"width": width, "height": 850})
+                    page.evaluate(
+                        "Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished.catch(()=>{})))"
+                    )
+                    if page.evaluate(
+                        "document.documentElement.scrollWidth > innerWidth"
+                    ):
+                        failures.append((mode, path, width, "overflow"))
+                    violations = page.evaluate(
+                        """async () => (await axe.run(document,{runOnly:['color-contrast']})).violations.flatMap(v=>v.nodes.map(n=>[n.target,n.failureSummary]))"""
+                    )
+                    if violations:
+                        failures.append((mode, path, width, violations))
+        page.emulate_media(reduced_motion="reduce")
+        page.goto(home + "/scenarios")
+        expect(page.locator("main h1")).to_be_visible()
+        assert page.evaluate(
+            "getComputedStyle(document.querySelector('main')).animationName === 'none'"
+        )
+        browser.close()
+    if failures:
+        raise AssertionError(failures)
+    print("Theme persistence, reduced motion and 16 contrast/viewport checks passed")
+
+
+if __name__ == "__main__":
+    main()
