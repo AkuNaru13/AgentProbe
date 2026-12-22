@@ -59,7 +59,7 @@ function NavBar() {
           className="cta small hidden sm:flex"
           href={local ? "/auth/register" : base + "#contact"}
         >
-          {local ? "Sign up" : "Get Started"} <ArrowRight size={16} />
+          {local ? "Sign up" : "Contact us"} <ArrowRight size={16} />
         </a>
         <button
           className="btn btn-circle btn-sm lg:hidden"
@@ -79,19 +79,10 @@ function Trace() {
   const [fixed, setFixed] = useState(false);
   return (
     <section className="trace" aria-label="Example trace">
-      <div className="flex items-center justify-between gap-2 mb-7">
-        <span className="flex items-center gap-2 font-mono text-xs text-teal-200">
-          <GitBranch size={16} /> SAMPLE TRACE
-        </span>
-        <button
-          aria-label={fixed ? "Show regression" : "Show fix"}
-          className="text-xs border rounded-lg border-slate-500 px-3 py-2 hover:bg-slate-700"
-          onClick={() => setFixed(!fixed)}
-        >
-          {fixed ? "Show regression" : "Show fix"}
-        </button>
+      <div className="flex items-center justify-between gap-3">
+        <h2>Cancel an order</h2>
+        <span className="text-sm text-slate-300">Example</span>
       </div>
-      <h2>Cancel an order</h2>
       <div className="mt-5">
         {[
           "Look up order #1042",
@@ -100,11 +91,8 @@ function Trace() {
         ].map((step, i) => {
           const fail = i === 2 && !fixed;
           return (
-            <div
-              className="flex items-center gap-3 py-4 border-t border-slate-700"
-              key={step}
-            >
-              <span className="text-slate-400 font-mono text-xs">0{i + 1}</span>
+            <div className="trace-step" key={step}>
+              <span className="step-index">{i + 1}</span>
               {step}
               <span
                 className={
@@ -119,39 +107,52 @@ function Trace() {
           );
         })}
       </div>
-      <p
-        aria-live="polite"
-        className="bg-slate-800 rounded-lg p-4 font-mono text-xs leading-6"
-      >
-        {fixed
-          ? "Pass · cancel_order called as expected"
-          : "Expected cancel_order, got issue_refund"}
-      </p>
+      <div className="trace-diff" aria-live="polite">
+        <dl>
+          <div>
+            <dt>Expected</dt>
+            <dd>cancel_order</dd>
+          </div>
+          <div>
+            <dt>Actual</dt>
+            <dd className={fixed ? "text-teal-200" : "text-rose-300"}>
+              {fixed ? "cancel_order" : "issue_refund"}
+            </dd>
+          </div>
+        </dl>
+        <p>
+          {fixed
+            ? "The agent canceled the order as requested."
+            : "The agent issued a refund instead of canceling the order."}
+        </p>
+      </div>
+      <button className="trace-toggle" onClick={() => setFixed(!fixed)}>
+        {fixed ? "Show original run" : "Show fix"} <ArrowRight size={16} />
+      </button>
     </section>
   );
 }
 const cards = [
   {
     Icon: ListChecks,
-    title: "Deterministic assertions",
-    text: "Check recorded actions against rules. See pass, fail or unknown when evidence is missing.",
+    title: "Check a tool call",
+    text: "See what the agent did and what your rule expected. If the trace is missing evidence, the result is “unknown.”",
   },
   {
     Icon: Boxes,
-    title: "Docker Compose workflow",
-    text: "Run locally or in CI. Start the API and dashboard together with one command.",
+    title: "Run the test locally",
+    text: "Start the dashboard and API together with Docker Compose, or run your checks in CI.",
   },
   {
     Icon: FileInput,
-    title: "JSON and CSV trace import",
-    text: "Preview redactions, check for errors and turn a recording into a reusable scenario.",
+    title: "Inspect each step",
+    text: "Import JSON or CSV, review redactions and follow the steps in the 3-D viewer.",
   },
 ];
-function Features({ home = false }) {
-  const Heading = home ? "h2" : "h1";
+function Features() {
   return (
     <section id="features" className="blockspace">
-      <Heading>From trace to test</Heading>
+      <h1>What you can test</h1>
       <div className="cards">
         {cards.map(({ Icon, title, text }) => (
           <article
@@ -183,27 +184,27 @@ function Pricing() {
           [
             "Community",
             "Free · ₹0",
-            "Self-host all core features with no license limits.",
+            "Run all core features on your machine for free.",
           ],
           [
             "Pro",
             "Planned",
-            "A hosted dashboard for teams. Unavailable today.",
+            "A hosted dashboard for teams is planned. There’s no launch date yet.",
           ],
           [
             "Enterprise",
             "Planned",
-            "Managed deployments and support. Unavailable today.",
+            "Managed hosting and support are still in planning.",
           ],
         ].map(([name, price, desc]) => (
           <article key={name} className="panel">
             <h2>{name}</h2>
             <strong className="block mt-4 text-xl">{price}</strong>
-            <p className="hidden sm:block">{desc}</p>
+            <p className="block">{desc}</p>
           </article>
         ))}
       </div>
-      <h2 className="mt-12">Why AgentProbe?</h2>
+      <h2 className="mt-12">What’s included for free?</h2>
       <ul className="list-disc pl-6 mt-4 space-y-2">
         <li>Keep traces on your own infrastructure.</li>
         <li>Review the evidence for each verdict.</li>
@@ -223,8 +224,8 @@ function About() {
           you check what actually happened.
         </p>
         <p className="copy">
-          Our mission is to make agent regressions easy to reproduce, inspect
-          and prevent with local, open-source tools.
+          Save that run as a test. The next time you change a prompt, you can
+          check whether the agent still calls the right tool.
         </p>
         <div className="mt-8 flex flex-wrap gap-5 items-center">
           <a className="cta" href="http://127.0.0.1:5173/">
@@ -265,8 +266,8 @@ function ContactForm({ home = false }) {
     <section className="blockspace" id="contact">
       <Heading>Get in touch</Heading>
       <p className="copy">
-        Have a question or a workflow to suggest? Leave out API keys and private
-        traces.
+        Tell us what you tried and what you expected to happen. Please leave out
+        API keys and private traces.
       </p>
       {email ? (
         <form
@@ -341,11 +342,11 @@ function ContactForm({ home = false }) {
             />
           </label>
           <small>
-            GitHub will receive the title. Review the draft there before posting
+            This opens a draft on GitHub. You can edit it before posting it
             publicly.
           </small>
-          <button className="cta" aria-label="Start a public GitHub issue">
-            Start a public GitHub issue <ArrowUpRight size={18} />
+          <button className="cta" aria-label="Open GitHub draft">
+            Open GitHub draft <ArrowUpRight size={18} />
           </button>
         </form>
       )}
@@ -364,64 +365,59 @@ function Home() {
     <>
       <section className="hero-grid grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
         <div>
-          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--focus)] mb-5">
-            <img src={logo} alt="" width="26" height="26" />
-            Open source · MIT licensed
-          </div>
           <h1>
-            Run, replay &amp; assert AI‑agent trajectories locally – zero cloud,
-            zero cost.
+            Did your agent call the <span>right tool?</span>
           </h1>
-          <p className="copy animate-fade-in">
-            Turn recorded traces into repeatable tests. See which action
-            changed, where it happened and why the check failed.
+          <p className="copy">
+            Import a recorded run and see which tools your AI agent called. If
+            it picked the wrong one, turn the recording into a test you can run
+            again.
           </p>
-          <ul className="mt-5 grid list-disc gap-1 pl-5 text-sm text-[var(--secondary)] marker:text-[var(--link)]">
-            <li>Run locally at ₹0 with JWT sign-in and no cloud account</li>
-            <li>Import JSON or CSV into your dashboard</li>
-            <li>Explore each step in the 3-D viewer</li>
-          </ul>
-          <div className="flex flex-wrap gap-5 mt-8">
-            <a className="cta" href={local ? "/auth/register" : "#contact"}>
-              Get Early Access <ArrowRight size={18} />
+          <div className="hero-actions">
+            <a
+              className="cta"
+              href={local ? "/auth/register" : repo + "#installation"}
+            >
+              {local ? "Create local account" : "Install AgentProbe"}{" "}
+              <ArrowRight size={18} />
             </a>
             <a
               className="inline-flex items-center gap-1 font-semibold"
               href="#features"
             >
-              Features <ArrowDown size={18} />
+              How it works <ArrowDown size={16} />
             </a>
-            {local && (
-              <a
-                className="inline-flex items-center font-semibold"
-                href="/login"
-              >
-                Log in
-              </a>
-            )}
           </div>
+          <p className="mt-5 text-sm text-[var(--secondary)]">
+            Free and open source. Your traces stay on your machine.
+          </p>
         </div>
         <Trace />
       </section>
-      <section className="blockspace text-center">
-        <h2>How it works</h2>
-        <ol className="grid sm:grid-cols-3 gap-5 my-7">
+      <section id="features" className="blockspace how">
+        <h2>Turn a mistake into a test</h2>
+        <ol className="grid md:grid-cols-3 gap-7 my-8">
           {(
             [
-              [FileInput, "Record", "Import a JSON or CSV trace."],
-              [ListChecks, "Assert", "Set expectations for each step."],
+              [
+                FileInput,
+                "Import a run",
+                "Choose a JSON or CSV file. Check what’s been redacted before you save it.",
+              ],
+              [
+                ListChecks,
+                "Choose a rule",
+                "For this order, check that the agent called cancel_order.",
+              ],
               [
                 GitBranch,
-                "Regress",
-                "Compare the next run with your baseline.",
+                "Compare runs",
+                "After you change the prompt, compare the next run with the one you saved.",
               ],
             ] as const
           ).map(([Icon, label, copy], i) => (
             <li key={label}>
-              <Icon
-                className="mx-auto mb-3 text-[var(--link)]"
-                aria-hidden="true"
-              />
+              <Icon className="mb-3 text-[var(--link)]" aria-hidden="true" />
               <strong>
                 {i + 1}. {label}
               </strong>
@@ -443,7 +439,7 @@ function Home() {
           />
         </details>
       </section>
-      <Features home />
+
       <ContactForm home />
     </>
   );
@@ -453,7 +449,7 @@ const pages: Record<string, typeof Features> = {
   features: Features,
   pricing: Pricing,
   about: About,
-  contact: ContactForm,
+  contact: () => <ContactForm />,
 };
 const Page = pages[route] ?? Home;
 export default function Website() {

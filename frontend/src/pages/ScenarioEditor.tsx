@@ -116,7 +116,7 @@ export default function ScenarioEditor({
       const message = String(e);
       issues([
         message.includes("already exists")
-          ? "name: Name already exists."
+          ? "name: Choose a different name. A scenario already uses this one."
           : message,
       ]);
     } finally {
@@ -245,7 +245,7 @@ export default function ScenarioEditor({
           Unsaved changes ·{" "}
           {draft && !item.id
             ? "Save this draft before running."
-            : "Run saves edits first."}
+            : "Running this scenario will save your changes."}
         </p>
       )}
       <fieldset

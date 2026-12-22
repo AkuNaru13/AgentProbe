@@ -4,7 +4,7 @@ const base = "https://akunaru13.github.io/AgentProbe/";
 const pages = {
   "": [
     "AgentProbe – Local AI-Agent Testing Platform",
-    "Import a trace, run deterministic assertions and inspect the evidence behind each verdict on your own machine.",
+    "Check which tools your AI agent called, compare runs and test fixes on your own machine.",
   ],
   features: [
     "Features | AgentProbe",
@@ -16,7 +16,7 @@ const pages = {
   ],
   about: [
     "About | AgentProbe",
-    "Learn why AgentProbe makes agent regressions reproducible from recorded evidence.",
+    "See how a refund instead of a cancellation can become a repeatable test.",
   ],
   contact: [
     "Contact | AgentProbe",

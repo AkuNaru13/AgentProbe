@@ -57,7 +57,9 @@ export default function TraceViewer({
   open,
   replay,
   played,
+  compact = false,
 }: {
+  compact?: boolean;
   rows: Trace[];
   t?: Trace;
   open: (id: string) => void;
@@ -65,45 +67,51 @@ export default function TraceViewer({
   played?: Step[];
 }) {
   return (
-    <div className="grid lg:grid-cols-[310px_1fr] gap-5 items-start">
-      <aside className="panel overflow-hidden">
-        <h2 className="pad">Trace history</h2>
-        {!rows.length && (
-          <p className="px-6 pb-6 text-slate-600">
-            Run a demo or upload a trace with the SDK.
-          </p>
-        )}
-        <div className="max-h-[55vh] overflow-auto">
-          {rows.map((row) => (
-            <button
-              aria-label={
-                "View " +
-                row.name +
-                " " +
-                row.id +
-                " " +
-                (row.result?.verdict ?? "unscored")
-              }
-              key={row.id}
-              aria-pressed={t?.id === row.id}
-              className="w-full cursor-pointer text-left border-t border-slate-100 p-5 hover:bg-slate-50 aria-pressed:bg-indigo-50 flex justify-between gap-2 items-center"
-              onClick={() => open(row.id)}
-            >
-              <span className="min-w-0">
-                <b className="block truncate">{row.name}</b>
-                <code className="text-slate-600">{row.id}</code>
-              </span>
-              {badge(row.result?.verdict)}
-            </button>
-          ))}
-        </div>
-      </aside>
+    <div
+      className={
+        compact ? "" : "grid lg:grid-cols-[310px_1fr] gap-5 items-start"
+      }
+    >
+      {!compact && (
+        <aside className="panel overflow-hidden">
+          <h2 className="pad">Trace history</h2>
+          {!rows.length && (
+            <p className="px-6 pb-6 text-slate-600">
+              Run a demo or upload a trace with the SDK.
+            </p>
+          )}
+          <div className="max-h-[55vh] overflow-auto">
+            {rows.map((row) => (
+              <button
+                aria-label={
+                  "View " +
+                  row.name +
+                  " " +
+                  row.id +
+                  " " +
+                  (row.result?.verdict ?? "unscored")
+                }
+                key={row.id}
+                aria-pressed={t?.id === row.id}
+                className="w-full cursor-pointer text-left border-t border-slate-100 p-5 hover:bg-slate-50 aria-pressed:bg-indigo-50 flex justify-between gap-2 items-center"
+                onClick={() => open(row.id)}
+              >
+                <span className="min-w-0">
+                  <b className="block truncate">{row.name}</b>
+                  <code className="text-slate-600">{row.id}</code>
+                </span>
+                {badge(row.result?.verdict)}
+              </button>
+            ))}
+          </div>
+        </aside>
+      )}
       <section className="panel pad">
         {!t ? (
           <>
             <h2>Inspect a recording</h2>
             <p className="mt-3 text-slate-600">
-              Select a trace to review its steps and assertion evidence.
+              Open a trace to see each step and the rules it passed or failed.
             </p>
           </>
         ) : (

@@ -43,8 +43,7 @@ h2 {
     border-color 150ms ease;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  article.panel:hover,
-  .panel > article:hover {
+  article.panel:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 16px #09142614;
     border-color: var(--accent);

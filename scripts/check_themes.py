@@ -32,11 +32,11 @@ def main():
         page.get_by_role("link", name="Contact", exact=True).click()
         expect(page.get_by_role("link", name="AgentProbe on GitHub")).to_be_visible()
         page.locator("a[aria-label=Home]").click()
-        expect(page.get_by_role("link", name="Get Early Access")).to_be_visible()
+        expect(page.get_by_role("link", name="Create local account")).to_be_visible()
         for width in (360, 768, 1280):
             page.set_viewport_size({"width": width, "height": 850})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        page.get_by_role("link", name="Get Early Access").click()
+        page.get_by_role("link", name="Create local account").click()
         for label in ["About", "Contact"]:
             link = page.get_by_role("link", name=label, exact=True)
             expect(link).to_have_attribute("href", "/" + label.lower())
@@ -74,7 +74,9 @@ def main():
                 expect(page.locator("html")).to_have_attribute("data-theme", mode)
                 if path == "/":
                     page.locator("article button.badge").first.click()
-                    expect(page.get_by_text("Rule breakdown")).to_be_visible()
+                    expect(
+                        page.get_by_role("heading", name="Rule breakdown")
+                    ).to_be_visible()
                 if path == viewer:
                     expect(
                         page.get_by_role("list", name="Step verdicts").locator(".badge")

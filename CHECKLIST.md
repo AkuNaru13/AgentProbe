@@ -128,6 +128,9 @@ Reassess release readiness when all checks have passed.
 
 ## UI/UX polish
 
+- [x] Reviewed the tool-call example and signup copy. Verified both production builds, lint, 69 offline tests, 30 static-site checks and six dashboard checks with synthetic data at 360, 768 and 1280 pixels in both themes.
+- The dashboard checks used browser fixtures to preserve the running local trial. The full live suite was not rerun for this copy and layout pass.
+
 - [x] Landing copy, signup and two-minute illustrated GIF using synthetic data.
 - [x] Toast notifications and loading placeholders for trace cards.
 - [x] Drag to reorder, move by keyboard, duplicate as draft and count words.

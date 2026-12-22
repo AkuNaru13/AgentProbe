@@ -2,13 +2,7 @@
 .site {
   --ink: var(--agentpro-blue);
   --link: #08796f;
-  background:
-    radial-gradient(
-      ellipse at 90% 20%,
-      color-mix(in srgb, var(--agentpro-teal) 10%, transparent),
-      transparent 44%
-    ),
-    var(--bg);
+  background: var(--bg);
 }
 .dark .site {
   --link: #5eead4;
@@ -46,16 +40,16 @@
 .site section > h2:not(.trace h2) {
   font-size: clamp(2rem, 4vw, 3rem);
   line-height: 1.1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   font-weight: 700;
 }
 .site .hero-grid {
-  min-height: calc(100svh - 73px);
+  min-height: min(740px, calc(92svh - 73px));
 }
 .site .hero-grid h1 {
-  max-width: 17ch;
-  font-size: clamp(2.3rem, 4.7vw, 4rem);
-  line-height: 1.06;
+  max-width: 14ch;
+  font-size: clamp(2.5rem, 5.3vw, 4.6rem);
+  line-height: 1.04;
   text-wrap: balance;
   hyphens: none;
 }
@@ -72,20 +66,137 @@
   color: var(--secondary);
   font-size: 1.125rem;
   line-height: 1.65;
-  max-width: 50ch;
+  max-width: 46ch;
   margin-top: 1.4rem;
 }
 .site .trace {
   color: white;
-  background:
-    radial-gradient(circle at 95% 0%, #164158, transparent 42%), var(--ink);
-  padding: clamp(1rem, 3vw, 2.25rem);
-  border-radius: 1.35rem;
-  box-shadow: 0 18px 42px -16px #08193459;
+  background: var(--ink);
+  padding: clamp(1.2rem, 2.5vw, 2rem);
+  border-radius: 16px;
+  box-shadow: 0 18px 42px -20px #08193459;
   font-weight: 500;
 }
 .site .trace h2 {
-  font-size: 1.45rem;
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  letter-spacing: -0.025em;
+}
+.site .trace-step,
+.site .trace-toggle,
+.site .hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.site .hero-actions {
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  margin-top: 2rem;
+}
+.site .trace-step {
+  padding: 0.8rem 0;
+  border-top: 1px solid #334155;
+}
+.site .step-index {
+  font:
+    0.8rem ui-monospace,
+    monospace;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #cbd5e1;
+  background: #26384e;
+}
+.site .trace-diff {
+  background: #192c43;
+  padding: 1rem;
+  border-radius: 9px;
+  margin-top: 0.4rem;
+}
+.site .trace-diff dl div {
+  display: flex;
+  gap: 1rem;
+  line-height: 1.8;
+  font-size: 0.9rem;
+}
+.site .trace-diff dt {
+  color: #c7d5e8;
+  width: 5rem;
+}
+.site .trace-diff dd {
+  font-family: ui-monospace, monospace;
+}
+.site .trace-diff p {
+  font-size: 0.9rem;
+  margin-top: 0.7rem;
+  line-height: 1.5;
+}
+.site .trace-toggle {
+  color: #77ead7;
+  font-weight: 600;
+  min-height: 44px;
+  margin: 0.65rem 0 -0.65rem;
+  cursor: pointer;
+}
+.site .trace-toggle:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.site .how li p {
+  margin-top: 0.5rem;
+  color: var(--secondary);
+  line-height: 1.6;
+}
+.site .how summary {
+  color: var(--link);
+  width: fit-content;
+}
+.site .how details {
+  border-top: 1px solid var(--line);
+  padding-top: 1.35rem;
+}
+.site .how strong {
+  font-size: 1.15rem;
+}
+.site .trace,
+.site .hero-grid > div {
+  min-width: 0;
+}
+@media (max-width: 63.999rem) {
+  .site .hero-grid {
+    min-height: auto;
+    gap: 2rem;
+    padding-block: 2.5rem;
+  }
+  .site .hero-grid h1 {
+    max-width: 18ch;
+  }
+  .site .hero-grid .copy {
+    max-width: 56ch;
+  }
+}
+@media (max-width: 39.999rem) {
+  .site .hero-grid .copy {
+    font-size: 1rem;
+    margin-top: 1rem;
+  }
+  .site .hero-actions {
+    gap: 1rem;
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+  }
+  .site .hero-actions .cta {
+    padding: 0.8rem;
+  }
+  .site .trace-step {
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+  .site .trace-diff dt {
+    width: 4rem;
+  }
 }
 .site .cards {
   @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-8;

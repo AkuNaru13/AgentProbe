@@ -135,7 +135,8 @@ export default function TraceImporter({
             </p>
           ) : (
             <p>
-              Choose a JSON recording with ordered steps and a final response.
+              Choose a JSON file with the steps in order and the agent’s final
+              response.
             </p>
           )}
           <label>
@@ -165,8 +166,8 @@ export default function TraceImporter({
             Validate only – don’t save
           </label>
           <p className="text-sm text-slate-600">
-            Review free text for secrets before sending. Only matching keys are
-            masked.
+            Remove secrets from notes and messages before uploading. AgentProbe
+            only masks values under recognized keys.
           </p>
           <div className="flex flex-wrap gap-3">
             <button

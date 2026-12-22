@@ -114,7 +114,7 @@ def main():
                 )
             else:
                 for expected in [
-                    "Run, replay &amp; assert",
+                    "Did your agent call the right tool?",
                     "Get Early Access",
                     "twitter:card",
                     "og:title",

@@ -27,9 +27,7 @@ with sync_playwright() as pw:
     p.on("response", lambda r: errs.append(r.url) if r.status >= 400 else None)
     static = b.new_page(java_script_enabled=False)
     static.goto(url)
-    expect(static.locator("h1")).to_have_text(
-        "Run, replay & assert AI‑agent trajectories locally – zero cloud, zero cost."
-    )
+    expect(static.locator("h1")).to_have_text("Did your agent call the right tool?")
     static.locator("summary").last.click()
     expect(static.locator("#topic")).to_be_visible()
     static.locator("main > img").evaluate("img => img.decode()")
@@ -61,9 +59,7 @@ with sync_playwright() as pw:
             assert "127.0.0.1" not in source
             assert source.count('property="og:title"') == 1
             assert source.count('name="description"') == 1
-            assert ("Run, replay &amp; assert" in source) == (
-                path == ""
-            )
+            assert ("Did your agent call the right tool?" in source) == (path == "")
             assert all(
                 x in source
                 for x in [
@@ -85,7 +81,7 @@ with sync_playwright() as pw:
                     p.get_by_label("Message", exact=True).fill("Local test")
                     assert p.locator("form").evaluate("(form)=>form.checkValidity()")
                 else:
-                    expect(p.get_by_text("Start a public GitHub issue")).to_be_visible()
+                    expect(p.get_by_text("Open GitHub draft")).to_be_visible()
                     assert not p.locator("form").evaluate(
                         "(form)=>form.checkValidity()"
                     )
@@ -111,7 +107,7 @@ with sync_playwright() as pw:
             if not path:
                 p.get_by_text("Show fix").click()
                 expect(
-                    p.get_by_text("Pass · cancel_order called as expected")
+                    p.get_by_text("The agent canceled the order as requested.")
                 ).to_be_visible()
                 p.locator('main a[href="#features"]').click()
                 p.set_viewport_size({"width": 360, "height": 820})

@@ -53,14 +53,22 @@ export default function Login({ signup = false }) {
             sessionStorage.setItem("jwt", result.access_token);
             location.replace("/dashboard");
           } catch {
-            setError("Check your local server and browser storage.");
+            setError(
+              "Couldn’t connect. Check that the API is running and your browser allows session storage.",
+            );
           } finally {
             setBusy(false);
           }
         }}
       >
-        <h1>{label}</h1>
-        <p className="text-slate-600">Your local AgentProbe workspace</p>
+        <div>
+          <h1>{signup ? "Create a local account" : "Log in to AgentProbe"}</h1>
+          <p className="text-slate-600 mt-2">
+            {signup
+              ? "Your account and saved traces live on this machine."
+              : "Use the email and password you set up on this machine."}
+          </p>
+        </div>
         <label htmlFor="email">
           Email
           <input
@@ -84,7 +92,7 @@ export default function Login({ signup = false }) {
             minLength={signup ? 8 : undefined}
           />
         </label>
-        <div className="flex gap-3 items-center">
+        <div className="flex flex-wrap gap-3 items-center">
           <button
             aria-label={show ? "Hide password" : "Show password"}
             className="btn btn-sm"
@@ -94,10 +102,17 @@ export default function Login({ signup = false }) {
           >
             {show ? "Hide" : "Show"} password
           </button>
-          {signup && <small>8+ characters, no whitespace, up to 72 bytes</small>}
+          {signup && (
+            <small>
+              Use at least 8 characters with no spaces. The limit is 72 bytes.
+            </small>
+          )}
         </div>
         <details>
-          <summary>Custom API key</summary>
+          <summary className="cursor-pointer">Custom API key</summary>
+          <p className="text-sm text-slate-600 my-2">
+            Only fill this in if you changed API_TOKEN on the server.
+          </p>
           <label htmlFor="key">
             API key
             <input

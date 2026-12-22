@@ -149,7 +149,9 @@ export default function App({ email }: { email: string }) {
           <span className="ml-auto text-slate-300 text-sm hidden sm:block">
             Local workspace
           </span>
-          <Navbar email={email} />
+          <div className="order-last w-full sm:order-none sm:w-auto min-w-0">
+            <Navbar email={email} />
+          </div>
           <div className="ml-auto sm:ml-0">
             <ThemeToggle />
           </div>
@@ -226,7 +228,7 @@ export default function App({ email }: { email: string }) {
                     Trace dashboard
                   </h1>
                   <p className="text-slate-600 mt-1">
-                    Latest assertion result per recording
+                    Each trace shows its most recent test result.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -258,13 +260,16 @@ export default function App({ email }: { email: string }) {
                 </div>
               </div>
               <Dashboard loading={!connected && !error} rows={rows} go={go} />
-              <TraceViewer
-                rows={rows}
-                t={t}
-                open={open}
-                played={played}
-                replay={replay}
-              />
+              {rows.length > 0 && (
+                <TraceViewer
+                  compact
+                  rows={rows}
+                  t={t}
+                  open={open}
+                  played={played}
+                  replay={replay}
+                />
+              )}
             </>
           ))}
       </main>
