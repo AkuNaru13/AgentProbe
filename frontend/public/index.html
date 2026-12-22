@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="help" href="/about.html" title="About AgentProbe" />
+    <link rel="author" href="/contact.html" title="Contact AgentProbe" />
+    <link rel="preload" href="/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/critical.css" as="style" />
+    <link rel="stylesheet" href="/critical.css" />
+    <title>AgentProbe – Local AI-Agent Testing Platform</title>
+    <meta name="description" content="Open-source platform for evidence-based regression testing of AI agents. Run, replay and assert agent trajectories locally. Zero-cost, no cloud required.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="http://127.0.0.1:5173/">
+    <meta property="og:title" content="AgentProbe">
+    <meta property="og:description" content="Local AI-Agent testing, no cloud, zero-cost">
+    <meta property="og:image" content="http://127.0.0.1:5173/logo.png">
+    <meta property="og:image:alt" content="AgentProbe logo">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="AgentProbe">
+    <meta name="twitter:description" content="Run, replay and test AI agents locally for free.">
+    <meta name="twitter:image" content="http://127.0.0.1:5173/logo.png">
+    <link rel="stylesheet" href="/landing.css">
+    <script>
+      let theme;
+      try {
+        theme = localStorage.getItem("agentprobe.theme");
+      } catch {}
+      const dark = theme === "dark" || (!theme && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      document.documentElement.classList.toggle("dark", dark);
+    </script>
+  </head>
+  <body>
+    <div id="root">
+      <main class="landing">
+        <section>
+          <strong><img src="/favicon.svg" width="38" height="38" alt=""> AgentProbe</strong>
+          <h1>Evidence-based AI-Agent Regression Testing</h1>
+          <p>Replay a recorded run and see exactly which action changed.</p>
+          <ul>
+            <li>Run locally at ₹0 with no cloud account</li>
+            <li>Sign in with JWT authentication</li>
+            <li>Import CSV or JSON traces into your dashboard</li>
+            <li>Inspect step verdicts in the 3-D viewer</li>
+          </ul>
+          <details>
+            <summary>Get Early Access</summary>
+            <p>Enable JavaScript to sign up locally, or start with the <a href="https://github.com/AkuNaru13/AgentProbe#installation">installation guide</a>.</p>
+            <form action="https://github.com/AkuNaru13/AgentProbe/issues/new" method="get">
+              <label for="topic">Ask about early access</label>
+              <input id="topic" name="title" value="AgentProbe early access" maxlength="120" required>
+              <small>GitHub receives this title. Review your draft there before posting publicly.</small>
+              <button type="submit">Open GitHub draft</button>
+            </form>
+          </details>
+        </section>
+        <img src="/dashboard-example.svg" alt="Sample dashboard showing pass, fail and unknown results" width="720" height="460">
+      </main>
+    </div>
+    <!-- app-entry -->
+  </body>
+</html>

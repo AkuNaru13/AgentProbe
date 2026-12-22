@@ -3,7 +3,7 @@ const dir = "dist/site";
 const base = "https://akunaru13.github.io/AgentProbe/";
 const pages = {
   "": [
-    "AgentProbe – Evidence-based regression testing for AI agents",
+    "AgentProbe – Local AI-Agent Testing Platform",
     "Import a trace, run deterministic assertions and inspect the evidence behind each verdict on your own machine.",
   ],
   features: [
@@ -47,7 +47,10 @@ for (const [slug, [title, description]] of Object.entries(pages)) {
   await mkdir(dir + "/" + path, { recursive: true });
   await writeFile(
     dir + "/" + path + "index.html",
-    template.replace(/<title>.*?<\/title>/, SEO(title, description, url)),
+    (slug
+      ? template.replace(/<noscript>[\s\S]*?<\/noscript>/, "")
+      : template
+    ).replace(/<title>.*?<\/title>/, SEO(title, description, url)),
   );
   urls.push(
     `  <url><loc>${url}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`,

@@ -1,0 +1,85 @@
+@font-face {
+  font-family: Inter;
+  src: url("./fonts/Inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+.landing {
+  box-sizing: border-box;
+  min-height: 100svh;
+  margin: auto;
+  padding: 3rem 0;
+  width: min(91%, 1140px);
+  display: grid;
+  align-items: center;
+  gap: 3rem;
+  font:
+    1.1rem/1.6 Inter,
+    system-ui,
+    sans-serif;
+}
+@media (min-width: 60rem) {
+  .landing {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+.landing strong {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 1.3rem;
+}
+.landing h1 {
+  font-size: clamp(2.2rem, 4.5vw, 4rem);
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+  margin: 2rem 0 1rem;
+  text-wrap: balance;
+  hyphens: none;
+}
+.landing > img {
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+  box-shadow: 0 12px 40px #0f172a24;
+}
+.landing ul {
+  padding-left: 1.4rem;
+  list-style: disc;
+  margin-block: 1.4rem;
+}
+.landing summary,
+.landing button {
+  display: inline-block;
+  background: #14b8a6;
+  color: #0f172a;
+  padding: 0.8rem 1.2rem;
+  border-radius: 0.6rem;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+.landing :focus-visible {
+  outline: 3px solid #08796f;
+  outline-offset: 3px;
+}
+
+.landing form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  justify-items: start;
+}
+.landing input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  font: inherit;
+}
+.landing a {
+  text-decoration: underline;
+  color: inherit;
+}

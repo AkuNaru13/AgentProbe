@@ -25,6 +25,15 @@ with sync_playwright() as pw:
     errs = []
     p.on("pageerror", lambda e: errs.append(str(e)))
     p.on("response", lambda r: errs.append(r.url) if r.status >= 400 else None)
+    static = b.new_page(java_script_enabled=False)
+    static.goto(url)
+    expect(static.locator("h1")).to_have_text(
+        "Evidence-based AI-Agent Regression Testing"
+    )
+    static.locator("summary").click()
+    expect(static.locator("#topic")).to_be_visible()
+    static.locator("main > img").evaluate("img => img.decode()")
+    static.close()
     for route in ["about.html", "contact.html"]:
         p.goto(url + route)
         expect(p.locator("nav a[aria-current=page]")).to_have_text(
@@ -49,6 +58,12 @@ with sync_playwright() as pw:
             p.get_by_label("Toggle dark mode").click()
         for path in ["", "features/", "pricing/", "about/", "contact/"]:
             source = p.goto(url + path).text()
+            assert "127.0.0.1" not in source
+            assert source.count('property="og:title"') == 1
+            assert source.count('name="description"') == 1
+            assert ("Evidence-based AI-Agent Regression Testing" in source) == (
+                path == ""
+            )
             assert all(
                 x in source
                 for x in [

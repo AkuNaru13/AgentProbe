@@ -11,7 +11,10 @@ createRoot(document.getElementById("root")!).render(
     <Suspense fallback={<p>Loading workspace…</p>}>
       <Routes>
         {!sessionStorage.getItem("jwt") && (
-          <Route path="/" element={<Website />} />
+          <>
+            <Route path="/" element={<Website />} />
+            <Route path="/index.html" element={<Website />} />
+          </>
         )}
         {["features", "pricing", "about", "contact"].map((path) => (
           <Route key={path} path={"/" + path} element={<Website />} />

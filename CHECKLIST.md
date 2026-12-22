@@ -17,6 +17,13 @@ Verified on Windows with Python 3.13, Node 26 and Chrome. Results apply to local
 - [ ] Verify backend, frontend and integration_e2e on GitHub. Local-only work has no remote run.
 - [x] Incremental spend ₹0. No paid services, uploaded packages or published images.
 
+## Step 18 landing page and SEO
+
+- [x] Verify the hero, early access and source metadata on / and /index.html, including a mobile check without JavaScript.
+- [x] Fetch robots.txt and sitemap.xml locally. Keep authenticated routes out of the public build sitemap.
+- [x] Pass make lint, make test (64 tests), both production builds, website checks and local smoke (65 tests).
+- Local only. Remote CI and deployment were not run. Vite still warns about the lazy trajectory chunk.
+
 ## Step 17 trajectory viewer
 
 - [x] Verified a signed-in viewer with pass, fail and unknown steps. Checked SDK GET, legacy POST, missing JWT and cross-account denial.

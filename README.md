@@ -225,23 +225,46 @@ session ID from SQLite. Every token must match a live session, even after restar
 
 ## Deploy & SEO
 
-The local Vite app serves `/robots.txt` and `/sitemap.xml` on port 5173.
-Only public pages appear in the sitemap. Open Graph and Twitter tags are in
-the HTML source. The separate website build generates its own canonical links
-and sitemap using the GitHub Pages base path. Its workflow checks Lighthouse
-performance on main pushes with a minimum score of 80. This check runs independently
-of deployment. Keep local account data and the API off public static hosts.
+Run these commands from the repository root with Node 22 and npm.
 
+```bash
+npm ci --prefix frontend
+npm --prefix frontend run dev
+```
 
-Run `npm ci --prefix frontend` and `npm run build` from the repository root.
-The five static routes are written to `frontend/dist/site` for the
-`/AgentProbe/` base path. The local dashboard still uses
-`npm --prefix frontend run dev`. Build the dashboard first when building
-both, because its production build replaces `frontend/dist`.
+Open [the local landing page](http://127.0.0.1:5173/) in a signed-out tab.
+**Get Early Access** opens local signup. Start the API before submitting.
+The Vite entry uses [the shared HTML template](frontend/public/index.html)
+for metadata and a full-height hero that also works with JavaScript off.
+The interactive demo runs in the browser. No hosted signup service is required.
 
-To opt into public deployment, select GitHub Actions as the Pages source and set the repository variable `AGENTPROBE_PAGES` to `enabled`. The Website workflow checks
-pull requests and deploys only the site directory on main. Set the public
+```bash
+curl http://127.0.0.1:5173/robots.txt
+curl http://127.0.0.1:5173/sitemap.xml
+```
+
+The root [robots.txt](robots.txt) disallows `/auth`. The local [sitemap](sitemap.xml)
+lists home, dashboard and trace importer. Both workspace routes still require login.
+Open Graph and Twitter metadata appear in the HTML source before React starts.
+
+### Static hosting
+
+- Run `npm --prefix frontend run build` to build the local app in `frontend/dist`.
+  It uses the API for signed-in features. Build it first if building both targets.
+- Run `npm run build` from the repository root to create the public site in
+  `frontend/dist/site`. Preview it with `npm --prefix frontend run preview -- --mode website`
+  and open the printed URL under `/AgentProbe/`.
+- Publish only `frontend/dist/site` on a static host at `/AgentProbe/`. For other
+  domains or paths, update the base in `frontend/vite.config.ts` and the canonical
+  URL in `frontend/scripts/pages.mjs` together. The site build generates one HTML
+  file per public page and a public-only sitemap with absolute URLs.
+- The optional GitHub Pages workflow uses GitHub Actions as the Pages source.
+  Deployment requires the repository variable `AGENTPROBE_PAGES` set to `enabled`.
+  Pushes to main also run a Lighthouse check with a minimum score of 80.
+
+On the public site, **Get Early Access** opens the contact form. Set the public
 repository variable `AGENTPROBE_CONTACT_EMAIL` to enable email drafts
-(locally, set `VITE_CONTACT_EMAIL` before building). The address is visible
-in the bundle. Without an inbox the site opens a GitHub issue draft. Only the title is sent to GitHub when the visitor clicks the button. The standalone contact page uses this same draft flow.
-No submissions are stored. Keep private traces out of public reports.
+(locally, set `VITE_CONTACT_EMAIL` before building). This address is visible
+in the bundle. Without an inbox, the form opens a GitHub issue draft. Only
+the title is sent to GitHub when the visitor clicks the button. Review it before
+posting publicly. No submissions are stored by the site.

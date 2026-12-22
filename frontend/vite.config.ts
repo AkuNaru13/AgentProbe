@@ -17,6 +17,26 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     {
+      name: "landing-template",
+      configureServer(server) {
+        // Route explicit index requests through Vite, too.
+        server.middlewares.use((req, _res, next) => {
+          if (req.url?.split("?")[0] === "/index.html")
+            req.url = req.url.replace("/index.html", "/");
+          next();
+        });
+      },
+      transformIndexHtml: {
+        order: "pre",
+        handler(bootstrap) {
+          return readFileSync("public/index.html", "utf8")
+            .replace("<!-- app-entry -->", bootstrap)
+            .replace('<div id="root">', '<div id="root"><noscript>')
+            .replace("</main>", "</main></noscript>");
+        },
+      },
+    },
+    {
       name: "local-crawl-files",
       apply: () => mode !== "website",
       configureServer(server) {

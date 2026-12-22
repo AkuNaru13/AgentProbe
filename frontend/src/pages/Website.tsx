@@ -21,7 +21,10 @@ import "./website.css";
 const base = import.meta.env.BASE_URL;
 const local = base === "/";
 const repo = "https://github.com/AkuNaru13/AgentProbe";
-const route = location.pathname.slice(base.length).split("/")[0];
+const route = location.pathname
+  .slice(base.length)
+  .split("/")[0]
+  .replace(/^index\.html$/, "");
 const links = ["Home", "Features", "Pricing", "About", "Contact"];
 function NavBar() {
   const [open, setOpen] = useState(false);
@@ -366,14 +369,14 @@ function Home() {
             Open source · MIT licensed
           </div>
           <h1>
-            Evidence-based <span>AI-agent</span> regression testing
+            Evidence-based <span>AI-Agent</span> Regression Testing
           </h1>
           <p className="copy animate-fade-in">
             Turn recorded traces into repeatable tests. See which action
             changed, where it happened and why the check failed.
           </p>
-          <ul className="mt-5 grid gap-1 text-sm text-[var(--secondary)]">
-            <li>Run locally at ₹0 with JWT sign-in</li>
+          <ul className="mt-5 grid list-disc gap-1 pl-5 text-sm text-[var(--secondary)] marker:text-[var(--link)]">
+            <li>Run locally at ₹0 with JWT sign-in and no cloud account</li>
             <li>Import JSON or CSV into your dashboard</li>
             <li>Explore each step in the 3-D viewer</li>
           </ul>

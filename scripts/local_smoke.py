@@ -90,15 +90,25 @@ def main():
         )
         curl = "curl.exe" if os.name == "nt" else "curl"
         subprocess.run([curl, "-fsSI", "http://127.0.0.1:8000/health"], check=True)
-        for path, expected in [
-            ("robots.txt", "Disallow: /auth"),
-            ("sitemap.xml", "<urlset"),
-            ("", "twitter:card"),
-        ]:
+        for path in ("robots.txt", "sitemap.xml", ""):
             body = subprocess.check_output(
                 [curl, "-fsS", "http://127.0.0.1:5173/" + path]
             )
-            assert expected.encode() in body
+            if path:
+                assert body.replace(b"\r\n", b"\n") == Path(path).read_bytes().replace(
+                    b"\r\n", b"\n"
+                )
+            else:
+                for expected in [
+                    "Evidence-based AI-Agent Regression Testing",
+                    "Get Early Access",
+                    "twitter:card",
+                    "og:title",
+                    "og:image",
+                    "og:url",
+                    "og:description",
+                ]:
+                    assert expected.encode() in body
         response = httpx.get("http://127.0.0.1:8000/auth/login", trust_env=False)
         assert (
             response.status_code == 405
