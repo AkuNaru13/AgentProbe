@@ -15,7 +15,20 @@ module.exports = {
         lg: ["1.125rem", "1.625rem"],
         xl: ["1.25rem", "1.75rem"],
       },
-      animation: { "fade-in": "fade-in 160ms ease-out" },
+      keyframes: {
+        "fade-in": {
+          from: { opacity: "0", transform: "translateY(3px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "slide-up": {
+          from: { opacity: "0", transform: "translateY(8px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+      },
+      animation: {
+        "fade-in": "fade-in 160ms ease-out",
+        "slide-up": "slide-up 200ms ease-out",
+      },
     },
   },
 };

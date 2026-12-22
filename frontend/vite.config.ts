@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
@@ -15,6 +16,30 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    {
+      name: "local-crawl-files",
+      apply: () => mode !== "website",
+      configureServer(server) {
+        for (const file of ["robots.txt", "sitemap.xml"]) {
+          server.middlewares.use("/" + file, (_req, res) => {
+            res.setHeader(
+              "Content-Type",
+              file === "robots.txt" ? "text/plain" : "application/xml",
+            );
+            res.end(readFileSync("../" + file));
+          });
+        }
+      },
+      generateBundle() {
+        for (const fileName of ["robots.txt", "sitemap.xml"]) {
+          this.emitFile({
+            type: "asset",
+            fileName,
+            source: readFileSync("../" + fileName),
+          });
+        }
+      },
+    },
     tailwindcss(),
     {
       name: "marketing-entry",
@@ -23,7 +48,10 @@ export default defineConfig(({ mode }) => ({
         order: "pre",
         handler: (html) =>
           html
-            .replace(/<meta (name="description"|property="og:)[^>]+>/g, "")
+            .replace(
+              /<meta (name="description"|name="twitter:|property="og:)[^>]+>/g,
+              "",
+            )
             .replace("/src/main.tsx", "/src/website-main.tsx"),
       },
     },

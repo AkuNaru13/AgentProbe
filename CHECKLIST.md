@@ -9,7 +9,7 @@ Verified on Windows with Python 3.13, Node 26 and Chrome. Results apply to local
 - [x] Render the desktop WebGL canvas and switch to a static SVG on mobile.
 - [x] Check CSP, nosniff, frame, referrer, cache and rate-limit headers. Inspect /health with curl.
 - [x] Run make lint and make test (63 tests). The live suite passed 64 including E2E.
-- [x] Check 16 dashboard and editor combinations for contrast and overflow.
+- [x] Check 24 workspace combinations for contrast, button names and overflow, plus 30 static website checks.
 - [x] Audit npm and Python requirements. No known vulnerabilities reported.
 - [x] Measure production builds with Lighthouse 13.9.1 on loopback.
 - [x] Back up temporary account and workspace databases with SQLite and verify integrity.
@@ -30,7 +30,7 @@ bash scripts/local_smoke_test.sh
 
 The wrapper starts loopback servers, uses .env.test and temporary databases,
 runs pytest and Playwright, and closes the processes on exit. On Windows,
-python scripts/local_smoke.py runs the same check. Browser captures remain
+`./scripts/local_smoke_test.ps1` runs the same check. Browser captures remain
 in ignored build/dashboard.png and build/trajectory.png. To add theme checks,
 install axe-core with npm install --prefix build/contrast --ignore-scripts --no-save axe-core@4.11.0
 and append --themes. JSX lint uses the isolated tools documented in the Makefile.
@@ -39,12 +39,12 @@ and append --themes. JSX lint uses the isolated tools documented in the Makefile
 
 | Page | Performance | LCP | CLS | Total blocking time |
 | --- | ---: | ---: | ---: | ---: |
-| Home | 99 | 1.96 s | 0 | 0 ms |
-| Signed-in dashboard with a demo | 100 | 1.40 s | 0 | 72 ms |
+| Local home | 100 | 0.91 s | 0 | 33 ms |
+| Signed-in dashboard with a demo | 100 | 1.40 s | 0 | 0 ms |
 
 These are local lab readings. FID needs real user input and was not measured.
 Lighthouse JSON stays under ignored build/. The home entry JS and CSS total about
-91 KB gzipped. The 67 KB Latin font subset has a full Inter fallback.
+106 KB gzipped. The local home page transferred 178 KB in total. Dashboard readings used the same browser session after signing in. The 67 KB Latin font subset has a full Inter fallback.
 The separate 149 KB gzipped Three.js chunk exceeds the 500 KB uncompressed
 Vite warning threshold and loads only for the desktop trajectory. The viewer
 draws up to 80 steps (962 triangles including the ground) and lists all steps.
@@ -70,3 +70,18 @@ Do not expose the development server publicly.
 - Lucide React for the separate marketing site.
 - Lighthouse, FontTools and Brotli used locally for measurements and font subsetting.
 - Existing Playwright and axe-core for browser checks. No new hosted services.
+
+## Go/No-Go
+
+**Go** requires every checkbox above to pass and the [smoke test](scripts/local_smoke_test.sh) to exit 0.
+**No-Go** applies immediately if authentication, dashboard access or security headers fail.
+An unchecked item is unverified and blocks release approval.
+
+**Current decision — hold the release.** The native local trial can proceed.
+Docker Compose remains unverified and this work is local only. No tag or publication was made.
+
+### Next steps
+
+Follow the [daily trial](DAILY_DRIVER.md). Reproduce and fix any failure before repeating QA.
+Verify Compose on a Docker-equipped machine. Run remote CI only after the owner authorizes a push.
+Reassess release readiness when all checks have passed.

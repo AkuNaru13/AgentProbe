@@ -83,10 +83,26 @@ def main():
         subprocess.run(
             [
                 "curl.exe" if os.name == "nt" else "curl",
-                "-isS",
-                "http://127.0.0.1:8000/health",
+                "-sv",
+                "http://127.0.0.1:8000/auth/login",
             ],
             check=True,
+        )
+        curl = "curl.exe" if os.name == "nt" else "curl"
+        subprocess.run([curl, "-fsSI", "http://127.0.0.1:8000/health"], check=True)
+        for path, expected in [
+            ("robots.txt", "Disallow: /auth"),
+            ("sitemap.xml", "<urlset"),
+            ("", "twitter:card"),
+        ]:
+            body = subprocess.check_output(
+                [curl, "-fsS", "http://127.0.0.1:5173/" + path]
+            )
+            assert expected.encode() in body
+        response = httpx.get("http://127.0.0.1:8000/auth/login", trust_env=False)
+        assert (
+            response.status_code == 405
+            and response.headers["X-Frame-Options"] == "DENY"
         )
         for args in [["-m", "pytest", "tests/", "-q"], ["scripts/check_scenarios.py"]]:
             subprocess.run([sys.executable, *args], env=env, check=True)

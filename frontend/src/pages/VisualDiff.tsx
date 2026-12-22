@@ -107,7 +107,11 @@ export default function VisualDiff({
             </select>
           </label>
         ))}
-        <button className="btn btn-primary" disabled={busy}>
+        <button
+          aria-label="Compare"
+          className="btn btn-primary"
+          disabled={busy}
+        >
           Compare
         </button>
       </form>
@@ -123,6 +127,7 @@ export default function VisualDiff({
               {changes.length} of {lines.length} steps differ
             </b>
             <button
+              aria-label="Create scenario from diff"
               className="btn ml-auto"
               disabled={!changes.length}
               onClick={draft}

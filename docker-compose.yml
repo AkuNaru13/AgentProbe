@@ -27,6 +27,8 @@ services:
       - "127.0.0.1:5173:5173"
     volumes:
       - ./frontend:/app/frontend
+      - ./robots.txt:/app/robots.txt:ro
+      - ./sitemap.xml:/app/sitemap.xml:ro
       - frontend-node:/app/frontend/node_modules
 
 volumes:

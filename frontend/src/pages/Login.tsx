@@ -84,6 +84,7 @@ export default function Login({ signup = false }) {
         </label>
         <div className="flex gap-3 items-center">
           <button
+            aria-label={show ? "Hide password" : "Show password"}
             className="btn btn-sm"
             type="button"
             aria-pressed={show}
@@ -112,7 +113,7 @@ export default function Login({ signup = false }) {
             {error}
           </p>
         )}
-        <button className="btn btn-primary" disabled={busy}>
+        <button aria-label={label} className="btn btn-primary" disabled={busy}>
           {label}
         </button>
       </form>

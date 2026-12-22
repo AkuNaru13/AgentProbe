@@ -1,7 +1,7 @@
 import logo from "./assets/logo/agentprobe.svg";
 import { useState, useEffect, useRef } from "react";
 import ThemeToggle from "./ThemeToggle";
-import Dashboard from "./pages/Dashboard";
+
 import TraceViewer, { type Trace } from "./pages/TraceViewer";
 import ScenarioEditor from "./pages/ScenarioEditor";
 import TraceImporter from "./pages/TraceImporter";
@@ -10,6 +10,7 @@ import type { Scenario } from "./scenarios";
 import { api } from "./session";
 import Navbar from "./pages/Navbar";
 import { lazy, Suspense } from "react";
+const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Trace3D = lazy(() => import("./pages/Trace3D"));
 async function historyRows() {
   const rows: Trace[] = [];
@@ -81,9 +82,7 @@ export default function App({ email }: { email: string }) {
         ready(true);
         id = id ?? data[0]?.id;
       }
-      const trace = id
-        ? await api("/traces/by-id/" + id)
-        : undefined;
+      const trace = id ? await api("/traces/by-id/" + id) : undefined;
       if (seq === revision.current) {
         setError("");
         setPlayed(undefined);
@@ -189,7 +188,11 @@ export default function App({ email }: { email: string }) {
             </Suspense>
           ) : path.startsWith("/trace/") ? (
             <>
-              <button className="btn" onClick={() => go("/")}>
+              <button
+                aria-label="Back to dashboard"
+                className="btn"
+                onClick={() => go("/")}
+              >
                 Back to dashboard
               </button>
               <TraceViewer
@@ -229,13 +232,18 @@ export default function App({ email }: { email: string }) {
                     <option value="missing-owner">Missing evidence</option>
                   </select>
                   <button
+                    aria-label="Run demo"
                     disabled={busy}
                     className="btn btn-primary"
                     onClick={run}
                   >
                     Run demo
                   </button>
-                  <button className="btn" onClick={() => open(undefined, true)}>
+                  <button
+                    aria-label="Refresh"
+                    className="btn"
+                    onClick={() => open(undefined, true)}
+                  >
                     Refresh
                   </button>
                 </div>

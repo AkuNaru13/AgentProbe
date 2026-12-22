@@ -48,9 +48,11 @@ class Guard:
                         "Referrer-Policy": "strict-origin-when-cross-origin",
                     }
                 )
-                policy = "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+                policy = "default-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
                 if scope["path"] == "/docs":
                     policy += "; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' https://fastapi.tiangolo.com"
+                else:
+                    policy += "; script-src 'self'; style-src 'self'; img-src 'self' data:"
                 headers["Content-Security-Policy"] = policy
             await downstream(message)
 
@@ -63,7 +65,7 @@ class Guard:
 
 
 app.add_middleware(Guard)
-app.add_middleware(GZipMiddleware, minimum_size=1024)
+app.add_middleware(GZipMiddleware, minimum_size=256)
 
 
 async def guard(request: Request, call_next):
@@ -100,6 +102,7 @@ async def invalid(request, exc):
     return JSONResponse({"detail": "Invalid request"}, 422)
 
 
+@app.head("/health", include_in_schema=False)
 @app.get("/health")
 def health():
     return {"ok": True}

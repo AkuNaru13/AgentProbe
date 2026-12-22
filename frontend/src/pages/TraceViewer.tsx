@@ -76,6 +76,14 @@ export default function TraceViewer({
         <div className="max-h-[55vh] overflow-auto">
           {rows.map((row) => (
             <button
+              aria-label={
+                "View " +
+                row.name +
+                " " +
+                row.id +
+                " " +
+                (row.result?.verdict ?? "unscored")
+              }
               key={row.id}
               aria-pressed={t?.id === row.id}
               className="w-full cursor-pointer text-left border-t border-slate-100 p-5 hover:bg-slate-50 aria-pressed:bg-indigo-50 flex justify-between gap-2 items-center"
@@ -103,11 +111,16 @@ export default function TraceViewer({
             <div className="flex flex-wrap gap-2 items-center">
               <h2 className="mr-auto break-all">{t.name}</h2>
               {badge(t.result?.verdict)}
-              <button className="btn btn-sm" onClick={replay}>
+              <button
+                aria-label="Replay"
+                className="btn btn-sm"
+                onClick={replay}
+              >
                 Replay
               </button>
               {["json", "csv"].map((f) => (
                 <button
+                  aria-label={"Download " + f}
                   key={f}
                   className="btn btn-sm uppercase"
                   onClick={() => download(t, f)}

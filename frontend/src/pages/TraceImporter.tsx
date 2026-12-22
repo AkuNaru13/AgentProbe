@@ -37,6 +37,11 @@ export default function TraceImporter({
   const [saved, mark] = useState(false);
   const [error, fail] = useState("");
   const [busy, wait] = useState(false);
+  const actionLabel = dry
+    ? "Validate"
+    : report?.valid
+      ? "Save trace"
+      : "Validate and save";
   const csv = format === "CSV";
   const trace = report?.redacted?.steps ? report.redacted : undefined;
   const problems = error ? [error] : (report?.errors ?? []);
@@ -99,6 +104,7 @@ export default function TraceImporter({
           <div className="join">
             {["JSON", "CSV"].map((type) => (
               <button
+                aria-label={type}
                 key={type}
                 type="button"
                 aria-pressed={type === format}
@@ -162,18 +168,16 @@ export default function TraceImporter({
           </p>
           <div className="flex flex-wrap gap-3">
             <button
+              aria-label={actionLabel}
               className="btn btn-primary"
               disabled={!file || saved || !!(dry && report?.valid)}
               onClick={validate}
             >
-              {dry
-                ? "Validate"
-                : report?.valid
-                  ? "Save trace"
-                  : "Validate and save"}
+              {actionLabel}
             </button>
             {file && (
               <button
+                aria-label="Discard preview"
                 className="btn"
                 onClick={() => {
                   reset();
@@ -230,7 +234,7 @@ export default function TraceImporter({
               )}
               {csv ? (
                 <div className="overflow-x-auto overflow-y-auto max-h-96">
-                  <table className="table min-w-[640px]">
+                  <table className="table table-fixed w-[600px] min-w-[600px] [&_th]:whitespace-normal [&_th]:wrap-anywhere">
                     <caption className="text-left">Validated steps</caption>
                     <thead>
                       <tr>
@@ -273,6 +277,7 @@ export default function TraceImporter({
               )}
               {report.valid && (
                 <button
+                  aria-label="Create Scenario from Trace"
                   className="btn btn-primary"
                   disabled={busy}
                   onClick={draft}

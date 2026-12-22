@@ -16,7 +16,7 @@ export default function Dashboard({
   );
   return (
     <>
-      <section className="panel grid grid-cols-2 md:grid-cols-4 divide-x divide-slate-100 overflow-hidden">
+      <section className="animate-slide-up panel grid grid-cols-2 md:grid-cols-4 divide-x divide-slate-100 overflow-hidden">
         {["Total traces", "pass", "fail", "unknown"].map((key, i) => {
           const n = i
             ? rows.filter((t) => (t.result?.verdict ?? "unknown") === key)
@@ -61,13 +61,14 @@ export default function Dashboard({
             ))}
           </select>
           <button
-            className="btn btn-primary sm:ml-auto"
+            aria-label="Add trace"
+            className="btn btn-primary sm:ml-auto animate-fade-in"
             onClick={() => go("/import")}
           >
             Add trace
           </button>
         </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-fade-in">
           {visible.map((t) => {
             const v = t.result?.verdict ?? "unknown";
             return (

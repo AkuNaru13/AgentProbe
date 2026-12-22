@@ -59,7 +59,7 @@ def main():
         saved = next(s for s in sdk.list_scenarios() if s["name"] == name)
         assert saved in sdk.list_my_scenarios()["items"]
         assert sdk.run_scenario(saved["id"])["verdict"] == "pass"
-        page.get_by_role("button", name="Run", exact=True).first.click()
+        page.get_by_role("button", name="Run scenario", exact=True).first.click()
         expect(page.locator("output")).to_contain_text("Expectations matched")
         page.get_by_role("checkbox", name=name).check()
         with page.expect_download() as download:
@@ -155,6 +155,12 @@ def main():
             page.locator("canvas,svg[aria-label='Step verdict preview']")
         ).to_be_visible()
         print("Desktop canvas count", page.locator("canvas").count())
+        if page.locator("canvas").count():
+            for width, height in [(1280, 500), (768, 400), (660, 300)]:
+                page.set_viewport_size({"width": width, "height": 830})
+                expect(page.locator("canvas")).to_have_css("height", f"{height}px")
+                expect(page.locator("canvas")).to_have_attribute("height", str(height))
+            page.set_viewport_size({"width": 1280, "height": 900})
         page.screenshot(path="build/trajectory.png")
         page.set_viewport_size({"width": 360, "height": 820})
         expect(page.get_by_role("img", name="Step verdict preview")).to_be_visible()

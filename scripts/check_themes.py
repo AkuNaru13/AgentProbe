@@ -14,7 +14,12 @@ def main():
         page = browser.new_page(color_scheme="light")
         page.set_default_timeout(10000)
         home = "http://127.0.0.1:5173"
-        page.goto(home + "/signup")
+        page.goto(home)
+        expect(page.get_by_role("link", name="Get Early Access")).to_be_visible()
+        for width in (360, 768, 1280):
+            page.set_viewport_size({"width": width, "height": 850})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.get_by_role("link", name="Get Early Access").click()
         page.get_by_label("Email", exact=True).fill(uuid4().hex + "@example.com")
         page.get_by_label("Password", exact=True).fill(uuid4().hex)
         page.locator("summary").click()
@@ -51,7 +56,7 @@ def main():
                     path=Path("build/contrast/node_modules/axe-core/axe.min.js")
                 )
                 page.evaluate("document.fonts.ready")
-                for width in (360, 1280):
+                for width in (360, 768, 1280):
                     page.set_viewport_size({"width": width, "height": 850})
                     page.evaluate(
                         "Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished.catch(()=>{})))"
@@ -61,7 +66,7 @@ def main():
                     ):
                         failures.append((mode, path, width, "overflow"))
                     violations = page.evaluate(
-                        """async () => (await axe.run(document,{runOnly:['color-contrast']})).violations.flatMap(v=>v.nodes.map(n=>[n.target,n.failureSummary]))"""
+                        """async () => (await axe.run(document,{runOnly:['color-contrast','button-name']})).violations.flatMap(v=>v.nodes.map(n=>[n.target,n.failureSummary]))"""
                     )
                     if violations:
                         failures.append((mode, path, width, violations))
@@ -74,7 +79,7 @@ def main():
         browser.close()
     if failures:
         raise AssertionError(failures)
-    print("Theme persistence, reduced motion and 16 contrast/viewport checks passed")
+    print("Theme persistence, reduced motion and 24 contrast/viewport checks passed")
 
 
 if __name__ == "__main__":

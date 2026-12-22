@@ -9,6 +9,7 @@ export default function Navbar({ email }: { email?: string }) {
         <>
           <span className="truncate max-w-52">{email}</span>
           <button
+            aria-label="Log out"
             className="btn btn-sm"
             onClick={async () => {
               if (

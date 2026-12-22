@@ -239,20 +239,22 @@ export default function ScenarioEditor({
       )}
       <fieldset
         disabled={busy}
-        className="panel p-3 flex flex-col md:flex-row flex-wrap gap-2"
+        className="panel p-3 flex flex-col md:flex-row justify-between items-start flex-wrap gap-2"
       >
         <legend className="sr-only">Scenario toolbar</legend>
         <button
           className="btn btn-primary"
+          aria-label="Run scenario"
           disabled={!!draft && !item.id}
           onClick={() => perform(() => run())}
         >
           Run
         </button>
-        <button className="btn" onClick={() => perform(save)}>
+        <button aria-label="Save" className="btn" onClick={() => perform(save)}>
           Save
         </button>
         <button
+          aria-label="Undo"
           className="btn btn-ghost"
           disabled={!past.length}
           onClick={() => travel(true)}
@@ -260,6 +262,7 @@ export default function ScenarioEditor({
           Undo
         </button>
         <button
+          aria-label="Redo"
           className="btn btn-ghost"
           disabled={!future.length}
           onClick={() => travel(false)}
@@ -267,6 +270,7 @@ export default function ScenarioEditor({
           Redo
         </button>
         <button
+          aria-label="Export JSON"
           className="btn"
           disabled={!item.id || dirty}
           title="Save before exporting"
@@ -274,7 +278,11 @@ export default function ScenarioEditor({
         >
           Export JSON
         </button>
-        <button className="btn" onClick={() => file.current?.click()}>
+        <button
+          aria-label="Import JSON"
+          className="btn"
+          onClick={() => file.current?.click()}
+        >
           Import JSON
         </button>
         <input
@@ -290,6 +298,7 @@ export default function ScenarioEditor({
           }}
         />
         <button
+          aria-label="Delete"
           className="btn text-rose-800 md:ml-auto"
           disabled={!item.id}
           onClick={() => perform(() => remove(item))}
@@ -342,6 +351,7 @@ export default function ScenarioEditor({
             <div className="flex justify-between">
               <h2>{item.id ? "Edit scenario" : "New scenario"}</h2>
               <button
+                aria-label="New scenario"
                 type="button"
                 className="btn btn-sm"
                 onClick={() => edit(blank())}
@@ -385,7 +395,7 @@ export default function ScenarioEditor({
               return (
                 <fieldset
                   key={i}
-                  className="rounded-xl bg-slate-50 border border-slate-200 p-4 grid gap-3 sm:grid-cols-2 min-w-0"
+                  className="motion-safe:hover:-translate-y-0.5 transition-transform duration-150 rounded-xl bg-slate-50 border border-slate-200 p-4 grid gap-3 sm:grid-cols-2 min-w-0"
                 >
                   <legend className="font-semibold">Step {i + 1}</legend>
                   <label className="sm:col-span-2 !flex items-center">
@@ -449,6 +459,7 @@ export default function ScenarioEditor({
                     </select>
                   </label>
                   <button
+                    aria-label={"Remove row " + (i + 1)}
                     type="button"
                     disabled={item.steps.length === 1}
                     className="btn btn-ghost self-end justify-self-end"
@@ -461,13 +472,16 @@ export default function ScenarioEditor({
             })}
             <div className="flex justify-between gap-2 flex-wrap">
               <button
+                aria-label="Add row"
                 type="button"
                 className="btn"
                 onClick={() => patch({ steps: [...item.steps, row()] })}
               >
                 + Add row
               </button>
-              <button className="btn btn-primary">Save scenario</button>
+              <button aria-label="Save scenario" className="btn btn-primary">
+                Save scenario
+              </button>
             </div>
           </fieldset>
         </form>
@@ -475,6 +489,7 @@ export default function ScenarioEditor({
           <h2>Saved scenarios · {items.length}</h2>
           <div className="flex gap-2 flex-wrap">
             <button
+              aria-label={"Batch Run (" + ids.length + ")"}
               disabled={busy || !ids.length}
               className="btn btn-sm btn-primary"
               onClick={() => perform(batch)}
@@ -482,6 +497,7 @@ export default function ScenarioEditor({
               Batch Run ({ids.length})
             </button>
             <button
+              aria-label="Export selected as JSON"
               disabled={busy || !ids.length}
               className="btn btn-sm"
               onClick={() => download(items.filter((s) => ids.includes(s.id!)))}
@@ -489,6 +505,7 @@ export default function ScenarioEditor({
               Export selected as JSON
             </button>
             <button
+              aria-label="Import from JSON"
               disabled={busy}
               className="btn btn-sm"
               onClick={() => file.current?.click()}
@@ -519,6 +536,7 @@ export default function ScenarioEditor({
               <p className="text-sm">{s.steps.length} steps</p>
               <div className="flex gap-2 flex-wrap">
                 <button
+                  aria-label={"Run " + s.name}
                   disabled={busy}
                   className="btn btn-sm btn-primary"
                   onClick={() => perform(() => run(s))}
@@ -526,6 +544,7 @@ export default function ScenarioEditor({
                   Run
                 </button>
                 <button
+                  aria-label={"Edit " + s.name}
                   disabled={busy}
                   className="btn btn-sm"
                   onClick={() => edit(s)}
@@ -533,6 +552,7 @@ export default function ScenarioEditor({
                   ✎ Edit
                 </button>
                 <button
+                  aria-label={"Delete " + s.name}
                   disabled={busy}
                   className="btn btn-sm text-rose-800"
                   onClick={() => perform(() => remove(s))}

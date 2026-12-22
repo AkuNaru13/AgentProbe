@@ -42,7 +42,7 @@ h2 {
     box-shadow 150ms ease,
     border-color 150ms ease;
 }
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   article.panel:hover,
   .panel > article:hover {
     transform: translateY(-2px);
@@ -132,7 +132,7 @@ main [aria-invalid="true"] {
     border-color 150ms,
     background-color 150ms;
 }
-:is(input, textarea, select, button, a, [tabindex]):focus-visible {
+:is(input, textarea, select, button, a, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);

@@ -51,7 +51,7 @@ export default function Trace3D({
         return;
       }
       const renderer = new T.WebGLRenderer({ canvas });
-      canvas.className = "block w-full h-[340px]";
+      canvas.className = "block w-full h-[300px] md:h-[400px] lg:h-[500px]";
       box.appendChild(canvas);
       const scene = new T.Scene(),
         camera = new T.PerspectiveCamera(48, 1, 0.1, 500);
@@ -83,11 +83,12 @@ export default function Trace3D({
         renderer.render(scene, camera);
       }
       const observer = new ResizeObserver(() => {
-        const w = box.clientWidth;
-        if (!w) return;
-        camera.aspect = w / 340;
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
         camera.updateProjectionMatrix();
-        renderer.setSize(w, 340, false);
+        renderer.setSize(w, h, false);
         render();
       });
       observer.observe(box);
@@ -118,7 +119,7 @@ export default function Trace3D({
   }, [points]);
   return (
     <section className="panel p-4 rounded-lg shadow-lg space-y-4">
-      <button className="btn" onClick={back}>
+      <button className="btn" aria-label="Back to dashboard" onClick={back}>
         Back to dashboard
       </button>
       <h1>Trace trajectory</h1>

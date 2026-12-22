@@ -19,6 +19,7 @@ import "../index.css";
 import "./website.css";
 
 const base = import.meta.env.BASE_URL;
+const local = base === "/";
 const repo = "https://github.com/AkuNaru13/AgentProbe";
 const route = location.pathname.slice(base.length).split("/")[0];
 const links = ["Home", "Features", "Pricing", "About", "Contact"];
@@ -47,10 +48,14 @@ function NavBar() {
               </a>
             );
           })}
+          {local && <a href="/login">Log in</a>}
         </nav>
         <ThemeToggle />
-        <a className="cta small hidden sm:flex" href={base + "#contact"}>
-          Get Started <ArrowRight size={16} />
+        <a
+          className="cta small hidden sm:flex"
+          href={local ? "/signup" : base + "#contact"}
+        >
+          {local ? "Sign up" : "Get Started"} <ArrowRight size={16} />
         </a>
         <button
           className="btn btn-circle btn-sm lg:hidden"
@@ -75,6 +80,7 @@ function Trace() {
           <GitBranch size={16} /> SAMPLE TRACE
         </span>
         <button
+          aria-label={fixed ? "Show regression" : "Show fix"}
           className="text-xs border rounded-lg border-slate-500 px-3 py-2 hover:bg-slate-700"
           onClick={() => setFixed(!fixed)}
         >
@@ -287,7 +293,7 @@ function ContactForm({ home = false }) {
               required
             />
           </label>
-          <button className="cta">
+          <button aria-label="Open email draft" className="cta">
             Open email draft <ArrowUpRight size={18} />
           </button>
           <small>Review and send in your email app, or write to {email}.</small>
@@ -308,29 +314,41 @@ function Home() {
   return (
     <>
       <section className="hero-grid grid items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
-        <div className="animate-fade-in duration-160 ease-out">
+        <div>
           <div className="flex items-center gap-2 text-sm font-semibold text-[var(--focus)] mb-5">
             <img src={logo} alt="" width="26" height="26" />
             Open source · MIT licensed
           </div>
           <h1>
-            Evidence-based regression testing <span>for AI agents</span>
+            Evidence-based <span>AI-agent</span> regression testing
           </h1>
-          <p className="copy">
+          <p className="copy animate-fade-in">
             Turn recorded traces into repeatable tests. See which action
             changed, where it happened and why the check failed.
           </p>
+          <ul className="mt-5 grid gap-1 text-sm text-[var(--secondary)]">
+            <li>Run locally at ₹0 with JWT sign-in</li>
+            <li>Import JSON or CSV into your dashboard</li>
+            <li>Explore each step in the 3-D viewer</li>
+          </ul>
           <div className="flex flex-wrap gap-5 mt-8">
-            <a className="cta" href="#features">
-              Get Started <ArrowDown size={18} />
+            <a className="cta" href={local ? "/signup" : "#contact"}>
+              Get Early Access <ArrowRight size={18} />
             </a>
             <a
               className="inline-flex items-center gap-1 font-semibold"
-              rel="noopener noreferrer"
-              href={repo}
+              href="#features"
             >
-              View on GitHub <ArrowUpRight size={18} />
+              Features <ArrowDown size={18} />
             </a>
+            {local && (
+              <a
+                className="inline-flex items-center font-semibold"
+                href="/login"
+              >
+                Log in
+              </a>
+            )}
           </div>
         </div>
         <Trace />
@@ -352,7 +370,7 @@ export default function Website() {
   return (
     <div className="site">
       <NavBar />
-      <main className="wrap page-enter">
+      <main className={route ? "wrap page-enter" : "wrap"}>
         <Page />
       </main>
       <footer className="wrap py-8 border-t border-[var(--line)] text-sm">

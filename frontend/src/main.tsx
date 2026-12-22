@@ -3,12 +3,19 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import Website from "./pages/Website";
 import Workspace from "./Workspace";
 import "./index.css";
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
     <Suspense fallback={<p>Loading workspace…</p>}>
       <Routes>
+        {!sessionStorage.getItem("jwt") && (
+          <Route path="/" element={<Website />} />
+        )}
+        {["features", "pricing", "about", "contact"].map((path) => (
+          <Route key={path} path={"/" + path} element={<Website />} />
+        ))}
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="*" element={<Workspace />} />

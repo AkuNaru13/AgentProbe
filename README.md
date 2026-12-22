@@ -193,7 +193,25 @@ The mandatory incremental budget is **₹0** on existing hardware. No model keys
 
 Read [security limitations](docs/SECURITY.md), [API](docs/API_SPECIFICATION.md), [trace format](docs/TRACE_SCHEMA.md), [storage](docs/DATABASE_DESIGN.md) and [milestone status](MASTER_PLAN.md). Earlier planning documents describe longer-term goals.
 
-## Public website
+## Local-use trial
+
+Follow the [daily trial](DAILY_DRIVER.md) and [go/no-go checklist](CHECKLIST.md).
+Run the [Bash smoke test](scripts/local_smoke_test.sh) or [PowerShell wrapper](scripts/local_smoke_test.ps1)
+with ports 8000 and 5173 free. The servers shut down automatically after testing.
+For regular use start the services separately. At `/`, signed-out visitors see
+the landing page with local signup. Signed-in users see their dashboard.
+No mailing list is required. Sessions last one hour. Logout deletes the active
+session ID from SQLite. Every token must match a live session, even after restart.
+
+## Deploy & SEO
+
+The local Vite app serves `/robots.txt` and `/sitemap.xml` on port 5173.
+Only public pages appear in the sitemap. Open Graph and Twitter tags are in
+the HTML source. The separate website build generates its own canonical links
+and sitemap using the GitHub Pages base path. Its workflow checks Lighthouse
+performance on main pushes with a minimum score of 80. This check runs independently
+of deployment. Keep local account data and the API off public static hosts.
+
 
 Run `npm ci --prefix frontend` and `npm run build` from the repository root.
 The five static routes are written to `frontend/dist/site` for the
