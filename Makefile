@@ -30,3 +30,11 @@ audit:
 
 clean:
 	rm -rf .pytest_cache .ruff_cache htmlcov .coverage coverage-badge.svg
+
+.PHONY: release
+release:
+	python scripts/release.py check
+	$(MAKE) lint
+	$(MAKE) test
+	bash scripts/local_smoke_test.sh
+	python scripts/release.py package

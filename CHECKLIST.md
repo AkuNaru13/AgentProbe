@@ -125,3 +125,12 @@ Docker Compose remains unverified and this work is local only. No tag or publica
 Follow the [daily trial](DAILY_DRIVER.md). Reproduce and fix any failure before repeating QA.
 Verify Compose on a Docker-equipped machine. Run remote CI only after the owner authorizes a push.
 Reassess release readiness when all checks have passed.
+
+## Step 20 local distribution
+
+- [ ] Build and extract the source archive in an empty directory.
+- [ ] Start both services with make up and open the dashboard.
+- [ ] Run the extracted smoke suite with exit code 0.
+- [ ] Check CSP, nosniff, frame and referrer headers on /health.
+- [ ] Confirm no high or critical pip-audit or npm audit findings.
+- [ ] Confirm the MIT license at the archive root.
