@@ -7,6 +7,7 @@ import sys
 import tempfile
 import time
 from contextlib import ExitStack
+from email.parser import Parser
 from pathlib import Path
 
 import httpx
@@ -89,7 +90,20 @@ def main():
             check=True,
         )
         curl = "curl.exe" if os.name == "nt" else "curl"
-        subprocess.run([curl, "-fsSI", "http://127.0.0.1:8000/health"], check=True)
+        head = subprocess.check_output(
+            [curl, "-fsSI", "http://127.0.0.1:8000/health"], text=True
+        )
+        headers = Parser().parsestr(head.partition("\n")[2])
+        for name, expected in {
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY",
+            "Referrer-Policy": "strict-origin-when-cross-origin",
+        }.items():
+            if headers.get(name) != expected:
+                raise RuntimeError(f"Invalid {name}")
+        if "object-src 'none'" not in headers.get("Content-Security-Policy", ""):
+            raise RuntimeError("Invalid Content-Security-Policy")
+        print(head)
         for path in ("robots.txt", "sitemap.xml", ""):
             body = subprocess.check_output(
                 [curl, "-fsS", "http://127.0.0.1:5173/" + path]

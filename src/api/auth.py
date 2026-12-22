@@ -59,8 +59,12 @@ def throttle(request: Request, response: Response):
           RETURNING hits,started""",
             (request.client.host if request.client else "local", request.scope["path"], now),
         ).fetchone()
-    headers = {"X-RateLimit-Limit": "5", "X-RateLimit-Remaining": str(max(0, 5 - hits))}
-    if hits > 5:
+    limit = 10 if request.scope["endpoint"] is login else 5
+    headers = {
+        "X-RateLimit-Limit": str(limit),
+        "X-RateLimit-Remaining": str(max(0, limit - hits)),
+    }
+    if hits > limit:
         raise HTTPException(
             429,
             "Try again later",
@@ -82,13 +86,17 @@ def issue(db, uid):
     return {"access_token": token, "token_type": "bearer"}
 
 
-def register(data: Credentials):
-    raw = data.password.get_secret_value()
-    if len(raw.strip()) < 12 or len(raw.encode()) > 72:
+def registration_password(password: SecretStr) -> bytes:
+    raw = password.get_secret_value()
+    if len(raw) < 8 or len(raw.encode()) > 72 or any(c.isspace() for c in raw):
         raise HTTPException(
-            422, "Use at least 12 characters and at most 72 UTF-8 bytes"
+            422, "Use at least 8 characters, no whitespace and at most 72 UTF-8 bytes"
         )
-    hashed = bcrypt.hashpw(raw.encode(), bcrypt.gensalt(rounds=12))
+    return raw.encode()
+
+
+def register(data: Credentials):
+    hashed = bcrypt.hashpw(registration_password(data.password), bcrypt.gensalt(rounds=12))
     uid = str(uuid4())
     with closing(accounts()) as db, db:
         try:

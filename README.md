@@ -137,13 +137,20 @@ For editable SDK development, run `pip install -e ".[sdk]"` from the checkout ro
 
 Install the [MIT-licensed Python SDK](src/sdk/README.md) from this checkout with `pip install ./src/sdk`. The future package command is `pip install agentprobe-sdk`. No official index release yet.
 
+## Security
+
+- New passwords require at least 8 characters, no whitespace and at most 72 UTF-8 bytes. Registration uses bcrypt cost 12. Login still accepts existing passphrases with spaces.
+- SQLite counts API-key-authorized registration and login attempts separately per client IP in fixed 60-second windows. Registration allows 5 attempts and login allows 10. A shared proxy can pool clients under one IP. Wait for the HTTP 429 `Retry-After` interval before retrying.
+- API responses deny framing, prevent MIME sniffing and use `strict-origin-when-cross-origin`. The CSP restricts connections and forms to the same origin, blocks objects and permits self-hosted scripts and the Tailwind CDN. Swagger at `/docs` uses a fresh script nonce and allows its stylesheet from jsDelivr. Swagger assets require network access.
+- Run `python scripts/audit.py` and `npm --prefix frontend audit --audit-level=high`. CI reports lower severities and blocks high or critical findings. Unclassified Python findings also block the build.
+
 ## Authentication
 
 Send the X-API-KEY header for all trace and scenario requests, including reads and replay. Health and OpenAPI metadata remain public. Missing or incorrect keys return 401. The default dev-secret-token is public and intended only for local development.
 
 Set a private API_TOKEN before starting Uvicorn and restart after changes. For example, use `export API_TOKEN="my-secret"` in Bash or `$env:API_TOKEN="my-secret"` in PowerShell. Replace the example with a random private value and keep it out of Git.
 
-The SDK sends the default automatically. For a custom key use `AgentProbeClient(api_key=os.environ["API_TOKEN"])` with os imported and the variable set in the client shell. Open [Sign up](http://127.0.0.1:5173/signup) to create a local account. Use at least 12 characters and at most 72 UTF-8 bytes. The browser keeps the key and one-hour bearer token in tab-scoped session storage, accessible to JavaScript. Log out to revoke that session. A restart invalidates tokens unless you provide a stable random `JWT_SECRET` of at least 32 bytes. Keep the app on loopback. The proxy may share its five-per-minute login and registration limits across clients.
+The SDK sends the default automatically. For a custom key use `AgentProbeClient(api_key=os.environ["API_TOKEN"])` with os imported and the variable set in the client shell. Open [Sign up](http://127.0.0.1:5173/signup) to create a local account. The browser keeps the key and one-hour bearer token in tab-scoped session storage, accessible to JavaScript. Log out to revoke that session. A restart invalidates tokens unless you provide a stable random `JWT_SECRET` of at least 32 bytes. Keep the app on loopback.
 
 API-key-only SDK calls use the original shared database. Sign in before uploading to see traces in your personal dashboard.
 

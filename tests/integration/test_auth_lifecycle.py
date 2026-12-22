@@ -14,7 +14,7 @@ def test_lifecycle(monkeypatch):
 
     monkeypatch.setattr("agentprobe_sdk.client.httpx.request", request)
     a, b = AgentProbeClient(), AgentProbeClient()
-    args = ("one@example.com", "Synthetic test account")
+    args = ("one@example.com", "Synthetic-test-account")
     a.signup(*args)
     a.logout()
     a.login(*args)

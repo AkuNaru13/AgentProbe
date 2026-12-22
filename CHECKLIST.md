@@ -101,13 +101,23 @@ Do not expose the development server publicly.
 - Lighthouse, FontTools and Brotli used locally for measurements and font subsetting.
 - Existing Playwright and axe-core for browser checks. No new hosted services.
 
+## Step 19 security review
+
+- [x] ✅ CSP applied across API routes, including errors. Swagger uses a per-response script nonce and allows jsDelivr styles.
+- [x] ✅ Per-IP registration and login limits of 5 and 10 per minute. Verified HTTP 429, retry interval and window reset.
+- [x] ✅ Registration requires 8 or more characters, no whitespace and at most 72 UTF-8 bytes. Verified bcrypt cost 12 in source.
+- [x] ✅ pip-audit reported no known vulnerabilities and npm audit reported zero vulnerabilities.
+- [x] ✅ Verified nosniff, DENY and strict-origin-when-cross-origin with curl HEAD and API tests.
+
+**Local security gate — Go.** Lint and frontend build passed. The local suite passed 66 tests. The live smoke run passed 67 tests and exited 0. No new dependencies or spend.
+
 ## Go/No-Go
 
 **Go** requires every checkbox above to pass and the [smoke test](scripts/local_smoke_test.sh) to exit 0.
 **No-Go** applies immediately if authentication, dashboard access or security headers fail.
 An unchecked item is unverified and blocks release approval.
 
-**Current decision — hold the release.** The native local trial can proceed.
+**Public release — No-Go.** The native local trial can proceed.
 Docker Compose remains unverified and this work is local only. No tag or publication was made.
 
 ### Next steps

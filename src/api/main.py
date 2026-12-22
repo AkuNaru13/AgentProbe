@@ -1,3 +1,4 @@
+from secrets import token_urlsafe
 from sqlite3 import IntegrityError
 from typing import Annotated, Any
 from uuid import uuid4
@@ -5,7 +6,8 @@ from uuid import uuid4
 from fastapi import APIRouter, Body, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import ValidationError
 from starlette.datastructures import MutableHeaders
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -21,10 +23,40 @@ from src.agentprobe.scenario import ScenarioMismatchError, run_scenario
 from src.api import auth
 from src.sdk.agentprobe_sdk.csv_import import parse_csv
 
-app = FastAPI(title="AgentProbe", version=__version__, docs_url="/docs", redoc_url=None)
+app = FastAPI(title="AgentProbe", version=__version__, docs_url=None, redoc_url=None)
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
 )
+
+
+SECURITY_HEADERS = {
+    "Cache-Control": "no-cache, no-store",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self' https://cdn.tailwindcss.com; "
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        "connect-src 'self'; font-src 'self'; object-src 'none'; "
+        "base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
+    ),
+}
+
+
+@app.exception_handler(Exception)
+async def server_error(request, exc):
+    # Starlette generates unhandled errors outside application middleware.
+    return JSONResponse({"detail": "Internal server error"}, 500, headers=SECURITY_HEADERS)
+
+
+@app.get("/docs", include_in_schema=False)
+def swagger(request: Request):
+    nonce = token_urlsafe(24)
+    request.state.swagger_nonce = nonce
+    page = get_swagger_ui_html(
+        openapi_url="/openapi.json", title="AgentProbe API", swagger_favicon_url="data:,"
+    )
+    return HTMLResponse(page.body.decode().replace("<script", f'<script nonce="{nonce}"'))
 
 
 class Guard:
@@ -40,20 +72,13 @@ class Guard:
         async def send(message):
             if message["type"] == "http.response.start":
                 headers = MutableHeaders(scope=message)
-                headers.update(
-                    {
-                        "Cache-Control": "no-cache, no-store",
-                        "X-Content-Type-Options": "nosniff",
-                        "X-Frame-Options": "DENY",
-                        "Referrer-Policy": "strict-origin-when-cross-origin",
-                    }
-                )
-                policy = "default-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
-                if scope["path"] == "/docs":
-                    policy += "; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' https://fastapi.tiangolo.com"
-                else:
-                    policy += "; script-src 'self'; style-src 'self'; img-src 'self' data:"
-                headers["Content-Security-Policy"] = policy
+                headers.update(SECURITY_HEADERS)
+                nonce = scope.get("state", {}).get("swagger_nonce")
+                if nonce:
+                    policy = SECURITY_HEADERS["Content-Security-Policy"]
+                    headers["Content-Security-Policy"] = policy.replace(
+                        "https://cdn.tailwindcss.com", f"'nonce-{nonce}'"
+                    ).replace("style-src 'self'", "style-src 'self' https://cdn.jsdelivr.net")
             await downstream(message)
 
         async def forward(request):

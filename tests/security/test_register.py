@@ -5,7 +5,7 @@ from src.api.main import app
 
 def test_register():
     c = TestClient(app)
-    data = {"email": "Case@example.com", "password": "Synthetic local passphrase"}
+    data = {"email": "Case@example.com", "password": "Synthetic-local-passphrase"}
     assert c.post("/auth/register", json=data).status_code == 401
     c.headers["X-API-KEY"] = "dev-secret-token"
     assert c.post("/auth/register", json=data).status_code == 200
@@ -32,7 +32,7 @@ def test_expired_session_and_disabled_user():
     from src.api.auth import accounts
 
     c = TestClient(app, headers={"X-API-KEY": "dev-secret-token"})
-    data = {"email": "expiry@example.com", "password": "Synthetic local passphrase"}
+    data = {"email": "expiry@example.com", "password": "Synthetic-local-passphrase"}
     token = c.post("/auth/register", json=data).json()["access_token"]
     headers = {"Authorization": "Bearer " + token}
     with closing(accounts()) as db, db:

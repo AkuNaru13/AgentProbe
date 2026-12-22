@@ -81,7 +81,7 @@ export default function Login({ signup = false }) {
             type={show ? "text" : "password"}
             autoComplete={signup ? "new-password" : "current-password"}
             required
-            minLength={12}
+            minLength={signup ? 8 : undefined}
           />
         </label>
         <div className="flex gap-3 items-center">
@@ -94,7 +94,7 @@ export default function Login({ signup = false }) {
           >
             {show ? "Hide" : "Show"} password
           </button>
-          <small>12+ characters, up to 72 bytes</small>
+          {signup && <small>8+ characters, no whitespace, up to 72 bytes</small>}
         </div>
         <details>
           <summary>Custom API key</summary>

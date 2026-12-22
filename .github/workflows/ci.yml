@@ -17,7 +17,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt ruff pip-audit
       - run: ruff check .
-      - run: python scripts/audit.py
+      - name: Python dependency audit (pip-audit with advisory severity gate)
+        run: python scripts/audit.py
       - run: pytest tests/unit tests/integration tests/security -q
       - name: Build Docker image
         run: docker build -t agentprobe:test .
@@ -68,7 +69,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm audit --audit-level=high
+      - name: npm dependency audit
+        run: npm audit --audit-level=high
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
