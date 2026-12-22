@@ -3,6 +3,12 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        pass: "var(--pass)",
+        fail: "var(--fail)",
+        unknown: "var(--unknown)",
+        positive: "var(--positive)",
+        negative: "var(--negative)",
+        warning: "var(--warning)",
         "agentpro-blue": "#0f172a",
         "agentpro-teal": "#14b8a6",
         "agentpro-gray-light": "#f8f9fa",

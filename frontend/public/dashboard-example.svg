@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="460" viewBox="0 0 720 460" font-family="Inter,system-ui,sans-serif" fill="#111827">
+  <title>AgentProbe dashboard with synthetic traces</title>
+  <rect width="720" height="460" fill="#f8f9fa"/>
+  <rect width="720" height="70" fill="#0f172a"/>
+  <path d="M34 47 46 23l12 24" fill="none" stroke="white" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M38 40h8l8-8" fill="none" stroke="#14b8a6" stroke-width="4"/>
+  <circle cx="54" cy="32" r="4" fill="#5eead4"/>
+  <text x="74" y="43" fill="white" font-size="23" font-weight="700">AgentProbe</text>
+  <text x="686" y="41" text-anchor="end" font-size="17" fill="#cbd5e1">Local workspace</text>
+  <text x="32" y="127" font-size="32" font-weight="700">Trace dashboard</text>
+  <rect x="553" y="94" width="135" height="45" rx="10" fill="#14b8a6"/>
+  <text x="620" y="123" text-anchor="middle" font-size="19" font-weight="600">+ Add trace</text>
+  <g fill="white" stroke="#dce3eb">
+    <rect x="32" y="165" width="656" height="248" rx="16"/>
+    <path d="M32 226H688M32 288H688M32 350H688"/>
+  </g>
+  <g font-size="17" font-weight="600" fill="#475569">
+    <text x="55" y="203">Trace name</text><text x="414" y="203">Steps</text><text x="560" y="203">Verdict</text>
+  </g>
+  <g font-size="20">
+    <text x="55" y="264">Cancel order</text><text x="430" y="264">3</text>
+    <text x="55" y="326">Issue refund</text><text x="430" y="326">4</text>
+    <text x="55" y="388">Check ownership</text><text x="430" y="388">2</text>
+  </g>
+  <g font-size="17" font-weight="600" text-anchor="middle">
+    <rect x="532" y="240" width="112" height="34" rx="17" fill="#dcf7ec"/><text x="588" y="263" fill="#086950">Pass</text>
+    <rect x="532" y="302" width="112" height="34" rx="17" fill="#ffe6ec"/><text x="588" y="325" fill="#a32140">Fail</text>
+    <rect x="532" y="364" width="112" height="34" rx="17" fill="#fff0d7"/><text x="588" y="387" fill="#854509">Unknown</text>
+  </g>
+</svg>

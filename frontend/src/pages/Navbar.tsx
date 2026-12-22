@@ -5,6 +5,12 @@ export default function Navbar({ email }: { email?: string }) {
       aria-label="Account"
       className="flex items-center justify-end flex-wrap gap-3 text-sm min-w-0"
     >
+      <a className="hover:underline" href="/about">
+        About
+      </a>
+      <a className="hover:underline" href="/contact">
+        Contact
+      </a>
       {email ? (
         <>
           <span className="truncate max-w-52">{email}</span>

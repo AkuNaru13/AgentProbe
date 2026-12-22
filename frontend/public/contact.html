@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Contact AgentProbe</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./favicon.svg" />
+    <link rel="stylesheet" href="./info.css" />
+  </head>
+  <body>
+    <nav aria-label="Main">
+      <a aria-label="Home" href="./"
+        ><img src="./favicon.svg" width="32" height="32" alt="" />AgentProbe</a
+      >
+      <a href="./about.html">About</a>
+      <a aria-current="page" href="./contact.html">Contact</a>
+    </nav>
+    <main class="contact">
+      <h1>Contact AgentProbe</h1>
+      <p>
+        Ask a question, report a bug or suggest a workflow. Keep private traces
+        and API keys out of public issues.
+      </p>
+      <form
+        action="https://github.com/AkuNaru13/AgentProbe/issues/new"
+        method="get"
+      >
+        <label for="topic">Issue title</label>
+        <input id="topic" name="title" maxlength="120" required />
+        <small
+          >GitHub will receive the title. Review the draft there before posting
+          publicly.</small
+        >
+        <button type="submit">Start a public GitHub issue</button>
+      </form>
+      <a href="https://github.com/AkuNaru13/AgentProbe">AgentProbe on GitHub</a>
+    </main>
+  </body>
+</html>

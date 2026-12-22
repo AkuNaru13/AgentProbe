@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>About AgentProbe</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./favicon.svg" />
+    <link rel="stylesheet" href="./info.css" />
+  </head>
+  <body>
+    <nav aria-label="Main">
+      <a aria-label="Home" href="./"
+        ><img src="./favicon.svg" width="32" height="32" alt="" />AgentProbe</a
+      >
+      <a aria-current="page" href="./about.html">About</a>
+      <a href="./contact.html">Contact</a>
+    </nav>
+    <main class="about">
+      <div>
+        <h1>About AgentProbe</h1>
+        <p>
+          AgentProbe helps you spot changes in how AI agents act. Import a JSON
+          or CSV trace, run checks locally and inspect the evidence behind each
+          verdict.
+        </p>
+        <p>
+          For example, a test can catch an agent issuing a refund when the
+          customer asked to cancel an order.
+        </p>
+        <a class="cta" href="http://127.0.0.1:5173/">Try it locally</a>
+        <p>
+          <small
+            >Start the local server first.
+            <a href="https://github.com/AkuNaru13/AgentProbe#installation"
+              >Installation guide</a
+            ></small
+          >
+        </p>
+      </div>
+      <figure>
+        <img
+          src="./dashboard-example.svg"
+          width="720"
+          height="460"
+          alt="Cancel order passed, issue refund failed and check ownership has an unknown verdict."
+        />
+        <figcaption>Example dashboard · Synthetic traces</figcaption>
+      </figure>
+    </main>
+  </body>
+</html>

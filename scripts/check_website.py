@@ -25,6 +25,25 @@ with sync_playwright() as pw:
     errs = []
     p.on("pageerror", lambda e: errs.append(str(e)))
     p.on("response", lambda r: errs.append(r.url) if r.status >= 400 else None)
+    for route in ["about.html", "contact.html"]:
+        p.goto(url + route)
+        expect(p.locator("nav a[aria-current=page]")).to_have_text(
+            route.split(".")[0].title()
+        )
+        expect(p.get_by_role("link", name="Home")).to_have_attribute("href", "./")
+        if route == "about.html":
+            p.locator("figure img").evaluate("img => img.decode()")
+            expect(p.get_by_text("Try it locally")).to_have_attribute(
+                "href", "http://127.0.0.1:5173/"
+            )
+        else:
+            expect(p.get_by_label("Issue title")).to_be_visible()
+            expect(p.locator("form")).to_have_attribute(
+                "action", "https://github.com/AkuNaru13/AgentProbe/issues/new"
+            )
+        for width in (360, 1280):
+            p.set_viewport_size({"width": width, "height": 820})
+            assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
     for mode in ["light", "dark"]:
         if mode == "dark":
             p.get_by_label("Toggle dark mode").click()
@@ -42,7 +61,7 @@ with sync_playwright() as pw:
             )
             if path == "contact/":
                 p.locator("#contact").wait_for()
-                if p.locator("form").count():
+                if p.locator("#email").count():
                     assert not p.locator("form").evaluate(
                         "(form)=>form.checkValidity()"
                     )
@@ -52,6 +71,11 @@ with sync_playwright() as pw:
                     assert p.locator("form").evaluate("(form)=>form.checkValidity()")
                 else:
                     expect(p.get_by_text("Start a public GitHub issue")).to_be_visible()
+                    assert not p.locator("form").evaluate(
+                        "(form)=>form.checkValidity()"
+                    )
+                    p.get_by_label("Issue title").fill("Synthetic test")
+                    assert p.locator("form").evaluate("(form)=>form.checkValidity()")
             expect(p.locator("h1")).to_be_visible()
             expect(p.locator("html")).to_have_attribute("data-theme", mode)
             p.add_script_tag(path="build/contrast/node_modules/axe-core/axe.min.js")

@@ -59,16 +59,13 @@ h2 {
   text-transform: capitalize;
 }
 .pass {
-  color: var(--pass);
-  background: var(--positive);
+  @apply text-pass bg-positive;
 }
 .fail {
-  color: var(--fail);
-  background: var(--negative);
+  @apply text-fail bg-negative;
 }
 .unknown {
-  color: var(--unknown);
-  background: var(--warning);
+  @apply text-unknown bg-warning;
 }
 code,
 pre {

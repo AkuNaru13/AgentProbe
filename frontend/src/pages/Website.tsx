@@ -30,6 +30,7 @@ function NavBar() {
       <div className="wrap flex items-center gap-3 py-4">
         <a
           href={base}
+          aria-label="Home"
           className="flex items-center gap-2 font-bold tracking-tight text-xl mr-auto"
         >
           <img width="36" height="36" alt="" src={logo} />
@@ -210,25 +211,47 @@ function Pricing() {
 }
 function About() {
   return (
-    <section className="blockspace max-w-2xl">
-      <h1>About AgentProbe</h1>
-      <p className="copy">
-        An agent can give the right answer after taking the wrong action. A
-        refund and a cancellation might both end with “Done.” AgentProbe lets
-        you check what actually happened.
-      </p>
-      <p className="copy">
-        Our mission is to make agent regressions easy to reproduce, inspect and
-        prevent with local, open-source tools.
-      </p>
-      <a
-        className="inline-flex items-center gap-3 mt-8 underline"
-        rel="noopener noreferrer"
-        href={repo}
-      >
-        <UserRound className="rounded-full bg-[var(--soft)] p-2" size={44} />
-        AkuNaru13 and contributors
-      </a>
+    <section className="blockspace grid items-center gap-10 lg:grid-cols-2">
+      <div>
+        <h1>About AgentProbe</h1>
+        <p className="copy">
+          An agent can give the right answer after taking the wrong action. A
+          refund and a cancellation might both end with “Done.” AgentProbe lets
+          you check what actually happened.
+        </p>
+        <p className="copy">
+          Our mission is to make agent regressions easy to reproduce, inspect
+          and prevent with local, open-source tools.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-5 items-center">
+          <a className="cta" href="http://127.0.0.1:5173/">
+            Try it locally <ArrowRight size={18} />
+          </a>
+          <a
+            className="inline-flex items-center gap-3 underline"
+            rel="noopener noreferrer"
+            href={repo}
+          >
+            <UserRound
+              className="rounded-full bg-[var(--soft)] p-2"
+              size={44}
+            />
+            AkuNaru13 and contributors
+          </a>
+        </div>
+      </div>
+      <figure>
+        <img
+          className="rounded-xl shadow-lg w-full"
+          width="720"
+          height="460"
+          src={base + "dashboard-example.svg"}
+          alt="Trace dashboard with three sample runs. The order cancellation passed, the refund failed and the ownership check lacks evidence."
+        />
+        <figcaption className="text-sm mt-4 text-[var(--secondary)]">
+          Example dashboard · Synthetic traces
+        </figcaption>
+      </figure>
     </section>
   );
 }
@@ -299,14 +322,37 @@ function ContactForm({ home = false }) {
           <small>Review and send in your email app, or write to {email}.</small>
         </form>
       ) : (
-        <a
-          className="cta mt-6"
-          rel="noopener noreferrer"
-          href={repo + "/issues/new"}
+        <form
+          className="grid gap-4 mt-6 max-w-xl"
+          method="get"
+          action={repo + "/issues/new"}
         >
-          Start a public GitHub issue <ArrowUpRight size={18} />
-        </a>
+          <label htmlFor="topic">
+            Issue title
+            <input
+              id="topic"
+              name="title"
+              maxLength={120}
+              required
+              placeholder="What would you like to discuss?"
+            />
+          </label>
+          <small>
+            GitHub will receive the title. Review the draft there before posting
+            publicly.
+          </small>
+          <button className="cta" aria-label="Start a public GitHub issue">
+            Start a public GitHub issue <ArrowUpRight size={18} />
+          </button>
+        </form>
       )}
+      <a
+        className="inline-block underline mt-6"
+        rel="noopener noreferrer"
+        href={repo}
+      >
+        AgentProbe on GitHub
+      </a>
     </section>
   );
 }

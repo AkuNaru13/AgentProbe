@@ -223,5 +223,5 @@ To opt into public deployment, select GitHub Actions as the Pages source and set
 pull requests and deploys only the site directory on main. Set the public
 repository variable `AGENTPROBE_CONTACT_EMAIL` to enable email drafts
 (locally, set `VITE_CONTACT_EMAIL` before building). The address is visible
-in the bundle. Without an inbox the site links to public GitHub Issues.
+in the bundle. Without an inbox the site opens a GitHub issue draft. Only the title is sent to GitHub when the visitor clicks the button. The standalone contact page uses this same draft flow.
 No submissions are stored. Keep private traces out of public reports.

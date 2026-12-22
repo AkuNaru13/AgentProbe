@@ -15,11 +15,31 @@ def main():
         page.set_default_timeout(10000)
         home = "http://127.0.0.1:5173"
         page.goto(home)
+        icon = page.locator('link[rel="icon"][type="image/svg+xml"]')
+        expect(icon).to_have_attribute("href", "/favicon.svg")
+        expect(page.locator('link[rel="apple-touch-icon"]')).to_have_attribute(
+            "href", "/favicon.svg"
+        )
+        assert icon.evaluate("""async link=>{
+            const image=new Image()
+            image.src=link.href
+            await image.decode()
+            return [image.naturalWidth,image.naturalHeight]
+        }""") == [32, 32]
+        page.get_by_role("link", name="About", exact=True).click()
+        expect(page.get_by_role("heading", name="About AgentProbe")).to_be_visible()
+        page.locator("figure img").evaluate("img=>img.decode()")
+        page.get_by_role("link", name="Contact", exact=True).click()
+        expect(page.get_by_role("link", name="AgentProbe on GitHub")).to_be_visible()
+        page.locator("a[aria-label=Home]").click()
         expect(page.get_by_role("link", name="Get Early Access")).to_be_visible()
         for width in (360, 768, 1280):
             page.set_viewport_size({"width": width, "height": 850})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.get_by_role("link", name="Get Early Access").click()
+        for label in ["About", "Contact"]:
+            link = page.get_by_role("link", name=label, exact=True)
+            expect(link).to_have_attribute("href", "/" + label.lower())
         page.get_by_label("Email", exact=True).fill(uuid4().hex + "@example.com")
         page.get_by_label("Password", exact=True).fill(uuid4().hex)
         page.locator("summary").click()

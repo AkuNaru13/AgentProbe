@@ -135,8 +135,10 @@ export default function App({ email }: { email: string }) {
     <>
       <header className="bg-slate-950 text-white">
         <div className="max-w-6xl mx-auto p-5 flex flex-wrap items-center gap-3">
-          <img src={logo} width="36" height="36" alt="" />
-          <b className="text-xl">AgentProbe</b>
+          <a href="/" aria-label="Home" className="flex items-center gap-2">
+            <img src={logo} width="36" height="36" alt="" />
+            <b className="text-xl">AgentProbe</b>
+          </a>
           <span className="ml-auto text-slate-300 text-sm hidden sm:block">
             Local workspace
           </span>

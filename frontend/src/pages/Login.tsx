@@ -11,7 +11,9 @@ export default function Login({ signup = false }) {
   return (
     <main className="max-w-md mx-auto px-4 py-10 space-y-6">
       <div className="flex items-center gap-3">
-        <img src={logo} width="38" height="38" alt="AgentProbe" />
+        <a href="/" aria-label="Home" className="shrink-0">
+          <img src={logo} width="38" height="38" alt="AgentProbe" />
+        </a>
         <div className="ml-auto">
           <Navbar />
         </div>

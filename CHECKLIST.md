@@ -17,6 +17,15 @@ Verified on Windows with Python 3.13, Node 26 and Chrome. Results apply to local
 - [ ] Verify backend, frontend and integration_e2e on GitHub. Local-only work has no remote run.
 - [x] Incremental spend ₹0. No paid services, uploaded packages or published images.
 
+## Step 16 branding
+
+- [x] Chrome decoded the 32×32 SVG favicon and verified the Apple touch link. No physical iOS device was tested.
+- [x] Verified About and Contact at both extensionless and standalone HTML URLs at 360 and 1280 pixels. Inter loaded locally at 400, 500 and 600.
+- [x] Both production builds, lint, 63 default tests and 64 live tests passed. The separate Three.js chunk still triggers Vite’s size warning.
+- [x] The dashboard illustration uses synthetic examples. GitHub issue drafts require visitor action. No external messages were sent.
+
+Docker was unavailable and CI was deferred for local-only work. No new dependencies or spending.
+
 ## Reproduce
 
 Activate the project virtual environment and install requirements.txt, frontend packages
