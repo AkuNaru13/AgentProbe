@@ -21,7 +21,7 @@ def main():
         page.set_default_timeout(15000)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        base = "http://127.0.0.1:5173"
+        base = "http://localhost:5173"
         page.goto(base + "/scenarios")
         expect(page).to_have_url(base + "/login")
         page.get_by_role("link", name="Sign up").click()
@@ -127,7 +127,7 @@ def main():
         trace["id"] = uuid4().hex
         trace["steps"][0]["action"] = "Changed"
         sdk.upload_trace(trace)
-        page.goto("http://127.0.0.1:5173/diff")
+        page.goto(base + "/diff")
         page.get_by_label("Baseline").select_option("order-cancel")
         for candidate, status in [("order-cancel", "pass"), (trace["id"], "fail")]:
             page.get_by_label("Candidate").select_option(candidate)

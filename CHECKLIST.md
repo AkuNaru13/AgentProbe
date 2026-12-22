@@ -8,7 +8,7 @@ Verified on Windows with Python 3.13, Node 26 and Chrome. Results apply to local
 - [x] Check JSON dry-run and save, CSV validation, errors and scenario drafts.
 - [x] Render the desktop WebGL canvas and switch to a static SVG on mobile.
 - [x] Check CSP, nosniff, frame, referrer, cache and rate-limit headers. Inspect /health with curl.
-- [x] Run make lint and make test (64 tests). The live suite passed 65 including E2E.
+- [x] Run make lint and make test (66 tests). The live suite passed 67 including E2E.
 - [x] Check 30 workspace combinations for contrast, button names and overflow, plus 30 static website checks.
 - [x] Audit npm and Python requirements. No known vulnerabilities reported.
 - [x] Measure production builds with Lighthouse 13.9.1 on loopback.
@@ -128,9 +128,11 @@ Reassess release readiness when all checks have passed.
 
 ## Step 20 local distribution
 
-- [ ] Build and extract the source archive in an empty directory.
-- [ ] Start both services with make up and open the dashboard.
-- [ ] Run the extracted smoke suite with exit code 0.
-- [ ] Check CSP, nosniff, frame and referrer headers on /health.
-- [ ] Confirm no high or critical pip-audit or npm audit findings.
-- [ ] Confirm the MIT license at the archive root.
+- [x] ✅ Built the source archive with make release and extracted into an empty directory.
+- [ ] ❌ Docker unavailable. Could not start both services with make up. Native browser testing reached the dashboard.
+- [x] ✅ Extracted smoke suite exited 0 with 67 tests, browser scenarios and SQLite backup verification. Lint and all 66 offline tests passed.
+- [x] ✅ curl HEAD on /health verified CSP, nosniff, frame and referrer headers.
+- [x] ✅ Step 19 pip-audit and npm audit reported no vulnerabilities. Dependency files are unchanged.
+- [x] ✅ Confirmed the MIT license at the archive root.
+
+**Final decision — No-Go for full release sign-off.** Native local use passed. On a Docker-equipped host, extract into a clean directory, run make up, check /health and sign in at http://localhost:5173, then run make down. Remote CI remains unverified pending approval to push. See [DEPLOY.md](DEPLOY.md).
