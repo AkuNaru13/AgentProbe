@@ -129,7 +129,7 @@ Reassess release readiness when all checks have passed.
 ## UI/UX polish
 
 - [x] Reviewed the tool-call example and signup copy. Verified both production builds, lint, 69 offline tests, 30 static-site checks and six dashboard checks with synthetic data at 360, 768 and 1280 pixels in both themes.
-- The dashboard checks used browser fixtures to preserve the running local trial. The full live suite was not rerun for this copy and layout pass.
+- [x] Reran `bash scripts/local_smoke_test.sh --themes` after the UI changes. All 70 tests passed, along with browser scenarios, 3-D rendering, 30 workspace contrast and viewport checks, reduced motion, theme persistence and SQLite backup verification. The drag test centers both handles to avoid browser auto-scroll.
 
 - [x] Landing copy, signup and two-minute illustrated GIF using synthetic data.
 - [x] Toast notifications and loading placeholders for trace cards.

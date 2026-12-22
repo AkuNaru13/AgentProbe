@@ -48,9 +48,14 @@ def main():
         page.get_by_label("Expected verdict").select_option("pass")
         page.get_by_role("button", name="Add row").click()
         handles = page.get_by_text("Drag step")
-        handles.first.evaluate(
-            "el=>el.scrollIntoView({block:'start',behavior:'instant'})"
-        )
+        # Keep both handles away from Chrome's drag auto-scroll zones.
+        handles.evaluate_all("""([first, last]) => {
+            const middle = (first.getBoundingClientRect().top +
+                            last.getBoundingClientRect().bottom) / 2;
+            window.scrollBy({top: middle - innerHeight / 2, behavior: "instant"});
+        }""")
+        expect(handles.first).to_be_in_viewport(ratio=1)
+        expect(handles.last).to_be_in_viewport(ratio=1)
         handles.first.hover()
         page.mouse.down()
         box = handles.last.bounding_box()
