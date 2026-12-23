@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.2.0 – 2026-12-24
+
+### Test and replay local agent runs
+
+- Sign up and log in to separate user workspaces. API clients can use the Python SDK with an API key.
+- Review outcomes on the dashboard and inspect each tool call in the execution timeline.
+- Import JSON and CSV traces, validate before saving and turn traces into editable scenarios. Run scenarios in batches or transfer them as JSON.
+- Run the API and frontend together with Docker Compose. CI builds the Docker image and checks startup and API requests.
+
+### Security and distribution
+
+- Added frontend and API content security policies, authentication rate limits, expiring JWTs and session revocation on logout.
+- Bundled license references in `LICENSES/`, recorded third-party attribution in `THIRD_PARTY_NOTICES.md` and added a dependency license check to CI.
+- Download the Python SDK wheel or source distribution from this release.
+
+### Performance and reliability
+
+- Lazy-loaded workspace routes. Earlier local production Lighthouse runs scored 99 on Home and 100 on the populated dashboard. Results vary by device.
+- Fixed intermittent trace-import checks with labelled file inputs and an explicit wait for validation readiness.
+
+### Local use
+
+Keep both services on loopback. Set a private `API_TOKEN` before starting the API. SQLite files, exports and backups are unencrypted.
+
 ## v0.1.3 – Public Website & SEO
 
 - Added Home, Features, Pricing, About and Contact pages with an interactive example trace.

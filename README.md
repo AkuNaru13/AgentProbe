@@ -1,4 +1,4 @@
-# <img src="frontend/src/assets/logo/agentprobe.svg" width="40" alt=""> AgentProbe · v0.1.3
+# <img src="frontend/src/assets/logo/agentprobe.svg" width="40" alt=""> AgentProbe · v0.2.0
 
 [![CI](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&label=CI)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.13-blue)
@@ -133,13 +133,17 @@ For the live integration test, start Uvicorn with `--env-file .env.test` and no 
 
 For editable SDK development, run `pip install -e ".[sdk]"` from the checkout root.
 
-Install the [MIT-licensed Python SDK](src/sdk/README.md) from this checkout with `pip install ./src/sdk`. The future package command is `pip install agentprobe-sdk`. No official index release yet.
+Install the [MIT-licensed Python SDK](src/sdk/README.md) from this checkout with `pip install ./src/sdk`. Alternatively, download the wheel from [GitHub Releases](https://github.com/AkuNaru13/AgentProbe/releases/tag/v0.2.0) and run `pip install ./agentprobe_sdk-0.2.0-py3-none-any.whl`. Production PyPI publication is pending.
 
 ## Security
 
+Use synthetic data on a trusted machine. Set a private `API_TOKEN` before starting the server and provide the same key to the client. Signed-in sessions expire after one hour and logout revokes the session in SQLite. Database files, backups and exports are unencrypted. Keep HTTP bound to loopback. The mandatory local budget is **₹0**.
+
+Review the [threat model and incident response](SECURITY.md), [security and compliance report](SECURITY_COMPLIANCE_REPORT.md) and [disclaimer](DISCLAIMER.md) before distribution.
+
 - New passwords require at least 8 characters, no whitespace and at most 72 UTF-8 bytes. Registration uses bcrypt cost 12. Login still accepts existing passphrases with spaces.
 - SQLite counts API-key-authorized registration and login attempts separately per client IP in fixed 60-second windows. Registration allows 5 attempts and login allows 10. A shared proxy can pool clients under one IP. Wait for the HTTP 429 `Retry-After` interval before retrying.
-- API responses deny framing, prevent MIME sniffing and use `strict-origin-when-cross-origin`. The CSP restricts connections and forms to the same origin, blocks objects and permits self-hosted scripts and the Tailwind CDN. Swagger at `/docs` uses a fresh script nonce and allows its stylesheet from jsDelivr. Swagger assets require network access.
+- API responses deny framing, prevent MIME sniffing and use `strict-origin-when-cross-origin`. The CSP restricts connections and forms to the same origin, blocks objects and permits self-hosted scripts by default. Swagger at `/docs` uses a fresh script nonce and allows its stylesheet from jsDelivr. Swagger assets require network access.
 - Run `python scripts/audit.py` and `npm --prefix frontend audit --audit-level=high`. CI reports lower severities and blocks high or critical findings. Unclassified Python findings also block the build.
 
 ## Authentication
@@ -228,6 +232,13 @@ the landing page with local signup. Signed-in users see their dashboard.
 No mailing list is required. Sessions last one hour. Logout deletes the active
 session ID from SQLite. Every token must match a live session, even after restart.
 
+## Next-phase decision menu
+
+- **A — Public distribution.** GitHub hosts the source and SDK artifacts. Production PyPI and container registry publication require separate approval.
+- **B — Extended local trial and UI/UX polish.** Add scenarios, record a synthetic demo, refine motion and document shortcuts and batch runs.
+- **C — Security and compliance.** Review third-party notices, investigate remaining security risks and prepare a control evidence pack.
+- **D — Maintain local-only use.** Keep the archive for daily testing without publishing or adding dependencies.
+
 ## Deploy & SEO
 
 Run these commands from the repository root with Node 22 and npm.
@@ -249,7 +260,7 @@ curl http://127.0.0.1:5173/sitemap.xml
 ```
 
 The root [robots.txt](robots.txt) disallows `/auth`. The local [sitemap](sitemap.xml)
-lists home, dashboard and trace importer. Both workspace routes still require login.
+lists home and dashboard. The dashboard still requires login.
 Open Graph and Twitter metadata appear in the HTML source before React starts.
 
 ### Static hosting
@@ -273,3 +284,7 @@ repository variable `AGENTPROBE_CONTACT_EMAIL` to enable email drafts
 in the bundle. Without an inbox, the form opens a GitHub issue draft. Only
 the title is sent to GitHub when the visitor clicks the button. Review it before
 posting publicly. No submissions are stored by the site.
+
+## License
+
+Copyright (c) 2026 AkuNaru13. AgentProbe is licensed under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for component terms and [asset provenance](ASSET_PROVENANCE.md) for artwork and fonts.
