@@ -1,0 +1,5 @@
+AgentProbe
+Maintainer: AkuNaru13
+Thanks to AgentProbe contributors and the maintainers of FastAPI, SQLite,
+React, Vite, Tailwind CSS, daisyUI, Lucide, Inter, Playwright and axe-core.
+Source: https://github.com/AkuNaru13/AgentProbe

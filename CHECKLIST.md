@@ -131,6 +131,10 @@ Reassess release readiness when all checks have passed.
 ### Interface motion and trace timeline
 
 - [x] Checked pointer tilt and workspace navigation with normal and reduced motion using local Chrome captures. Removed a second page entrance after native transitions. Both frontend builds, lint, 30 website checks and 18 workspace fixture checks passed. These captures do not measure frame rate.
+- [x] Reviewed stronger dashboard and editor depth in local Chrome with synthetic data. Hover transforms disabled under reduced motion. Frontend lint, build and 12 light/dark viewport checks passed. Frame rate was not measured.
+- [x] Verified labelled scenario, CSV and JSON uploads and explicit validation readiness in two consecutive disposable smoke runs (70 tests each, SQLite backups verified). Standalone pytest passed 69 tests. Lint and both frontend builds passed.
+- [x] Measured the signed-in dashboard on localhost:5173 with one synthetic trace. Production preview scored 100 with 1.60 s LCP and 22 ms TBT. Vite development scored 82 with 2.57 s LCP and 575 ms TBT. Single runs, local changes only. Remote CI remains unverified.
+- [x] Rechecked the disabled-to-enabled Validate transition with the labelled JSON input. Two Windows smoke runs passed on reused ports, including SQLite backups. All 69 standalone tests, lint and production build passed. Production preview measured Home 99 (2.11 s LCP) and Dashboard 100 (1.53 s LCP, 0 ms TBT). Linux signal handling and remote CI remain unverified.
 
 - [x] Replaced the WebGL scene with an interactive step list and evidence panel. The timeline now uses /timeline/<id>. Earlier WebGL checks describe the previous version.
 - [x] Verified populated Chrome fixtures at 360, 768 and 1280 pixels across both themes for the dashboard, scenario editor and timeline. Checked button names, contrast, page width, PNG export and motion with reduced motion on and off.
@@ -146,6 +150,20 @@ Reassess release readiness when all checks have passed.
 - [x] JSX accessibility lint and axe contrast/button-name checks at 360, 768 and 1280 pixels in both themes. This is a scoped check, not a full accessibility certification.
 
 Native trial checks only. Multi-day usage and Docker remain unverified.
+
+## Security, accessibility and licensing review — 23 December 2026
+
+See [review scope and evidence](SECURITY_COMPLIANCE_REPORT.md). These results apply to the current working tree, separately from historical milestones.
+
+- [x] ✅ 71 standalone tests, lint and 72 smoke-suite tests passed. SQLite backups verified.
+- [x] ✅ Dependency audits reported zero known vulnerabilities. Bandit found one low protocol-label warning. Semgrep found zero matches with the five approved local rules and telemetry disabled.
+- [x] ✅ API headers and 11 CSP directives, rate limits and resets, password boundaries, bcrypt cost, JWT expiry, signature rejection and revocation passed.
+- [x] ✅ 60 Chromium combinations passed for overflow, contrast and accessible names. Login keyboard focus and editor reduced motion passed.
+- [x] ✅ MIT text, security guide, disclaimer, crawler files, acknowledgements and README verified.
+- [x] ✅ Rechecked 92 Python records and 227 frontend dependencies. Captured hashes and Git history for 13 assets under `build/recheck/`.
+- [x] ✅ No unexpected credential patterns detected in the scoped source review. Replace public development defaults.
+- [x] Documented additional licenses and bundled attribution in THIRD_PARTY_NOTICES.md. Check each final distribution separately.
+- [x] Recorded all 13 assets in ASSET_PROVENANCE.md and removed four unused assets. Public distribution pending.
 
 ## Step 20 local distribution
 

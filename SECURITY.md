@@ -18,7 +18,7 @@ graph LR
   A -->|Filtered events| L[Rotating local logs]
 ```
 
-## Threat model and controls
+## STRIDE threat model
 
 | STRIDE concern | Control | Residual risk or operator action |
 | --- | --- | --- |
@@ -29,11 +29,23 @@ graph LR
 | Denial of service | Per-IP SQLite limits of 5 registrations and 10 logins per minute, bounded request bodies | Shared proxies pool limits. The public reporting endpoint can receive forged events. |
 | Elevation of privilege | JWT identity selects a workspace. Logout revokes the session. | API-key-only calls can access shared legacy data. Do not use this model for public multi-tenancy. |
 
+## Controls matrix
+
+| Area | Implemented control | Operator check or limitation |
+| --- | --- | --- |
+| Authentication bypass | Protected routes require an API key. Signed-in routes also check an HS256 JWT and an active SQLite session. | Set a private `API_TOKEN` before startup. Revoke sessions on logout. The public fallback provides no meaningful protection against local callers. |
+| Passwords and sessions | bcrypt cost 12, minimum 8 characters, no whitespace, 72 UTF-8 bytes maximum for registration. One-hour token and session expiry. | Browser credentials live in session storage. A script executing in that origin can read them. |
+| Rate limiting | SQLite tracks attempts per client IP and endpoint in 60-second windows. Register 5, login 10, then 429. | Shared proxies may pool callers. Restarting the API does not clear persisted counters. |
+| SQL injection and XSS | SQL parameters keep data separate from statements. React renders imported strings as text. | Retest both paths when introducing query builders or HTML renderers. |
+| Data leakage | Redaction and workspace isolation reduce exposure. | SQLite, exports and backups are plaintext. Restrict file access and use encrypted storage. |
+| Transport | Default HTTP on loopback only, with origin and host checks. | No TLS. Do not expose the server to a network. |
+| CSP and logging | API security headers, local report receiver, filtered rotating logs. | No complete audit trail. Keep access logs private. See policy exceptions below. |
+
 ## Browser controls and reporting
 
 Authenticated writes use explicit headers. Browsers do not attach the bearer token as a cookie, reducing conventional CSRF exposure. API origin and content-type checks add protection. XSS could still read tab storage. Render imported actions as text.
 
-FastAPI sets CSP, framing, MIME and referrer headers. The API policy permits the Tailwind CDN and inline styles. Swagger uses a nonce and external assets. This policy does not protect independently served Vite or static HTML.
+FastAPI sets CSP, framing, MIME and referrer headers. FastAPI and Vite dev and preview allow same-origin scripts and inline styles. Tailwind compiles locally. Swagger uses a nonce and external assets. Independent static hosts must set the frontend response headers documented in SECURITY_COMPLIANCE_REPORT.md.
 
 The API sends `report-uri /csp-report`. The unauthenticated receiver accepts JSON and application/csp-report up to 16 KiB. It keeps a timestamp and allowlisted directive and blocking categories. It discards URLs, script samples and policy contents. Treat these as untrusted hints. The single-process logger rotates `logs/csp.log` at 256 KiB with three backups. Container logs here are ephemeral.
 
@@ -43,7 +55,9 @@ Create an isolated environment with `python -m venv build/security-tools`. Insta
 
 Run `make test`, then `bash scripts/local_smoke_test.sh --themes` with the app stopped. Run `python scripts/audit.py` and `npm --prefix frontend audit --audit-level=high` to refresh dependency checks. CI retains audit JSON for seven days. Advisory checks contact public services and cover the application dependency files, excluding the separate scanner environment.
 
-## Regression results
+## Pen-test summary and regression evidence
+
+These are scoped local defensive checks with synthetic data. They do not constitute an independent penetration test. See the [security and compliance report](SECURITY_COMPLIANCE_REPORT.md) for the latest run. The following observations include historical manual checks.
 
 - SQL-like text including a UNION fragment round-tripped without SQLite errors or changes to a second trace.
 - Chrome displayed a synthetic script tag as literal action text. No dialog or script element appeared.
