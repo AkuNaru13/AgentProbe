@@ -16,6 +16,8 @@ jobs:
           python-version: '3.13'
           cache: pip
       - run: pip install -r requirements.txt ruff pip-audit
+      - name: Check dependency licenses
+        run: python scripts/check_licenses.py
       - run: ruff check .
       - name: Python dependency audit (pip-audit with advisory severity gate)
         run: python scripts/audit.py

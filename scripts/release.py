@@ -86,6 +86,7 @@ def package():
                 "static",
                 ":(top,glob)*.md",
                 "LICENSE",
+                "LICENSES",
                 "Makefile",
                 "Dockerfile",
                 "docker-compose.yml",
@@ -120,6 +121,8 @@ def package():
                 "DEPLOY.md",
                 "CHECKLIST.md",
                 "LICENSE",
+                "LICENSES/OFL-1.1.txt",
+                "THIRD_PARTY_NOTICES.md",
                 "frontend/package-lock.json",
             ):
                 bundle.getmember(name)
