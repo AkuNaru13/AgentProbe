@@ -1,3 +1,4 @@
+import { depth } from "../depth";
 import { actionLabel } from "../scenarios";
 import { ArrowUp, ArrowDown, GripVertical, Pencil, Trash2 } from "lucide-react";
 import { notify } from "../notify";
@@ -599,6 +600,8 @@ export default function ScenarioEditor({
           {!items.length && <p>Saved scenarios will appear here.</p>}
           {items.map((s) => (
             <article
+              data-depth
+              {...depth(2.5)}
               className="panel saved-case p-4 space-y-3"
               aria-current={item.id === s.id ? "true" : undefined}
               key={s.id}

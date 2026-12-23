@@ -1,3 +1,4 @@
+import { depth } from "../depth";
 import { ruleLabel } from "../scenarios";
 import { ChevronDown, ListTree } from "lucide-react";
 import { useState } from "react";
@@ -99,6 +100,8 @@ export default function Dashboard({
             const v = t.result?.verdict ?? "unknown";
             return (
               <article
+                data-depth
+                {...depth(1.1)}
                 key={t.id}
                 className="flex items-center flex-wrap gap-3 sm:gap-6 px-4 py-4 hover:bg-[var(--soft)] focus-within:bg-[var(--soft)]"
               >

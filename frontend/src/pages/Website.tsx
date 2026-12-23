@@ -1,3 +1,4 @@
+import { depth } from "../depth";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -78,7 +79,12 @@ function NavBar() {
 function Trace() {
   const [fixed, setFixed] = useState(false);
   return (
-    <section className="trace" aria-label="Example trace">
+    <section
+      className="trace"
+      data-depth
+      {...depth(5)}
+      aria-label="Example trace"
+    >
       <div className="flex items-center justify-between gap-3">
         <h2>Cancel an order</h2>
         <span className="text-sm text-slate-300">Example</span>
@@ -107,7 +113,7 @@ function Trace() {
           );
         })}
       </div>
-      <div className="trace-diff" aria-live="polite">
+      <div key={String(fixed)} className="trace-diff" aria-live="polite">
         <dl>
           <div>
             <dt>Expected</dt>
@@ -456,7 +462,7 @@ export default function Website() {
   return (
     <div className="site">
       <NavBar />
-      <main className={route ? "wrap page-enter" : "wrap"}>
+      <main className="wrap page-enter">
         <Page />
       </main>
       <footer className="wrap py-8 border-t border-[var(--line)] text-sm">

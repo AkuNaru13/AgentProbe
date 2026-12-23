@@ -43,7 +43,7 @@ h2 {
     border-color 150ms ease;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  article.panel:hover {
+  article.panel:not([data-depth]):hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 16px #09142614;
     border-color: var(--accent);
@@ -141,19 +141,6 @@ main .table {
 }
 main .table td {
   overflow-wrap: anywhere;
-}
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    pointer-events: none;
-  }
-  to {
-    opacity: 1;
-    pointer-events: auto;
-  }
-}
-.page-enter {
-  animation: page-enter 170ms ease-out;
 }
 @media (max-width: 40rem) {
   :root {
@@ -327,21 +314,9 @@ main .table td {
     opacity: 1;
   }
 }
-@keyframes settle-panel {
-  from {
-    transform: perspective(1100px) translateY(10px) rotateX(-4deg);
-  }
-  to {
-    transform: none;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .step-face {
     animation: unfold-step 320ms var(--ease);
-  }
-  .workspace
-    :is(.trace-rows, .scenario-tools, .step-list, .step-detail, form.panel) {
-    animation: settle-panel 310ms var(--ease);
   }
   .workspace :is(.btn, .trace-rows article, .step-list button, .saved-case) {
     transition:
@@ -355,14 +330,8 @@ main .table td {
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .workspace :is(.btn:not(:disabled), .saved-case, .step-list button):hover {
+  .workspace :is(.btn:not(:disabled), .step-list button):hover {
     transform: perspective(700px) translateY(-2px) rotateX(3deg);
-    box-shadow: var(--lift);
-  }
-  .trace-rows article:hover {
-    position: relative;
-    z-index: 1;
-    transform: perspective(1100px) rotateX(3deg) translateY(-1px);
     box-shadow: var(--lift);
   }
 }
@@ -375,4 +344,156 @@ main .table td {
 .step-list button[aria-current="step"]:focus-visible {
   outline-offset: 2px;
   outline-width: 2px;
+}
+
+/* A fixed header and one moving content plane keep navigation anchored. */
+@keyframes surface-in {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) translateY(16px) translateZ(-45px)
+      rotateX(-3deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes surface-out {
+  to {
+    opacity: 0;
+    transform: perspective(1400px) translateY(-8px) translateZ(-32px)
+      rotateX(2deg);
+  }
+}
+@keyframes reveal-result {
+  from {
+    opacity: 0.55;
+    transform: translateZ(0) rotateX(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateZ(14px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --depth-ease: cubic-bezier(0.18, 0.82, 0.24, 1);
+  }
+  .page-enter {
+    transform-origin: 50% 10rem;
+    animation: surface-in 350ms var(--depth-ease);
+  }
+  .workspace {
+    view-transition-name: workspace;
+  }
+  /* Removing an active-transition selector restarts the fallback animation. */
+  @supports (view-transition-name: workspace) {
+    .workspace.page-enter {
+      animation: none;
+    }
+  }
+  ::view-transition-group(workspace) {
+    animation-duration: 320ms;
+  }
+  ::view-transition-old(workspace),
+  ::view-transition-new(workspace) {
+    transform-origin: 50% 8rem;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(workspace) {
+    animation: surface-out 180ms ease-in both;
+  }
+  ::view-transition-new(workspace) {
+    animation: surface-in 330ms var(--depth-ease) both;
+  }
+  ::view-transition-old(root) {
+    animation: none;
+    opacity: 0;
+  }
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  .site .trace-diff {
+    transform-origin: top;
+    animation: reveal-result 350ms var(--depth-ease);
+  }
+  .site .cta,
+  .site .trace-toggle svg,
+  header nav a {
+    transition:
+      transform 210ms var(--depth-ease),
+      box-shadow 210ms var(--depth-ease),
+      background-color 180ms;
+  }
+  .site .cta:active,
+  .workspace button.btn:active:not(:disabled) {
+    transform: perspective(550px) translateZ(-16px);
+    box-shadow: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .site .trace,
+  .workspace [data-depth] {
+    position: relative;
+    transition:
+      transform 420ms var(--depth-ease),
+      box-shadow 380ms var(--depth-ease),
+      background-color 150ms,
+      border-color 150ms;
+  }
+  .site .trace {
+    transform-style: preserve-3d;
+    --raise: 6px;
+  }
+  .site .trace::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse at var(--light-x, 50%) var(--light-y, 50%),
+      #67e8f922,
+      transparent 67%
+    );
+    opacity: 0;
+    transition: opacity 320ms;
+  }
+  .site .trace:hover::before {
+    opacity: 1;
+  }
+  .site .trace > * {
+    transition: transform 320ms var(--depth-ease);
+  }
+  .site .trace:hover > :first-child {
+    transform: translateZ(20px);
+  }
+  .site .trace:hover .trace-diff {
+    transform: translateZ(14px);
+    box-shadow: 0 10px 25px -12px #020617aa;
+  }
+  .site .trace:hover .trace-toggle {
+    transform: translateZ(22px);
+  }
+  .site .trace-toggle:hover svg {
+    transform: translateX(4px);
+  }
+  .site .trace:hover,
+  .workspace [data-depth]:hover {
+    z-index: 1;
+    transform: perspective(1050px) translateY(calc(-1 * var(--raise, 2px)))
+      rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
+    transition-duration: 160ms, 260ms, 150ms, 150ms;
+    box-shadow: 0 12px 26px -14px #041b344f;
+  }
+  .site .trace:hover {
+    box-shadow: 0 30px 45px -20px #08193485;
+  }
+  .site .cta:hover:not(:active) {
+    transform: perspective(650px) translateY(-3px) rotateX(5deg);
+    box-shadow: 0 9px 18px -8px #08695085;
+  }
+  header nav a:hover {
+    transform: translateY(-1px);
+  }
 }

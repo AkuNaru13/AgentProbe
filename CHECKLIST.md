@@ -130,6 +130,8 @@ Reassess release readiness when all checks have passed.
 
 ### Interface motion and trace timeline
 
+- [x] Checked pointer tilt and workspace navigation with normal and reduced motion using local Chrome captures. Removed a second page entrance after native transitions. Both frontend builds, lint, 30 website checks and 18 workspace fixture checks passed. These captures do not measure frame rate.
+
 - [x] Replaced the WebGL scene with an interactive step list and evidence panel. The timeline now uses /timeline/<id>. Earlier WebGL checks describe the previous version.
 - [x] Verified populated Chrome fixtures at 360, 768 and 1280 pixels across both themes for the dashboard, scenario editor and timeline. Checked button names, contrast, page width, PNG export and motion with reduced motion on and off.
 - [x] Production app build, lint and 69 offline tests passed. The full disposable live suite was not rerun to avoid interrupting the active local trial.

@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { notify } from "./notify";
 import logo from "./assets/logo/agentprobe.svg";
 import { useState, useEffect, useRef } from "react";
@@ -28,6 +29,16 @@ function currentPath() {
     ? "/import"
     : location.pathname;
 }
+function changePage(update: () => void) {
+  if (
+    !document.startViewTransition ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    update();
+    return;
+  }
+  document.startViewTransition(() => flushSync(update));
+}
 export default function App({ email }: { email: string }) {
   const [path, route] = useState(currentPath);
   const timelineId = /^\/timeline\/([a-zA-Z0-9_-]{1,100})\/?$/.exec(path)?.[1];
@@ -39,13 +50,15 @@ export default function App({ email }: { email: string }) {
       !confirm("Discard unsaved changes?")
     )
       return;
-    history.pushState(null, "", to);
-    prepare(item);
-    route(to);
-    if (to.startsWith("/trace/")) void open(to.slice(7));
-    window.scrollTo(0, 0);
-    if (!timelineId && (to === "/" || to === "/diff"))
-      void open(undefined, true);
+    changePage(() => {
+      history.pushState(null, "", to);
+      prepare(item);
+      route(to);
+      if (to.startsWith("/trace/")) void open(to.slice(7));
+      window.scrollTo(0, 0);
+      if (!timelineId && (to === "/" || to === "/diff"))
+        void open(undefined, true);
+    });
   }
   function create(item: Scenario) {
     go("/scenarios", item);
@@ -59,10 +72,12 @@ export default function App({ email }: { email: string }) {
         history.pushState(null, "", "/scenarios");
         return;
       }
-      route(currentPath());
-      if (location.pathname.startsWith("/trace/"))
-        void open(location.pathname.slice(7));
-      prepare(undefined);
+      changePage(() => {
+        route(currentPath());
+        if (location.pathname.startsWith("/trace/"))
+          void open(location.pathname.slice(7));
+        prepare(undefined);
+      });
     }
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);

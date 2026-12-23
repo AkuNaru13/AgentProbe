@@ -1,3 +1,4 @@
+import { depth } from "../depth";
 import { actionLabel, ruleLabel } from "../scenarios";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Download } from "lucide-react";
@@ -139,6 +140,8 @@ export default function TraceTimeline({
           <div className="timeline-layout">
             <section
               className="panel pad step-detail"
+              data-depth
+              {...depth(1.6)}
               aria-label="Selected step"
               onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
               onTouchEnd={(e) => {
