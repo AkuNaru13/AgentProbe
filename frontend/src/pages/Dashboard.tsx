@@ -1,6 +1,7 @@
 import { depth } from "../depth";
 import { ruleLabel } from "../scenarios";
-import { ChevronDown, ListTree } from "lucide-react";
+import ChevronDown from "lucide-react/icons/chevron-down";
+import ListTree from "lucide-react/icons/list-tree";
 import { useState } from "react";
 import type { Trace } from "./TraceViewer";
 export default function Dashboard({
@@ -101,7 +102,7 @@ export default function Dashboard({
             return (
               <article
                 data-depth
-                {...depth(1.1)}
+                {...depth(2.2)}
                 key={t.id}
                 className="flex items-center flex-wrap gap-3 sm:gap-6 px-4 py-4 hover:bg-[var(--soft)] focus-within:bg-[var(--soft)]"
               >

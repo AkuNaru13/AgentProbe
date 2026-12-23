@@ -5,13 +5,13 @@ import { useState, useEffect, useRef } from "react";
 import ThemeToggle from "./ThemeToggle";
 
 import TraceViewer, { type Trace } from "./pages/TraceViewer";
-import ScenarioEditor from "./pages/ScenarioEditor";
-import TraceImporter from "./pages/TraceImporter";
-import VisualDiff from "./pages/VisualDiff";
 import type { Scenario } from "./scenarios";
 import { api } from "./session";
 import Navbar from "./pages/Navbar";
 import { lazy, Suspense } from "react";
+const ScenarioEditor = lazy(() => import("./pages/ScenarioEditor"));
+const TraceImporter = lazy(() => import("./pages/TraceImporter"));
+const VisualDiff = lazy(() => import("./pages/VisualDiff"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const TraceTimeline = lazy(() => import("./pages/TraceTimeline"));
 async function historyRows() {

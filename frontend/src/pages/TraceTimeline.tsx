@@ -1,7 +1,9 @@
 import { depth } from "../depth";
 import { actionLabel, ruleLabel } from "../scenarios";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Download } from "lucide-react";
+import ArrowLeft from "lucide-react/icons/arrow-left";
+import ArrowRight from "lucide-react/icons/arrow-right";
+import Download from "lucide-react/icons/download";
 import { api } from "../session";
 import { display } from "../scenarios";
 import type { Trace } from "./TraceViewer";

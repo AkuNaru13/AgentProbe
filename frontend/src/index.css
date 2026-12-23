@@ -350,8 +350,8 @@ main .table td {
 @keyframes surface-in {
   from {
     opacity: 0;
-    transform: perspective(1400px) translateY(16px) translateZ(-45px)
-      rotateX(-3deg);
+    transform: perspective(1400px) translateY(22px) translateZ(-92px)
+      rotateX(-5deg);
   }
   to {
     opacity: 1;
@@ -361,7 +361,7 @@ main .table td {
 @keyframes surface-out {
   to {
     opacity: 0;
-    transform: perspective(1400px) translateY(-8px) translateZ(-32px)
+    transform: perspective(1400px) translateY(-10px) translateZ(-58px)
       rotateX(2deg);
   }
 }
@@ -485,6 +485,40 @@ main .table td {
       rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
     transition-duration: 160ms, 260ms, 150ms, 150ms;
     box-shadow: 0 12px 26px -14px #041b344f;
+  }
+  .workspace .trace-rows {
+    padding: 8px 14px;
+  }
+  .workspace article[data-depth],
+  .workspace fieldset[data-depth] {
+    --raise: 4px;
+    transform-style: preserve-3d;
+  }
+  .workspace article.saved-case[data-depth] {
+    --raise: 6px;
+  }
+  .workspace article[data-depth]:hover,
+  .workspace fieldset[data-depth]:hover:not(:focus-within) {
+    background-image: radial-gradient(
+      ellipse at var(--light-x, 50%) var(--light-y, 50%),
+      #14b8a621, transparent 68%
+    );
+    box-shadow: 0 16px 24px -12px #041b3466, 0 3px 6px -3px #041b3433;
+  }
+  .workspace article[data-depth] > div,
+  .workspace .saved-case > label {
+    transition: transform 260ms var(--depth-ease);
+  }
+  .workspace article[data-depth]:hover > div {
+    transform: translateZ(10px);
+  }
+  .workspace .saved-case:hover > label {
+    transform: translateZ(18px);
+  }
+  /* Keep text fields stationary while the user types or selects text. */
+  .workspace fieldset[data-depth]:focus-within {
+    transform: none;
+    box-shadow: 0 5px 15px -8px #041b3455;
   }
   .site .trace:hover {
     box-shadow: 0 30px 45px -20px #08193485;

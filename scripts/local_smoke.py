@@ -1,6 +1,7 @@
 """Disposable stack for local QA. Run from the checkout root."""
 
 import os
+import signal
 import socket
 import subprocess
 import sys
@@ -15,13 +16,26 @@ from dotenv import dotenv_values
 
 
 def stop(proc):
-    if proc.poll() is None:
-        proc.terminate()
+    # Only stop the disposable server tree started by this run.
+    if os.name == "nt":
+        if proc.poll() is None:
+            subprocess.run(
+                ["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                stdout=subprocess.DEVNULL, check=False,
+            )
+    else:
         try:
-            proc.wait(6)
-        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    try:
+        proc.wait(6)
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
             proc.kill()
-            proc.wait()
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+        proc.wait()
 
 
 def main():
@@ -68,7 +82,7 @@ def main():
                 "http://127.0.0.1:5173/",
             ),
         ]:
-            proc = subprocess.Popen(cmd, cwd=cwd, env=env)
+            proc = subprocess.Popen(cmd, cwd=cwd, env=env, start_new_session=os.name != "nt")
             stack.callback(stop, proc)
             for _ in range(100):
                 if proc.poll() is not None:
@@ -149,5 +163,11 @@ def main():
         print("SQLite backups verified. Local smoke passed")
 
 
+def terminate(signum, _frame):
+    # Unwind ExitStack on SIGTERM as well as normal exit and Ctrl+C.
+    raise SystemExit(128 + signum)
+
+
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, terminate)
     main()

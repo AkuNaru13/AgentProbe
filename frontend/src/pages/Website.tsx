@@ -1,19 +1,17 @@
 import { depth } from "../depth";
 import { useState } from "react";
-import {
-  ArrowRight,
-  ArrowDown,
-  CircleCheck,
-  CircleX,
-  GitBranch,
-  Boxes,
-  FileInput,
-  ListChecks,
-  UserRound,
-  Menu,
-  X,
-  ArrowUpRight,
-} from "lucide-react";
+import ArrowRight from "lucide-react/icons/arrow-right";
+import ArrowDown from "lucide-react/icons/arrow-down";
+import CircleCheck from "lucide-react/icons/circle-check";
+import CircleX from "lucide-react/icons/circle-x";
+import GitBranch from "lucide-react/icons/git-branch";
+import Boxes from "lucide-react/icons/boxes";
+import FileInput from "lucide-react/icons/file-input";
+import ListChecks from "lucide-react/icons/list-checks";
+import UserRound from "lucide-react/icons/user-round";
+import Menu from "lucide-react/icons/menu";
+import X from "lucide-react/icons/x";
+import ArrowUpRight from "lucide-react/icons/arrow-up-right";
 import ThemeToggle from "../ThemeToggle";
 import logo from "../assets/logo/agentprobe.svg";
 import "../index.css";

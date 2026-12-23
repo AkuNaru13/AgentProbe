@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from agentprobe_sdk import AgentProbeClient
 from playwright.sync_api import expect, sync_playwright
+from qa_browser import launch_browser
 
 
 def main():
@@ -16,7 +17,7 @@ def main():
     password = uuid4().hex
     name = "UI " + uuid4().hex
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel=os.getenv("BROWSER_CHANNEL", "chrome"))
+        browser = launch_browser(pw)
         page = browser.new_page()
         page.set_default_timeout(15000)
         errors = []
@@ -92,7 +93,7 @@ def main():
         assert records == [saved]
         records.append({**saved, "name": name + " copy"})
         records.append({"name": ""})
-        page.locator("input[type=file]").set_input_files(
+        page.get_by_label("Scenario JSON file", exact=True).set_input_files(
             {
                 "name": "cases.json",
                 "mimeType": "application/json",
@@ -111,13 +112,15 @@ def main():
         before = sdk.list_traces()
         assert sdk.import_trace_csv(",Orders,check,ok,pass")["valid"] == 1
         page.get_by_role("button", name="CSV", exact=True).click()
-        upload = page.locator("input[type=file]")
+        upload = page.get_by_label("Trace CSV", exact=True)
         valid_csv = b",Orders,check,ok,fail"
         for content in [valid_csv + b"\n2,Orders,check,ok,invalid", valid_csv]:
             upload.set_input_files(
                 {"name": "steps.csv", "mimeType": "text/csv", "buffer": content}
             )
-            page.get_by_role("button", name="Validate", exact=True).click()
+            validate = page.get_by_role("button", name="Validate", exact=True)
+            expect(validate).to_be_enabled(timeout=5000)
+            validate.click()
             expect(page.locator("table tbody tr")).to_have_count(1)
             if content != valid_csv:
                 expect(page.get_by_role("alert")).to_contain_text("Row 2")
@@ -130,10 +133,13 @@ def main():
         assert sdk.list_traces() == before and sdk.list_scenarios() == saved_cases
         page.once("dialog", lambda dialog: dialog.accept())
         page.get_by_role("link", name="Import trace").click()
-        page.locator("input[type=file]").set_input_files(
-            Path("data/demos/order_cancel.json")
-        )
-        page.get_by_role("button", name="Validate").click()
+        upload = page.get_by_label("Trace JSON", exact=True)
+        expect(upload).to_be_visible()
+        validate = page.get_by_role("button", name="Validate", exact=True)
+        expect(validate).to_be_disabled()
+        upload.set_input_files(Path("data/demos/order_cancel.json"))
+        expect(validate).to_be_enabled(timeout=5000)
+        validate.click()
         expect(page.get_by_text("Validated · Not saved")).to_be_visible()
         assert sdk.list_traces() == before
         assert sdk.validate_trace(

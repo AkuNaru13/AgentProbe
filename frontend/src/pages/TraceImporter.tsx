@@ -53,8 +53,9 @@ export default function TraceImporter({
     mark(false);
     fail("");
   }
+  const canSubmit = !!file && !busy && !saved && !(dry && report?.valid);
   async function validate() {
-    if (!file) return;
+    if (!file || !canSubmit) return;
     wait(true);
     fail("");
     try {
@@ -140,9 +141,10 @@ export default function TraceImporter({
               response.
             </p>
           )}
-          <label>
+          <label htmlFor="trace-upload">
             Trace {format}
             <input
+              id="trace-upload"
               key={format}
               ref={input}
               type="file"
@@ -150,7 +152,10 @@ export default function TraceImporter({
               className="file-input w-full"
               aria-invalid={!!problems.length}
               aria-describedby={problems.length ? "trace-errors" : undefined}
-              onChange={(e) => reset(e.target.files?.[0])}
+              onChange={(e) => {
+                const selected = e.currentTarget.files?.item(0);
+                if (selected) reset(selected);
+              }}
             />
           </label>
           <label className="!flex items-center">
@@ -174,7 +179,7 @@ export default function TraceImporter({
             <button
               aria-label={submitLabel}
               className="btn btn-primary"
-              disabled={!file || saved || !!(dry && report?.valid)}
+              disabled={!canSubmit}
               onClick={validate}
             >
               {submitLabel}

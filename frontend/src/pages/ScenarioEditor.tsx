@@ -1,6 +1,10 @@
 import { depth } from "../depth";
 import { actionLabel } from "../scenarios";
-import { ArrowUp, ArrowDown, GripVertical, Pencil, Trash2 } from "lucide-react";
+import ArrowUp from "lucide-react/icons/arrow-up";
+import ArrowDown from "lucide-react/icons/arrow-down";
+import GripVertical from "lucide-react/icons/grip-vertical";
+import Pencil from "lucide-react/icons/pencil";
+import Trash2 from "lucide-react/icons/trash-2";
 import { notify } from "../notify";
 import { useEffect, useState, useRef } from "react";
 import { type Api, type Scenario, type Verdict, display } from "../scenarios";
@@ -425,7 +429,11 @@ export default function ScenarioEditor({
                     dragging.current = null;
                   }}
                 >
-                  <fieldset className="motion-safe:hover:-translate-y-0.5 motion-safe:transition-transform duration-150 rounded-xl bg-slate-50 border border-slate-200 p-4 grid gap-3 sm:grid-cols-2 min-w-0">
+                  <fieldset
+                    data-depth
+                    {...depth(1.6)}
+                    className="rounded-xl bg-slate-50 border border-slate-200 p-4 grid gap-3 sm:grid-cols-2 min-w-0"
+                  >
                     <legend className="font-semibold">Step {i + 1}</legend>
                     <div className="sm:col-span-2 flex gap-2 items-center">
                       <span
@@ -601,7 +609,7 @@ export default function ScenarioEditor({
           {items.map((s) => (
             <article
               data-depth
-              {...depth(2.5)}
+              {...depth(5)}
               className="panel saved-case p-4 space-y-3"
               aria-current={item.id === s.id ? "true" : undefined}
               key={s.id}
