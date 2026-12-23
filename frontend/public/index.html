@@ -24,15 +24,7 @@
     <meta name="twitter:description" content="Run, replay and test AI agents locally for free.">
     <meta name="twitter:image" content="http://127.0.0.1:5173/logo.png">
     <link rel="stylesheet" href="/landing.css">
-    <script>
-      let theme;
-      try {
-        theme = localStorage.getItem("agentprobe.theme");
-      } catch {}
-      const dark = theme === "dark" || (!theme && matchMedia("(prefers-color-scheme: dark)").matches);
-      document.documentElement.dataset.theme = dark ? "dark" : "light";
-      document.documentElement.classList.toggle("dark", dark);
-    </script>
+    <script src="%BASE_URL%theme.js"></script>
   </head>
   <body>
     <div id="root">

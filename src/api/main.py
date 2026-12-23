@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 AkuNaru13
+
 import json
 import logging
 from logging.handlers import RotatingFileHandler
@@ -39,7 +42,7 @@ SECURITY_HEADERS = {
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Content-Security-Policy": (
-        "default-src 'self'; script-src 'self' https://cdn.tailwindcss.com; "
+        "default-src 'self'; script-src 'self'; "
         "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
         "connect-src 'self'; font-src 'self'; object-src 'none'; "
         "base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /csp-report;"
@@ -87,7 +90,7 @@ class Guard:
                 if nonce:
                     policy = SECURITY_HEADERS["Content-Security-Policy"]
                     headers["Content-Security-Policy"] = policy.replace(
-                        "https://cdn.tailwindcss.com", f"'nonce-{nonce}'"
+                        "script-src 'self'", f"script-src 'self' 'nonce-{nonce}'"
                     ).replace(
                         "style-src 'self'", "style-src 'self' https://cdn.jsdelivr.net"
                     )

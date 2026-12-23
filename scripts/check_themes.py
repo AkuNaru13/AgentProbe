@@ -2,19 +2,76 @@
 
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from playwright.sync_api import expect, sync_playwright
+from qa_browser import launch_browser
+
+
+def check_palette(page, mode):
+    colors = page.evaluate("""() => {
+        const style = getComputedStyle(document.documentElement);
+        return Object.fromEntries(['pass','fail','unknown','positive','negative','warning',
+            'bg','surface','fg','secondary','focus'].map(key =>
+            [key, style.getPropertyValue('--'+key).trim()]));
+    }""")
+
+    def luminance(name):
+        value = colors[name].removeprefix("#")
+        if len(value) == 3:
+            value = "".join(c * 2 for c in value)
+        rgb = bytes.fromhex(value)
+        channels = [v / 255 for v in rgb]
+        linear = [
+            c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+            for c in channels
+        ]
+        return sum(
+            c * weight
+            for c, weight in zip(linear, (0.2126, 0.7152, 0.0722), strict=True)
+        )
+
+    for ink, fill in (
+        ("pass", "positive"),
+        ("fail", "negative"),
+        ("unknown", "warning"),
+        ("fg", None),
+        ("secondary", None),
+        ("focus", None),
+    ):
+        ratios = []
+        for surface in ["bg", "surface"] + ([fill] if fill else []):
+            low, high = sorted((luminance(ink), luminance(surface)))
+            ratio = (high + 0.05) / (low + 0.05)
+            assert ratio >= (3 if ink == "focus" else 4.5), (mode, ink, surface, ratio)
+            ratios.append(round(ratio, 2))
+        print(mode, ink, ratios)
 
 
 def main():
     failures = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="chrome")
+        browser = launch_browser(pw)
         page = browser.new_page(color_scheme="light")
         page.set_default_timeout(10000)
+        external = set()
+
+        def observe(request):
+            url = urlsplit(request.url)
+            if url.scheme in ("http", "https") and url.hostname not in (
+                "127.0.0.1",
+                "localhost",
+            ):
+                external.add(url.hostname)
+
+        page.on("request", observe)
         home = "http://127.0.0.1:5173"
-        page.goto(home)
+        page.add_init_script(path=Path("build/contrast/node_modules/axe-core/axe.min.js"))
+        response = page.goto(home)
+        assert response.headers["x-content-type-options"] == "nosniff"
+        assert response.headers["referrer-policy"] == "strict-origin-when-cross-origin"
+        assert "script-src 'self'" in response.headers["content-security-policy"].split("; ")
         icon = page.locator('link[rel="icon"][type="image/svg+xml"]')
         expect(icon).to_have_attribute("href", "/favicon.svg")
         expect(page.locator('link[rel="apple-touch-icon"]')).to_have_attribute(
@@ -73,6 +130,7 @@ def main():
                 expect(page.locator("main h1")).to_be_visible()
                 expect(page.locator("html")).to_have_attribute("data-theme", mode)
                 if path == "/":
+                    check_palette(page, mode)
                     page.locator("article button.badge").first.click()
                     expect(
                         page.get_by_role("heading", name="Rule breakdown")
@@ -87,7 +145,7 @@ def main():
                     expect(page.locator("#name-error")).to_be_visible()
                 if path == "/trace-importer":
                     page.get_by_role("button", name="CSV", exact=True).click()
-                    page.locator("input[type=file]").set_input_files(
+                    page.get_by_label("Trace CSV", exact=True).set_input_files(
                         {
                             "name": "demo.csv",
                             "mimeType": "text/csv",
@@ -96,9 +154,6 @@ def main():
                     )
                     page.get_by_role("button", name="Validate").click()
                     expect(page.locator("table")).to_be_visible()
-                page.add_script_tag(
-                    path=Path("build/contrast/node_modules/axe-core/axe.min.js")
-                )
                 page.evaluate("document.fonts.ready")
                 for width in (360, 768, 1280):
                     page.set_viewport_size({"width": width, "height": 850})
@@ -119,16 +174,30 @@ def main():
                         )
                         expect(page.get_by_text("Trace imported")).to_be_visible()
                     violations = page.evaluate(
-                        """async () => (await axe.run(document,{runOnly:['color-contrast','button-name']})).violations.flatMap(v=>v.nodes.map(n=>[n.target,n.failureSummary]))"""
+                        """async () => (await axe.run(document,{runOnly:[
+                        'color-contrast','button-name','link-name','label','select-name',
+                        'aria-input-field-name','aria-toggle-field-name','tabindex'
+                        ]})).violations.flatMap(v=>v.nodes.map(n=>[n.target,n.failureSummary]))"""
                     )
                     if violations:
                         failures.append((mode, path, width, violations))
         page.emulate_media(reduced_motion="reduce")
+        page.goto(home + "/login")
+        email = page.get_by_label("Email", exact=True)
+        password = page.get_by_label("Password", exact=True)
+        email.focus()
+        page.keyboard.press("Tab")
+        expect(password).to_be_focused()
+        expect(password).to_have_css("outline-style", "solid")
+        expect(password).to_have_css("outline-width", "2px")
+        page.keyboard.press("Shift+Tab")
+        expect(email).to_be_focused()
         page.goto(home + "/scenarios")
         expect(page.locator("main h1")).to_be_visible()
         assert page.evaluate(
             "getComputedStyle(document.querySelector('main')).animationName === 'none'"
         )
+        assert not external, sorted(external)
         browser.close()
     if failures:
         raise AssertionError(failures)

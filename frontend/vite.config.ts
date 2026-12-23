@@ -4,11 +4,31 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 
 const api = process.env.AGENTPROBE_API_URL || "http://127.0.0.1:8000";
+const headers = {
+  "Content-Security-Policy": [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+  ].join("; "),
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+};
+
 export default defineConfig(({ mode }) => ({
   ...(mode === "website" && {
     base: "/AgentProbe/",
   }),
+  optimizeDeps: {
+    rolldownOptions: { output: { minify: true } },
+  },
   build: {
+    cssMinify: true,
     minify: true,
     ...(mode === "website"
       ? { outDir: "dist/site", assetsInlineLimit: 0 }
@@ -16,6 +36,25 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    {
+      // Serve React Refresh as a module without granting inline script execution.
+      name: "external-react-refresh",
+      apply: "serve",
+      configureServer(server) {
+        server.middlewares.use("/@local-refresh.js", (_req, res) => {
+          res.setHeader("Content-Type", "text/javascript");
+          res.end(react.preambleCode.replace("__BASE__", "/"));
+        });
+      },
+      transformIndexHtml: {
+        order: "post",
+        handler: (html) =>
+          html.replace(
+            `<script type="module">${react.preambleCode.replace("__BASE__", "/")}</script>`,
+            '<script type="module" src="/@local-refresh.js"></script>',
+          ),
+      },
+    },
     {
       name: "landing-template",
       configureServer(server) {
@@ -76,7 +115,9 @@ export default defineConfig(({ mode }) => ({
       },
     },
   ],
+  preview: { headers },
   server: {
+    headers,
     host: "127.0.0.1",
     port: 5173,
     strictPort: true,

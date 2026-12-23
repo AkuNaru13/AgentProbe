@@ -1,3 +1,6 @@
+from contextlib import closing
+
+import jwt
 from fastapi.testclient import TestClient
 
 from src.api import auth
@@ -6,6 +9,20 @@ from src.api.main import app
 
 def test_headers_on_success_errors_and_docs(monkeypatch):
     c = TestClient(app, raise_server_exceptions=False)
+    directives = c.get("/health").headers["Content-Security-Policy"].split(";")
+    assert {
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data:",
+        "connect-src 'self'",
+        "font-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+        "report-uri /csp-report",
+    } <= {rule.strip() for rule in directives}
     docs = c.get("/docs")
     assert docs.status_code == 200
     nonce = docs.headers["Content-Security-Policy"].split("'nonce-")[1].split("'")[0]
@@ -39,6 +56,51 @@ def test_headers_on_success_errors_and_docs(monkeypatch):
         ):
             assert rule in policy
         assert "unsafe-inline" not in policy.split("script-src")[1].split(";")[0]
+
+
+def test_password_bytes_cost_and_session_revocation():
+    with TestClient(app, headers={"X-API-KEY": "dev-secret-token"}) as c:
+        data = {"email": "boundary@example.com", "password": "é" * 36}
+        assert (
+            c.post(
+                "/auth/register", json={**data, "password": data["password"] + "a"}
+            ).status_code
+            == 422
+        )
+        token = c.post("/auth/register", json=data).json()["access_token"]
+        claims = jwt.decode(token, auth.SECRET, algorithms=["HS256"])
+        assert claims["exp"] - claims["iat"] == 3600
+        with closing(auth.accounts()) as db:
+            hashed, expiry = db.execute(
+                "SELECT hashed_password, expires FROM users JOIN sessions ON users.id=user_id"
+                " WHERE sessions.id=?",
+                (claims["jti"],),
+            ).fetchone()
+        assert hashed.split(b"$")[2] == b"12"
+        assert expiry == claims["exp"]
+        c.headers["Authorization"] = f"Bearer {token}"
+        assert c.get("/auth/me").status_code == 200
+        assert c.post("/auth/logout").status_code == 204
+        assert c.get("/auth/me").status_code == 401
+
+
+def test_successful_auth_window_boundaries(monkeypatch):
+    start = int(auth.time.time())
+    with TestClient(app, headers={"X-API-KEY": "dev-secret-token"}) as c:
+        for action, limit in (("register", 5), ("login", 10)):
+            for i in range(limit + 2):
+                offset = 0 if i < limit else 59 if i == limit else 60
+                monkeypatch.setattr(auth.time, "time", lambda t=start + offset: t)
+                data = {
+                    "email": f"trial{i if action == 'register' else 0}@example.com",
+                    "password": "Synthetic-trial",
+                }
+                response = c.post(f"/auth/{action}", json=data)
+                assert response.status_code == (429 if i == limit else 200)
+                if i == limit:
+                    assert response.headers["Retry-After"] == "1"
+                if offset == 60:
+                    assert int(response.headers["X-RateLimit-Remaining"]) == limit - 1
 
 
 def test_login_window_and_registration_policy(monkeypatch):

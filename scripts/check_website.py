@@ -2,6 +2,7 @@ import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 from playwright.sync_api import expect, sync_playwright
+from qa_browser import launch_browser
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -19,7 +20,7 @@ srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{srv.server_port}/AgentProbe/"
 with sync_playwright() as pw:
-    b = pw.chromium.launch(channel="chrome")
+    b = launch_browser(pw)
     p = b.new_page(color_scheme="light")
     p.set_default_timeout(4000)
     errs = []
@@ -99,7 +100,10 @@ with sync_playwright() as pw:
                 if p.evaluate("document.documentElement.scrollWidth>innerWidth"):
                     errs.append((path, w, "overflow"))
                 issues = p.evaluate(
-                    "async()=> (await axe.run(document,{runOnly:['color-contrast']})).violations.flatMap(v=>v.nodes.map(n=>n.target))"
+                    """async()=> (await axe.run(document,{runOnly:[
+                    'color-contrast','button-name','link-name','label','select-name',
+                    'aria-input-field-name','aria-toggle-field-name','tabindex'
+                    ]})).violations.flatMap(v=>v.nodes.map(n=>[v.id,n.target]))"""
                 )
                 if issues:
                     errs.append((path, mode, w, issues))
