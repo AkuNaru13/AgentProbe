@@ -1,6 +1,11 @@
 # Changelog
 
-## v0.2.0 – 2026-12-24
+## v0.2.0 – 2026-12-26
+
+### TraceVouch naming and upgrade
+
+- Renamed the project, repository and Python SDK to TraceVouch. Install the distribution `tracevouch-sdk` and import `TraceVouchClient` from `tracevouch_sdk`.
+- Refreshed sign-up, login, dashboard and scenario editing with responsive layouts and reduced-motion support.
 
 ### Test and replay local agent runs
 
@@ -13,12 +18,14 @@
 
 - Added frontend and API content security policies, authentication rate limits, expiring JWTs and session revocation on logout.
 - Bundled license references in `LICENSES/`, recorded third-party attribution in `THIRD_PARTY_NOTICES.md` and added a dependency license check to CI.
-- Download the Python SDK wheel or source distribution from this release.
+- Built the MIT-licensed Python SDK as a wheel and source distribution for Python 3.10+ with HTTPX 0.27+.
 
 ### Performance and reliability
 
 - Lazy-loaded workspace routes. Earlier local production Lighthouse runs scored 99 on Home and 100 on the populated dashboard. Results vary by device.
 - Fixed intermittent trace-import checks with labelled file inputs and an explicit wait for validation readiness.
+- Added authenticated Edge smoke checks for demo verdicts, replay and downloads. Run `bash scripts/local_smoke_test.sh --themes --edge` with Edge installed and ports 8000 and 5173 free.
+- Derived the token type from the configured authentication scheme, preserving the `bearer` response and resolving a Bandit false positive.
 
 ### Local use
 
