@@ -1,4 +1,4 @@
-# AgentProbe local QA
+# TraceVouch local QA
 
 Verified on Windows with Python 3.13, Node 26 and Chrome. Results apply to local builds.
 
@@ -81,7 +81,7 @@ draws up to ten steps per page, with geometry adjusted to stay below 1,000 trian
 
 ## Local security and recovery
 
-Stop both services and copy data/agentprobe.db together with data/agentprobe-*.db
+Stop both services and copy data/tracevouch.db together with data/tracevouch-*.db
 to private storage. For Compose back up the named data volume. Restore the
 complete set while stopped. The main DB holds accounts, session records and
 legacy data. User files are named by server-generated UUID. Keep both the

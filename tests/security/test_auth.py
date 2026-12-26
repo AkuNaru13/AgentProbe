@@ -23,7 +23,7 @@ async def test_auth(key, status):
 
 @pytest.mark.asyncio
 async def test_custom(monkeypatch):
-    monkeypatch.setattr("src.agentprobe.auth.API_TOKEN", "synthetic-custom")
+    monkeypatch.setattr("src.tracevouch.auth.API_TOKEN", "synthetic-custom")
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://localhost"
     ) as client:

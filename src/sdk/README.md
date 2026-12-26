@@ -1,6 +1,6 @@
-# AgentProbe Python SDK
+# TraceVouch Python SDK
 
-Requires Python 3.10+ and a running AgentProbe API. From the repository root, install with `pip install ./src/sdk`. Use `pip install agentprobe-sdk` only after an official index release.
+Requires Python 3.10+ and a running TraceVouch API. From the repository root, install with `pip install ./src/sdk`. Use `pip install tracevouch-sdk` only after an official index release.
 
 ## Quickstart
 
@@ -8,9 +8,9 @@ Requires Python 3.10+ and a running AgentProbe API. From the repository root, in
 import os
 from uuid import uuid4
 
-from agentprobe_sdk import AgentProbeClient
+from tracevouch_sdk import TraceVouchClient
 
-client = AgentProbeClient(api_key=os.getenv("API_TOKEN", "dev-secret-token"))
+client = TraceVouchClient(api_key=os.getenv("API_TOKEN", "dev-secret-token"))
 trace = {
     "id": uuid4().hex,
     "name": "Order status",

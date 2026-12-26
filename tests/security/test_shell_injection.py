@@ -2,8 +2,8 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from src.agentprobe.demo_agent import run
 from src.api.main import app
+from src.tracevouch.demo_agent import run
 
 
 def test_action_is_data():

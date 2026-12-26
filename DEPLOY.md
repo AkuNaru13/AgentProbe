@@ -27,7 +27,7 @@ uvicorn src.api.main:app --host 127.0.0.1 --port 8000 &
 (cd frontend && npm run dev -- --host 127.0.0.1 --port 5173)
 ```
 
-Open [AgentProbe](http://localhost:5173), sign up and open the dashboard. Use the same browser hostname throughout. Check [API health](http://127.0.0.1:8000/health). Set a private API_TOKEN before startup and enter the same key at signup.
+Open [TraceVouch](http://localhost:5173), sign up and open the dashboard. Use the same browser hostname throughout. Check [API health](http://127.0.0.1:8000/health). Set a private API_TOKEN before startup and enter the same key at signup.
 
 ## Verification
 

@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
-from agentprobe_sdk import AgentProbeClient
 from fastapi.testclient import TestClient
+from tracevouch_sdk import TraceVouchClient
 
 from src.api.main import app
 
@@ -39,9 +39,9 @@ def test_invalid():
     assert TestClient(app).get("/scenarios").status_code == 401
 
 
-@patch("agentprobe_sdk.client.httpx.request")
+@patch("tracevouch_sdk.client.httpx.request")
 def test_sdk(request):
-    sdk = AgentProbeClient(api_key="custom")
+    sdk = TraceVouchClient(api_key="custom")
     sdk.create_scenario("Review", "", [step])
     sdk.list_scenarios()
     sdk.update_scenario("1", form)

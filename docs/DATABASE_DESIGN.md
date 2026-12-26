@@ -1,6 +1,6 @@
 # SQLite v0.1.0
 
-The first connection creates data/agentprobe.db relative to the checkout. Foreign keys are enabled per connection. All payloads are serialized JSON. Keys matching the documented redaction policy are masked before writes.
+The first connection creates data/tracevouch.db relative to the checkout. Foreign keys are enabled per connection. All payloads are serialized JSON. Keys matching the documented redaction policy are masked before writes.
 
 |Table|Key|Contents|
 |---|---|---|

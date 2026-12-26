@@ -4,7 +4,7 @@ Hand-written OpenAPI 3.1 summary. The running service also generates /openapi.js
 
 ```yaml
 openapi: 3.1.0
-info: {title: AgentProbe, version: 0.2.0}
+info: {title: TraceVouch, version: 0.2.0}
 servers: [{url: 'http://127.0.0.1:8000'}]
 paths:
   /health:

@@ -13,7 +13,7 @@ export default function ThemeToggle() {
     setDark(!dark);
     notify(dark ? "Light mode on" : "Dark mode on");
     try {
-      localStorage.setItem("agentprobe.theme", theme);
+      localStorage.setItem("tracevouch.theme", theme);
     } catch {
       // The current tab still works when storage is disabled.
     }

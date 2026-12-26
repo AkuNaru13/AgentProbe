@@ -5,14 +5,14 @@ import os
 from pathlib import Path
 from uuid import uuid4
 
-from agentprobe_sdk import AgentProbeClient
 from playwright.sync_api import expect, sync_playwright
 from qa_browser import launch_browser
+from tracevouch_sdk import TraceVouchClient
 
 
 def main():
     key = os.getenv("API_TOKEN", "dev-secret-token")
-    sdk = AgentProbeClient(api_key=key)
+    sdk = TraceVouchClient(api_key=key)
     email = uuid4().hex + "@example.com"
     password = uuid4().hex
     name = "UI " + uuid4().hex
@@ -88,7 +88,7 @@ def main():
         page.keyboard.press("Control+z")
         page.get_by_role("checkbox", name=name).check()
         with page.expect_download() as download:
-            page.get_by_text("Export selected as JSON").click()
+            page.get_by_role("button", name="Export selected as JSON").click()
         records = json.loads(download.value.path().read_text(encoding="utf8"))
         assert records == [saved]
         records.append({**saved, "name": name + " copy"})
@@ -174,8 +174,10 @@ def main():
         ).to_be_visible()
         page.get_by_label("Search traces").fill("no matching synthetic trace")
         expect(page.get_by_label("Trace cards").locator("article")).to_have_count(0)
+        page.get_by_label("Search traces").fill("  ORDER-CANCEL  ")
+        expect(page.get_by_label("Trace cards").locator("article")).to_have_count(1)
         page.get_by_label("Search traces").fill("")
-        page.get_by_label("Filter verdict").select_option("unknown")
+        page.get_by_label("Trace totals").get_by_role("button", name="Unknown").click()
         expect(page.get_by_label("Trace cards").locator("article")).to_have_count(2)
         page.locator("article button").filter(has_text="View").first.click()
         expect(page.get_by_text("Execution timeline")).to_be_visible()

@@ -1,8 +1,8 @@
 import json
 
 import pytest
-from agentprobe_sdk import AgentProbeClient
 from fastapi.testclient import TestClient
+from tracevouch_sdk import TraceVouchClient
 
 from src.api.main import app
 
@@ -20,8 +20,8 @@ def sdk(monkeypatch):
             json=kw.get("json"),
         )
 
-    monkeypatch.setattr("agentprobe_sdk.client.httpx.request", request)
-    return AgentProbeClient()
+    monkeypatch.setattr("tracevouch_sdk.client.httpx.request", request)
+    return TraceVouchClient()
 
 
 def test_batch(sdk):

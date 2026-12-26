@@ -8,7 +8,7 @@ from pathlib import Path
 from .models import Trace, redact_secrets
 
 DATA = Path(__file__).resolve().parents[2] / "data"
-DB = Path(os.getenv("AGENTPROBE_DB", DATA / "agentprobe.db"))
+DB = Path(os.getenv("TRACEVOUCH_DB", DATA / "tracevouch.db"))
 owner: ContextVar[str | None] = ContextVar("owner", default=None)
 
 

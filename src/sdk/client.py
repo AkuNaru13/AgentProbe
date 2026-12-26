@@ -1,5 +1,5 @@
 """Compatibility import for existing source checkouts."""
 
-from .agentprobe_sdk import AgentProbeClient
+from .tracevouch_sdk import TraceVouchClient
 
-__all__ = ["AgentProbeClient"]
+__all__ = ["TraceVouchClient"]

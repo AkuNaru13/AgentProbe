@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 
-const api = process.env.AGENTPROBE_API_URL || "http://127.0.0.1:8000";
+const api = process.env.TRACEVOUCH_API_URL || "http://127.0.0.1:8000";
 const headers = {
   "Content-Security-Policy": [
     "default-src 'self'",
@@ -22,7 +22,7 @@ const headers = {
 
 export default defineConfig(({ mode }) => ({
   ...(mode === "website" && {
-    base: "/AgentProbe/",
+    base: "/TraceVouch/",
   }),
   optimizeDeps: {
     rolldownOptions: { output: { minify: true } },

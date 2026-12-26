@@ -1,4 +1,4 @@
-# Contributing to AgentProbe
+# Contributing to TraceVouch
 
 Keep required spending at ₹0. No paid dependencies, subscriptions, services or credentials. Use synthetic data only. Never submit secrets, local databases or private recordings.
 

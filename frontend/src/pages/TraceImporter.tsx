@@ -172,7 +172,7 @@ export default function TraceImporter({
             Validate only – don’t save
           </label>
           <p className="text-sm text-slate-600">
-            Remove secrets from notes and messages before uploading. AgentProbe
+            Remove secrets from notes and messages before uploading. TraceVouch
             only masks values under recognized keys.
           </p>
           <div className="flex flex-wrap gap-3">

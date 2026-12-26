@@ -46,7 +46,7 @@ def main():
     with tempfile.TemporaryDirectory(dir="build") as tmp, ExitStack() as stack:
         env = {
             **os.environ,
-            "AGENTPROBE_DB": str(Path(tmp).resolve() / "agentprobe.db"),
+            "TRACEVOUCH_DB": str(Path(tmp).resolve() / "tracevouch.db"),
             "API_TOKEN": dotenv_values(".env.test")["API_TOKEN"],
             "PYTHONPATH": "src/sdk",
         }

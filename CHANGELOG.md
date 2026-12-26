@@ -27,7 +27,7 @@ Keep both services on loopback. Set a private `API_TOKEN` before starting the AP
 ## v0.1.3 – Public Website & SEO
 
 - Added Home, Features, Pricing, About and Contact pages with an interactive example trace.
-- Shared the AgentProbe mark, persistent dark mode and responsive layouts across the website and dashboard.
+- Shared the TraceVouch mark, persistent dark mode and responsive layouts across the website and dashboard.
 - Added reduced-motion support, short transitions and mobile navigation.
 - Generated page-specific social previews, canonical URLs, robots.txt and a sitemap.
 - Added optional email drafts with a public GitHub Issues fallback.

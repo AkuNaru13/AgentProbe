@@ -1,20 +1,20 @@
 from unittest.mock import patch
 
-from agentprobe_sdk import AgentProbeClient
+from tracevouch_sdk import TraceVouchClient
 
 
 def test_import():
-    assert AgentProbeClient.__module__ == "agentprobe_sdk.client"
+    assert TraceVouchClient.__module__ == "tracevouch_sdk.client"
 
 
 def test_headers():
-    client = AgentProbeClient(base_url="http://127.0.0.1:8000", api_key="dev-secret-token")
+    client = TraceVouchClient(base_url="http://127.0.0.1:8000", api_key="dev-secret-token")
     assert client.headers == {"X-API-KEY": "dev-secret-token"}
 
 
-@patch("agentprobe_sdk.client.httpx.request")
+@patch("tracevouch_sdk.client.httpx.request")
 def test_requests(request):
-    client = AgentProbeClient(api_key="synthetic")
+    client = TraceVouchClient(api_key="synthetic")
     client.upload_trace({})
     client.list_traces()
     client.get_trace("example")

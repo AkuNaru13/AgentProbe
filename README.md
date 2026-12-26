@@ -1,26 +1,26 @@
-# <img src="frontend/src/assets/logo/agentprobe.svg" width="40" alt=""> AgentProbe · v0.2.0
+# <img src="frontend/src/assets/logo/tracevouch.svg" width="40" alt=""> TraceVouch · v0.2.0
 
-[![CI](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&label=CI)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/AkuNaru13/TraceVouch/ci.yml?branch=main&label=CI)](https://github.com/AkuNaru13/TraceVouch/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.13-blue)
-[![Docker build and CI](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&label=Docker%20build)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
+[![Docker build and CI](https://img.shields.io/github/actions/workflow/status/AkuNaru13/TraceVouch/ci.yml?branch=main&label=Docker%20build)](https://github.com/AkuNaru13/TraceVouch/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-![Made with AgentProbe](https://img.shields.io/badge/Made%20with-AgentProbe-0f172a)
+![Made with TraceVouch](https://img.shields.io/badge/Made%20with-TraceVouch-0f172a)
 
-[![Backend](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&logo=githubactions&label=backend)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
-[![Frontend](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&logo=githubactions&label=frontend)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
-[![Integration E2E](https://img.shields.io/github/actions/workflow/status/AkuNaru13/AgentProbe/ci.yml?branch=main&logo=githubactions&label=integration_e2e)](https://github.com/AkuNaru13/AgentProbe/actions/workflows/ci.yml)
+[![Backend](https://img.shields.io/github/actions/workflow/status/AkuNaru13/TraceVouch/ci.yml?branch=main&logo=githubactions&label=backend)](https://github.com/AkuNaru13/TraceVouch/actions/workflows/ci.yml)
+[![Frontend](https://img.shields.io/github/actions/workflow/status/AkuNaru13/TraceVouch/ci.yml?branch=main&logo=githubactions&label=frontend)](https://github.com/AkuNaru13/TraceVouch/actions/workflows/ci.yml)
+[![Integration E2E](https://img.shields.io/github/actions/workflow/status/AkuNaru13/TraceVouch/ci.yml?branch=main&logo=githubactions&label=integration_e2e)](https://github.com/AkuNaru13/TraceVouch/actions/workflows/ci.yml)
 [![Coverage](docs/coverage-badge.svg)](scripts/coverage.sh)
 [![Docker image size](https://img.shields.io/badge/API_image-47_MB-blue?logo=docker)](Dockerfile)
 
 The job badges share the main workflow status. Open the run for individual results. Coverage and image size are release snapshots.
 
-A rename is planned before wider release. See [contribution instructions](CONTRIBUTING.md).
+See [contribution instructions](CONTRIBUTING.md).
 
-Test recorded agent actions locally. Run a synthetic order cancellation, inspect the evidence behind a verdict, replay the recorded steps and export JSON or CSV. This independent project shares a working name with another product. Use this checkout.
+Test recorded agent actions locally. Run a synthetic order cancellation, inspect the evidence behind a verdict, replay the recorded steps and export JSON or CSV.
 
 ## Daily trial guide
 
-1. Run `make up` with Docker or use the [native instructions](DEPLOY.md). Open [AgentProbe](http://localhost:5173) and choose **Create local account** to register locally.
+1. Run `make up` with Docker or use the [native instructions](DEPLOY.md). Open [TraceVouch](http://localhost:5173) and choose **Create local account** to register locally.
 2. Record a synthetic run or start with `data/demos/order_cancel.json`. Open **Import trace**, validate the file, clear **Validate only** and save. Use a fresh trace ID for subsequent days.
 3. Choose **Create Scenario from Trace**. Drag the step handle or use the arrow buttons to reorder. Save and run the scenario. **Duplicate scenario** creates an unsaved copy for the next comparison.
 4. On the dashboard, open a verdict for its rules, then choose **Timeline**. Scrub the timeline and export a PNG on desktop, or swipe between steps on mobile.
@@ -60,9 +60,9 @@ Authenticated `POST /traces/validate` accepts a trace and returns `valid`, `reda
 import json
 import os
 from pathlib import Path
-from agentprobe_sdk import AgentProbeClient
+from tracevouch_sdk import TraceVouchClient
 
-client = AgentProbeClient(api_key=os.getenv("API_TOKEN", "dev-secret-token"))
+client = TraceVouchClient(api_key=os.getenv("API_TOKEN", "dev-secret-token"))
 trace = json.loads(Path("data/demos/order_cancel.json").read_text())
 print(client.validate_trace(trace)["valid"])
 print(client.import_trace_csv(",Orders,Check ownership,pass,pass"))
@@ -82,9 +82,9 @@ Install the current SDK with `pip install ./src/sdk` and set `API_TOKEN` in the 
 
 ```python
 import os
-from agentprobe_sdk import AgentProbeClient
+from tracevouch_sdk import TraceVouchClient
 
-client = AgentProbeClient(api_key=os.environ["API_TOKEN"])
+client = TraceVouchClient(api_key=os.environ["API_TOKEN"])
 page = client.list_scenarios(limit=20, offset=0)
 if page:
     print(client.get_scenario(page[0]["id"]))
@@ -119,8 +119,8 @@ After backend edits run `make build` then `make up`. Frontend edits are mounted 
 Build the API from the repository root. Set a private API_TOKEN in your shell first.
 
 ```sh
-docker build -t agentprobe:local .
-docker run --rm -p 127.0.0.1:8000:8000 -e API_TOKEN -v agentprobe-data:/app/data agentprobe:local
+docker build -t tracevouch:local .
+docker run --rm -p 127.0.0.1:8000:8000 -e API_TOKEN -v tracevouch-data:/app/data tracevouch:local
 ```
 
 The Docker `-e API_TOKEN` flag forwards the environment variable. You can also pass `-e API_TOKEN=your-private-value`. The image fallback `dev-token` is public. Use the same key in the SDK. Visit [health](http://127.0.0.1:8000/health) to check startup. The named volume persists SQLite data. CI builds and tests locally on the runner without publishing an image.
@@ -133,7 +133,7 @@ For the live integration test, start Uvicorn with `--env-file .env.test` and no 
 
 For editable SDK development, run `pip install -e ".[sdk]"` from the checkout root.
 
-Install the [MIT-licensed Python SDK](src/sdk/README.md) from this checkout with `pip install ./src/sdk`. Alternatively, download the wheel from [GitHub Releases](https://github.com/AkuNaru13/AgentProbe/releases/tag/v0.2.0) and run `pip install ./agentprobe_sdk-0.2.0-py3-none-any.whl`. Production PyPI publication is pending.
+Install the [MIT-licensed Python SDK](src/sdk/README.md) from this checkout with `pip install ./src/sdk`. Import the client with `from tracevouch_sdk import TraceVouchClient`. Version 0.2.0 has not been published to GitHub Releases or PyPI.
 
 ## Security
 
@@ -152,7 +152,7 @@ Send the X-API-KEY header for all trace and scenario requests, including reads a
 
 Set a private API_TOKEN before starting Uvicorn and restart after changes. For example, use `export API_TOKEN="my-secret"` in Bash or `$env:API_TOKEN="my-secret"` in PowerShell. Replace the example with a random private value and keep it out of Git.
 
-The SDK sends the default automatically. For a custom key use `AgentProbeClient(api_key=os.environ["API_TOKEN"])` with os imported and the variable set in the client shell. Open [Sign up](http://127.0.0.1:5173/signup) to create a local account. The browser keeps the key and one-hour bearer token in tab-scoped session storage, accessible to JavaScript. Log out to revoke that session. A restart invalidates tokens unless you provide a stable random `JWT_SECRET` of at least 32 bytes. Keep the app on loopback.
+The SDK sends the default automatically. For a custom key use `TraceVouchClient(api_key=os.environ["API_TOKEN"])` with os imported and the variable set in the client shell. Open [Sign up](http://127.0.0.1:5173/signup) to create a local account. The browser keeps the key and one-hour bearer token in tab-scoped session storage, accessible to JavaScript. Log out to revoke that session. A restart invalidates tokens unless you provide a stable random `JWT_SECRET` of at least 32 bytes. Keep the app on loopback.
 
 API-key-only SDK calls use the original shared database. Sign in before uploading to see traces in your personal dashboard.
 
@@ -269,17 +269,17 @@ Open Graph and Twitter metadata appear in the HTML source before React starts.
   It uses the API for signed-in features. Build it first if building both targets.
 - Run `npm run build` from the repository root to create the public site in
   `frontend/dist/site`. Preview it with `npm --prefix frontend run preview -- --mode website`
-  and open the printed URL under `/AgentProbe/`.
-- Publish only `frontend/dist/site` on a static host at `/AgentProbe/`. For other
+  and open the printed URL under `/TraceVouch/`.
+- Publish only `frontend/dist/site` on a static host at `/TraceVouch/`. For other
   domains or paths, update the base in `frontend/vite.config.ts` and the canonical
   URL in `frontend/scripts/pages.mjs` together. The site build generates one HTML
   file per public page and a public-only sitemap with absolute URLs.
 - The optional GitHub Pages workflow uses GitHub Actions as the Pages source.
-  Deployment requires the repository variable `AGENTPROBE_PAGES` set to `enabled`.
+  Deployment requires the repository variable `TRACEVOUCH_PAGES` set to `enabled`.
   Pushes to main also run a Lighthouse check with a minimum score of 80.
 
 On the public site, **Create local account** opens the contact form. Set the public
-repository variable `AGENTPROBE_CONTACT_EMAIL` to enable email drafts
+repository variable `TRACEVOUCH_CONTACT_EMAIL` to enable email drafts
 (locally, set `VITE_CONTACT_EMAIL` before building). This address is visible
 in the bundle. Without an inbox, the form opens a GitHub issue draft. Only
 the title is sent to GitHub when the visitor clicks the button. Review it before
@@ -287,4 +287,4 @@ posting publicly. No submissions are stored by the site.
 
 ## License
 
-Copyright (c) 2026 AkuNaru13. AgentProbe is licensed under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for component terms and [asset provenance](ASSET_PROVENANCE.md) for artwork and fonts.
+Copyright (c) 2026 AkuNaru13. TraceVouch is licensed under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for component terms and [asset provenance](ASSET_PROVENANCE.md) for artwork and fonts.

@@ -10,7 +10,7 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory="frontend/dist/site", **kw)
 
     def translate_path(self, path):
-        return super().translate_path(path.removeprefix("/AgentProbe"))
+        return super().translate_path(path.removeprefix("/TraceVouch"))
 
     def log_message(self, *args):
         pass
@@ -18,7 +18,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-url = f"http://127.0.0.1:{srv.server_port}/AgentProbe/"
+url = f"http://127.0.0.1:{srv.server_port}/TraceVouch/"
 with sync_playwright() as pw:
     b = launch_browser(pw)
     p = b.new_page(color_scheme="light")
@@ -47,7 +47,7 @@ with sync_playwright() as pw:
         else:
             expect(p.get_by_label("Issue title")).to_be_visible()
             expect(p.locator("form")).to_have_attribute(
-                "action", "https://github.com/AkuNaru13/AgentProbe/issues/new"
+                "action", "https://github.com/AkuNaru13/TraceVouch/issues/new"
             )
         for width in (360, 1280):
             p.set_viewport_size({"width": width, "height": 820})
@@ -68,7 +68,7 @@ with sync_playwright() as pw:
                     'property="og:title"',
                     'property="og:image"',
                     'name="twitter:card"',
-                    "https://akunaru13.github.io/AgentProbe/" + path + '"',
+                    "https://akunaru13.github.io/TraceVouch/" + path + '"',
                 ]
             )
             if path == "contact/":

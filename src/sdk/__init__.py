@@ -2,8 +2,8 @@
 
 
 def __getattr__(name):
-    if name == "AgentProbeClient":
-        from .client import AgentProbeClient
+    if name == "TraceVouchClient":
+        from .client import TraceVouchClient
 
-        return AgentProbeClient
+        return TraceVouchClient
     raise AttributeError(name)

@@ -1,5 +1,5 @@
-from agentprobe_sdk import AgentProbeClient
 from fastapi.testclient import TestClient
+from tracevouch_sdk import TraceVouchClient
 
 from src.api.main import app
 
@@ -12,8 +12,8 @@ def test_lifecycle(monkeypatch):
         kwargs.pop("timeout")
         return c.request(method, url, **kwargs)
 
-    monkeypatch.setattr("agentprobe_sdk.client.httpx.request", request)
-    a, b = AgentProbeClient(), AgentProbeClient()
+    monkeypatch.setattr("tracevouch_sdk.client.httpx.request", request)
+    a, b = TraceVouchClient(), TraceVouchClient()
     args = ("one@example.com", "Synthetic-test-account")
     a.signup(*args)
     a.logout()
@@ -42,12 +42,12 @@ def test_lifecycle(monkeypatch):
     route = "/traces/demo/visualize"
     assert c.post(route, headers=a.headers).json() == scene
     assert c.get(route, headers=b.headers).status_code == 404
-    assert c.get(route, headers=AgentProbeClient().headers).status_code == 401
+    assert c.get(route, headers=TraceVouchClient().headers).status_code == 401
     assert (
         a.list_my_traces()["items"][0]["steps"][0]["observation"]["password"]
         == "[REDACTED]"
     )
-    assert not b.list_my_traces()["items"] and not AgentProbeClient().list_traces()
+    assert not b.list_my_traces()["items"] and not TraceVouchClient().list_traces()
     assert c.get("/traces/demo", headers=b.headers).status_code == 404
     item = a.create_scenario(
         "Private",

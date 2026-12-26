@@ -1,5 +1,5 @@
 services:
-  agentprobe:
+  tracevouch:
     build: .
     ports:
       - "127.0.0.1:8000:8000"
@@ -7,21 +7,21 @@ services:
       JWT_SECRET: ${JWT_SECRET:-}
       API_TOKEN: ${API_TOKEN:-dev-secret-token}
     volumes:
-      - agentprobe-data:/app/data
+      - tracevouch-data:/app/data
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
       interval: 3s
       timeout: 5s
       retries: 15
 
-  agentprobe-ui:
+  tracevouch-ui:
     image: node:22-alpine
     working_dir: /app/frontend
     command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
     environment:
-      AGENTPROBE_API_URL: http://agentprobe:8000
+      TRACEVOUCH_API_URL: http://tracevouch:8000
     depends_on:
-      agentprobe:
+      tracevouch:
         condition: service_healthy
     ports:
       - "127.0.0.1:5173:5173"
@@ -32,5 +32,5 @@ services:
       - frontend-node:/app/frontend/node_modules
 
 volumes:
-  agentprobe-data:
+  tracevouch-data:
   frontend-node:

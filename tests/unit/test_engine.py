@@ -2,11 +2,11 @@ import json
 
 import pytest
 
-from src.agentprobe.assertions import evaluate
-from src.agentprobe.demo_agent import run
-from src.agentprobe.execution import InvalidStepError, TraceTooLargeError, execute_trace
-from src.agentprobe.models import Trace, redact_secrets
-from src.agentprobe.scenario import ScenarioMismatchError, run_scenario
+from src.tracevouch.assertions import evaluate
+from src.tracevouch.demo_agent import run
+from src.tracevouch.execution import InvalidStepError, TraceTooLargeError, execute_trace
+from src.tracevouch.models import Trace, redact_secrets
+from src.tracevouch.scenario import ScenarioMismatchError, run_scenario
 
 
 @pytest.mark.parametrize(

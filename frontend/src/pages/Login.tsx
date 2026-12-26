@@ -1,26 +1,55 @@
+import TraceWave from "../TraceWave";
 import { useState } from "react";
 import ThemeToggle from "../ThemeToggle";
-import Navbar from "./Navbar";
-import logo from "../assets/logo/agentprobe.svg";
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  KeyRound,
+  LockKeyhole,
+  Mail,
+  Monitor,
+  ChevronRight,
+} from "lucide-react";
+import "./auth.css";
+import logo from "../assets/logo/tracevouch.svg";
 import { forget } from "../session";
 export default function Login({ signup = false }) {
   const [show, toggle] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const label = signup ? "Sign up" : "Log in";
+  const Visibility = show ? EyeOff : Eye;
   return (
-    <main className="page-enter max-w-md mx-auto px-4 py-10 space-y-6">
-      <div className="flex items-center gap-3">
-        <a href="/" aria-label="Home" className="shrink-0">
-          <img src={logo} width="38" height="38" alt="AgentProbe" />
-        </a>
-        <div className="ml-auto">
-          <Navbar />
+    <main className="auth-shell">
+      <a className="auth-brand" href="/" aria-label="Home">
+        <img src={logo} width="38" height="38" alt="" />
+        TraceVouch
+      </a>
+      <div className="auth-art" aria-hidden="true">
+        <div className="auth-story">
+          <p>
+            Trace every step.
+            <br />
+            <span>Catch regressions.</span>
+          </p>
+          <div>
+            See which tools your agent called and where a run went off course.
+          </div>
         </div>
-        <ThemeToggle />
+        <TraceWave />
+        <div className="auth-local">
+          <Monitor size={17} /> Your traces stay on this machine
+        </div>
       </div>
+      <nav aria-label="Site" className="auth-links">
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <ThemeToggle />
+      </nav>
       <form
-        className="panel pad grid gap-5 animate-fade-in"
+        key={label}
+        className="auth-form"
         onSubmit={async (e) => {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
@@ -45,7 +74,11 @@ export default function Login({ signup = false }) {
             );
             const result = await r.json();
             if (!r.ok) {
-              setError(result.detail);
+              setError(
+                typeof result.detail === "string"
+                  ? result.detail
+                  : "Check your email and password and try again.",
+              );
               return;
             }
             forget();
@@ -54,7 +87,7 @@ export default function Login({ signup = false }) {
             location.replace("/dashboard");
           } catch {
             setError(
-              "Couldn’t connect. Check that the API is running and your browser allows session storage.",
+              "Couldnâ€™t connect. Check that the API is running and your browser allows session storage.",
             );
           } finally {
             setBusy(false);
@@ -62,77 +95,90 @@ export default function Login({ signup = false }) {
         }}
       >
         <div>
-          <h1>{signup ? "Create a local account" : "Log in to AgentProbe"}</h1>
-          <p className="text-slate-600 mt-2">
+          <h1>{signup ? "Create your account" : "Welcome back"}</h1>
+          <p>
             {signup
-              ? "Your account and saved traces live on this machine."
-              : "Use the email and password you set up on this machine."}
+              ? "Set up a local workspace for your agent tests."
+              : "Log in to your local TraceVouch workspace."}
           </p>
         </div>
-        <label htmlFor="email">
-          Email
-          <input
-            className="input"
-            id="email"
-            type="email"
-            name="email"
-            autoComplete="username"
-            required
-          />
-        </label>
-        <label htmlFor="password">
-          Password
-          <input
-            className="input"
-            id="password"
-            name="password"
-            type={show ? "text" : "password"}
-            autoComplete={signup ? "new-password" : "current-password"}
-            required
-            minLength={signup ? 8 : undefined}
-          />
-        </label>
-        <div className="flex flex-wrap gap-3 items-center">
-          <button
-            aria-label={show ? "Hide password" : "Show password"}
-            className="btn btn-sm"
-            type="button"
-            aria-pressed={show}
-            onClick={() => toggle(!show)}
-          >
-            {show ? "Hide" : "Show"} password
-          </button>
+        <div>
+          <label htmlFor="email">Email</label>
+          <div className="auth-field">
+            <Mail size={18} aria-hidden="true" />
+            <input
+              id="email"
+              type="email"
+              name="email"
+              autoComplete="username"
+              placeholder="you@example.com"
+              required
+            />
+          </div>
+        </div>
+        <div>
+          <label htmlFor="password">Password</label>
+          <div className="auth-field">
+            <LockKeyhole size={18} aria-hidden="true" />
+            <input
+              id="password"
+              name="password"
+              type={show ? "text" : "password"}
+              autoComplete={signup ? "new-password" : "current-password"}
+              placeholder={signup ? "Create a password" : "Enter your password"}
+              required
+              minLength={signup ? 8 : undefined}
+              aria-describedby={signup ? "password-help" : undefined}
+            />
+            <button
+              type="button"
+              aria-label={show ? "Hide password" : "Show password"}
+              aria-pressed={show}
+              onClick={() => toggle(!show)}
+            >
+              <Visibility size={19} aria-hidden="true" />
+            </button>
+          </div>
           {signup && (
-            <small>
-              Use at least 8 characters with no spaces. The limit is 72 bytes.
-            </small>
+            <p id="password-help">
+              Use at least 8 characters, no spaces and up to 72 bytes.
+            </p>
           )}
         </div>
         <details>
-          <summary className="cursor-pointer">Custom API key</summary>
-          <p className="text-sm text-slate-600 my-2">
-            Only fill this in if you changed API_TOKEN on the server.
-          </p>
-          <label htmlFor="key">
-            API key
+          <summary>
+            <KeyRound size={16} />
+            Custom API key
+            <ChevronRight size={15} />
+          </summary>
+          <p>Only needed if you changed API_TOKEN on the server.</p>
+          <label htmlFor="key">API key</label>
+          <div className="auth-field">
+            <KeyRound size={18} aria-hidden="true" />
             <input
               id="key"
               type="password"
-              className="input"
               name="key"
               autoComplete="off"
               placeholder="Default development key"
             />
-          </label>
+          </div>
         </details>
         {error && (
-          <p role="alert" className="fail p-3">
+          <p role="alert" className="fail">
             {error}
           </p>
         )}
-        <button aria-label={label} className="btn btn-primary" disabled={busy}>
-          {label}
+        <button aria-label={label} className="auth-submit" disabled={busy}>
+          {busy ? (signup ? "Creating account…" : "Logging in…") : label}
+          <ArrowRight size={18} />
         </button>
+        <p className="auth-switch">
+          {signup ? "Already have an account?" : "New to TraceVouch?"}{" "}
+          <a href={signup ? "/login" : "/signup"}>
+            {signup ? "Log in" : "Sign up"}
+          </a>
+        </p>
       </form>
     </main>
   );

@@ -1,11 +1,11 @@
 from unittest.mock import patch
 
-from agentprobe_sdk import AgentProbeClient
 from fastapi.testclient import TestClient
+from tracevouch_sdk import TraceVouchClient
 
-from src.agentprobe import storage
-from src.agentprobe.demo_agent import run
 from src.api.main import app
+from src.tracevouch import storage
+from src.tracevouch.demo_agent import run
 
 client = TestClient(app, headers={"X-API-KEY": "dev-secret-token"})
 
@@ -30,7 +30,7 @@ def test_invalid_json_shape():
 
 
 def test_csv_summary():
-    sdk = AgentProbeClient()
+    sdk = TraceVouchClient()
     text = 'step_id,agent_name,action,observation,expected_verdict\n,A,"read, then write",ok,pass\n2,B,read,done,fail\n'
     assert sdk.import_trace_csv(text) == {
         "rows": 2,
@@ -46,10 +46,10 @@ def test_csv_summary():
     assert sdk.import_trace_csv('a,A,"broken')["invalid"] == 1
 
 
-@patch("agentprobe_sdk.client.httpx.request")
+@patch("tracevouch_sdk.client.httpx.request")
 def test_sdk_validation(request):
     expected = {"valid": False, "errors": ["missing"], "redacted": {}}
     request.return_value.json.return_value = expected
-    assert AgentProbeClient(api_key="custom").validate_trace({}) == expected
+    assert TraceVouchClient(api_key="custom").validate_trace({}) == expected
     assert request.call_args.args[1].endswith("/traces/validate")
     assert request.call_args.kwargs["headers"] == {"X-API-KEY": "custom"}

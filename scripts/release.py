@@ -65,7 +65,7 @@ def package():
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     out = Path("build")
     out.mkdir(exist_ok=True)
-    target = out / f"agentprobe-release-{stamp}.tar.gz"
+    target = out / f"tracevouch-release-{stamp}.tar.gz"
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         archive = Path(tmp) / target.name
         subprocess.run(

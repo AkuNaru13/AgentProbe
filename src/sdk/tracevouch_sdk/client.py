@@ -5,7 +5,7 @@ import httpx
 from .csv_import import parse_csv
 
 
-class AgentProbeClient:
+class TraceVouchClient:
     def __init__(
         self, base_url="http://127.0.0.1:8000", api_key: str = "dev-secret-token"
     ):

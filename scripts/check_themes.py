@@ -84,10 +84,10 @@ def main():
             return [image.naturalWidth,image.naturalHeight]
         }""") == [32, 32]
         page.get_by_role("link", name="About", exact=True).click()
-        expect(page.get_by_role("heading", name="About AgentProbe")).to_be_visible()
+        expect(page.get_by_role("heading", name="About TraceVouch")).to_be_visible()
         page.locator("figure img").evaluate("img=>img.decode()")
         page.get_by_role("link", name="Contact", exact=True).click()
-        expect(page.get_by_role("link", name="AgentProbe on GitHub")).to_be_visible()
+        expect(page.get_by_role("link", name="TraceVouch on GitHub")).to_be_visible()
         page.locator("a[aria-label=Home]").click()
         expect(page.get_by_role("link", name="Create local account")).to_be_visible()
         for width in (360, 768, 1280):
@@ -170,7 +170,7 @@ def main():
                         failures.append((mode, path, width, "overflow"))
                     if path == "/":
                         page.evaluate(
-                            "window.dispatchEvent(new CustomEvent('agentprobe:toast',{detail:'Trace imported'}))"
+                            "window.dispatchEvent(new CustomEvent('tracevouch:toast',{detail:'Trace imported'}))"
                         )
                         expect(page.get_by_text("Trace imported")).to_be_visible()
                     violations = page.evaluate(

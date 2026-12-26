@@ -1,8 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from src.agentprobe.demo_agent import run
 from src.api.main import app
+from src.tracevouch.demo_agent import run
 
 
 @pytest.mark.parametrize(

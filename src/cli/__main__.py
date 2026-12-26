@@ -2,8 +2,8 @@ import argparse
 import json
 from pathlib import Path
 
-from src.agentprobe import regression as reg
-from src.agentprobe.scenario import ScenarioMismatchError, run_scenario
+from src.tracevouch import regression as reg
+from src.tracevouch.scenario import ScenarioMismatchError, run_scenario
 
 
 def main():

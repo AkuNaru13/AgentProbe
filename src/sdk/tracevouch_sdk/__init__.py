@@ -3,12 +3,12 @@
 
 """Keep CSV helpers usable in the API image without HTTPX installed."""
 
-__all__ = ["AgentProbeClient"]
+__all__ = ["TraceVouchClient"]
 
 
 def __getattr__(name):
-    if name == "AgentProbeClient":
-        from .client import AgentProbeClient
+    if name == "TraceVouchClient":
+        from .client import TraceVouchClient
 
-        return AgentProbeClient
+        return TraceVouchClient
     raise AttributeError(name)

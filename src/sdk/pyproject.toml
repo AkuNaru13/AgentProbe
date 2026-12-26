@@ -3,9 +3,9 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agentprobe-sdk"
+name = "tracevouch-sdk"
 version = "0.2.0"
-description = "Python SDK for AgentProbe — evidence-based agent regression testing"
+description = "Python SDK for TraceVouch — evidence-based agent regression testing"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["httpx>=0.27"]
@@ -18,9 +18,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/AkuNaru13/AgentProbe"
-Repository = "https://github.com/AkuNaru13/AgentProbe.git"
-Documentation = "https://github.com/AkuNaru13/AgentProbe/tree/main/src/sdk"
+Homepage = "https://github.com/AkuNaru13/TraceVouch"
+Repository = "https://github.com/AkuNaru13/TraceVouch.git"
+Documentation = "https://github.com/AkuNaru13/TraceVouch/tree/main/src/sdk"
 
 [tool.setuptools]
-packages = ["agentprobe_sdk"]
+packages = ["tracevouch_sdk"]

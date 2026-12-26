@@ -30,12 +30,12 @@ jobs:
           retention-days: 7
       - run: pytest tests/unit tests/integration tests/security -q
       - name: Build Docker image
-        run: docker build -t agentprobe:test .
+        run: docker build -t tracevouch:test .
       - name: Run Docker smoke test
         run: |
-          docker run -d -p 127.0.0.1:8000:8000 -e API_TOKEN=ci-docker-token --name ap-test agentprobe:test
+          docker run -d -p 127.0.0.1:8000:8000 -e API_TOKEN=ci-docker-token --name ap-test tracevouch:test
           trap 'docker logs ap-test; docker rm -f ap-test' EXIT
-          bytes=$(docker image inspect agentprobe:test --format '{{.Size}}')
+          bytes=$(docker image inspect tracevouch:test --format '{{.Size}}')
           echo "Image size: $bytes bytes"
           curl -fsS --retry 15 --retry-all-errors --retry-delay 1 http://127.0.0.1:8000/health | grep -q '"ok":true'
           curl -fsS -H 'X-API-KEY: ci-docker-token' -H 'Content-Type: application/json' \
@@ -49,16 +49,16 @@ jobs:
           make reset && make build
           make up
           docker compose up -d --wait --wait-timeout 120
-          api=$(docker compose images -q agentprobe)
+          api=$(docker compose images -q tracevouch)
           size=$(docker image inspect "$api" --format '{{.Size}}')
           echo "Compose image size: $size bytes"
           test "$size" -lt 150000000
           layers() { docker image inspect "$1" --format '{{json .RootFS.Layers}}'; }
-          test "$(layers "$api")" = "$(layers agentprobe:test)"
+          test "$(layers "$api")" = "$(layers tracevouch:test)"
           curl -fsS http://localhost:8000/health | grep -q '"ok":true'
           curl -fsS http://localhost:8000/docs | grep -qi swagger
           curl -fsS --retry 30 --retry-all-errors --retry-delay 2 -H 'X-API-KEY: dev-secret-token' http://localhost:5173/api/traces
-          curl -fsS http://localhost:5173/ | grep -q AgentProbe
+          curl -fsS http://localhost:5173/ | grep -q TraceVouch
           PYTHONPATH=src/sdk python scripts/check_scenarios.py
           npm install --prefix build/contrast --ignore-scripts --no-save axe-core@4.11.0
           python scripts/check_themes.py

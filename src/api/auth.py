@@ -14,7 +14,7 @@ from fastapi import Depends, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, EmailStr, SecretStr
 
-from src.agentprobe import storage
+from src.tracevouch import storage
 
 SECRET = os.getenv("JWT_SECRET") or token_urlsafe(48)
 if len(SECRET.encode()) < 32:

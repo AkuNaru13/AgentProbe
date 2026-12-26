@@ -1,8 +1,8 @@
 import json
 from unittest.mock import patch
 
-from agentprobe_sdk import AgentProbeClient
 from fastapi.testclient import TestClient
+from tracevouch_sdk import TraceVouchClient
 
 from src.api.main import app
 
@@ -40,9 +40,9 @@ def test_mixed_import():
     assert client.get("/scenarios").json()[0]["steps"][0]["action"] == "check"
 
 
-@patch("agentprobe_sdk.client.httpx.request")
+@patch("tracevouch_sdk.client.httpx.request")
 def test_toolbar(request):
-    sdk = AgentProbeClient(api_key="test")
+    sdk = TraceVouchClient(api_key="test")
     sdk.create_scenario("test", "", [step])
     sdk.update_scenario("1", record)
     sdk.run_scenario("1")

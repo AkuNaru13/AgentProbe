@@ -1,23 +1,23 @@
 import json
 import sys
 
-from agentprobe_sdk import AgentProbeClient
 from fastapi.testclient import TestClient
+from tracevouch_sdk import TraceVouchClient
 
-from src.agentprobe.demo_agent import run
 from src.api.main import app
 from src.cli.__main__ import main
+from src.tracevouch.demo_agent import run
 
 
 def test_client(monkeypatch):
     c = TestClient(app)
     monkeypatch.setattr(
-        "agentprobe_sdk.client.httpx.request",
+        "tracevouch_sdk.client.httpx.request",
         lambda method, url, **kw: c.request(
             method, url, headers=kw["headers"], json=kw.get("json")
         ),
     )
-    sdk = AgentProbeClient()
+    sdk = TraceVouchClient()
     key = sdk.upload_trace(run("sample").model_dump())["id"]
     assert sdk.get_trace(key)["id"] == key
     assert (

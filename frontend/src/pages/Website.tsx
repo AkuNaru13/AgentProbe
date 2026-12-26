@@ -13,13 +13,13 @@ import Menu from "lucide-react/icons/menu";
 import X from "lucide-react/icons/x";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
 import ThemeToggle from "../ThemeToggle";
-import logo from "../assets/logo/agentprobe.svg";
+import logo from "../assets/logo/tracevouch.svg";
 import "../index.css";
 import "./website.css";
 
 const base = import.meta.env.BASE_URL;
 const local = base === "/";
-const repo = "https://github.com/AkuNaru13/AgentProbe";
+const repo = "https://github.com/AkuNaru13/TraceVouch";
 const route = location.pathname
   .slice(base.length)
   .split("/")[0]
@@ -36,7 +36,7 @@ function NavBar() {
           className="flex items-center gap-2 font-bold tracking-tight text-xl mr-auto"
         >
           <img width="36" height="36" alt="" src={logo} />
-          AgentProbe
+          TraceVouch
         </a>
         <nav aria-label="Main" id="links" className={open ? "expanded" : ""}>
           {links.map((name) => {
@@ -221,10 +221,10 @@ function About() {
   return (
     <section className="blockspace grid items-center gap-10 lg:grid-cols-2">
       <div>
-        <h1>About AgentProbe</h1>
+        <h1>About TraceVouch</h1>
         <p className="copy">
           An agent can give the right answer after taking the wrong action. A
-          refund and a cancellation might both end with “Done.” AgentProbe lets
+          refund and a cancellation might both end with “Done.” TraceVouch lets
           you check what actually happened.
         </p>
         <p className="copy">
@@ -289,7 +289,7 @@ function ContactForm({ home = false }) {
             location.href =
               "mailto:" +
               email +
-              "?subject=AgentProbe%20inquiry&body=" +
+              "?subject=TraceVouch%20inquiry&body=" +
               encodeURIComponent(body);
           }}
         >
@@ -359,7 +359,7 @@ function ContactForm({ home = false }) {
         rel="noopener noreferrer"
         href={repo}
       >
-        AgentProbe on GitHub
+        TraceVouch on GitHub
       </a>
     </section>
   );
@@ -382,7 +382,7 @@ function Home() {
               className="cta"
               href={local ? "/auth/register" : repo + "#installation"}
             >
-              {local ? "Create local account" : "Install AgentProbe"}{" "}
+              {local ? "Create local account" : "Install TraceVouch"}{" "}
               <ArrowRight size={18} />
             </a>
             <a
@@ -436,7 +436,7 @@ function Home() {
           <img
             src={base + "demo.gif"}
             loading="lazy"
-            alt="AgentProbe demo of importing, asserting and comparing order traces"
+            alt="TraceVouch demo of importing, asserting and comparing order traces"
             width="800"
             height="410"
             className="rounded-lg shadow-lg max-w-full mx-auto my-6"
@@ -464,7 +464,7 @@ export default function Website() {
         <Page />
       </main>
       <footer className="wrap py-8 border-t border-[var(--line)] text-sm">
-        AgentProbe ·{" "}
+        TraceVouch ·{" "}
         <a rel="noopener noreferrer" href={repo + "/blob/main/LICENSE"}>
           MIT License
         </a>

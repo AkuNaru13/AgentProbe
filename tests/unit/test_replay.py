@@ -1,5 +1,5 @@
-from src.agentprobe.assertions import evaluate
-from src.agentprobe.replay import compare_with_baseline, replay_trace
+from src.tracevouch.assertions import evaluate
+from src.tracevouch.replay import compare_with_baseline, replay_trace
 
 
 def test_replay():

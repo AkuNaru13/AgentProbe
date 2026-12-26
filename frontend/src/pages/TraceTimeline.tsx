@@ -25,7 +25,7 @@ function snapshot(trace: Trace, points: TimelineStep[], active: number) {
   pen.fillStyle = "white";
   pen.fillText(trace.name || trace.id, 50, 70, 1090);
   pen.font = "24px Inter, sans-serif";
-  pen.fillText("AgentProbe   /   Step timeline", 50, 118);
+  pen.fillText("TraceVouch   /   Step timeline", 50, 118);
   points.forEach(({ index, verdict }, i) => {
     const y = 200 + i * 78;
     if (index === active) {

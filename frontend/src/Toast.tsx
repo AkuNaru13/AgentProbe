@@ -8,10 +8,10 @@ export default function Toast() {
       clearTimeout(timer);
       timer = window.setTimeout(() => set(""), 2000);
     }
-    window.addEventListener("agentprobe:toast", show);
+    window.addEventListener("tracevouch:toast", show);
     return () => {
       clearTimeout(timer);
-      window.removeEventListener("agentprobe:toast", show);
+      window.removeEventListener("tracevouch:toast", show);
     };
   }, []);
   return (

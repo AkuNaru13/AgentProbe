@@ -1,4 +1,4 @@
-# AgentProbe security and compliance report
+# TraceVouch security and compliance report
 
 23 December 2026 · Local working tree · Windows and Playwright Chromium headless shell · ₹0 incremental spend
 
@@ -37,7 +37,7 @@ Computed ratios below use the foreground against the matching badge fill. The sc
 | Unknown | 6.55:1 | 8.95:1 |
 | Focus, lowest of page and panel | 5.20:1 | 8.02:1 |
 
-The installed Playwright version expected a different Chromium revision. Set AGENTPROBE_CHROMIUM to the trusted local headless shell executable to override the default browser in the scenario, theme and website checks. This run used installed Chromium shell revision 1243. No browser downloads were needed.
+The installed Playwright version expected a different Chromium revision. Set TRACEVOUCH_CHROMIUM to the trusted local headless shell executable to override the default browser in the scenario, theme and website checks. This run used installed Chromium shell revision 1243. No browser downloads were needed.
 
 ## Licensing and provenance
 
@@ -87,7 +87,7 @@ content-security-policy: default-src 'self'; script-src 'self'; style-src 'self'
 ## Verification record
 
 - Compliance rerun on 23 December 2026 passed make test (71), make lint and bash scripts/local_smoke_test.sh --themes (exit 0, 72 tests, 30 workspace checks and SQLite backup verification).
-- Both frontend builds passed. The site build warned about the separate classic theme script. Verified dist/site/theme.js and its /AgentProbe/theme.js reference. The website passed 30 viewport and contrast checks. Header captures and smoke logs are in build/notice-check/.
+- Both frontend builds passed. The site build warned about the separate classic theme script. Verified dist/site/theme.js and its /TraceVouch/theme.js reference. The website passed 30 viewport and contrast checks. Header captures and smoke logs are in build/notice-check/.
 
 - make lint passed Ruff, Oxlint and JSX accessibility checks. make test passed 71 tests including successful auth requests at the rate-limit boundaries.
 - The website build and all 30 static checks passed. The smoke command with --themes exited 0 after 72 pytest checks, browser scenarios, 30 workspace checks and SQLite backup verification.
@@ -101,3 +101,13 @@ The root and SDK MIT files match and name AkuNaru13 (2026). Built SDK 0.1.1 loca
 The local license guard passed 227 frontend lock entries and 92 installed Python requirements. A synthetic unapproved dependency triggered the review message. Run python scripts/check_licenses.py after installing the pinned requirements. The guard checks declared licenses, not authorship or the final contents of a distribution.
 
 Local make test passed 71 tests, make lint passed and the disposable smoke run passed 72 tests and backup verification. Both restored services returned HTTP 200. The CI workflow was parsed locally. No remote workflow, publication or release archive build was performed in this check.
+
+## TraceVouch branding check
+
+Local smoke tests passed with 72 tests, SQLite backup checks and 30 workspace theme and viewport checks. The website passed 30 additional checks. Both production builds and lint passed. The separate classic theme script is present in the site output. The initial branding pass preceded the local SDK and storage migration. No external rename or publication was performed.
+
+## Local project and SDK migration
+
+The checkout now lives at `D:\Projects\TraceVouch`. Use `from tracevouch_sdk import TraceVouchClient`. The source package is `src.tracevouch`. Use the TRACEVOUCH_ environment variable prefix. The Git remote and historical commits were left untouched. Before enabling public links, align the repository, Pages base, CI variables and package destinations. Existing Compose installations need to migrate the old named data volume before switching service names.
+
+Verified all 22 native SQLite files against local backups before restarting services. Local verification passed 71 default tests, 72 tests in the disposable browser smoke run (including the 71), one separate live API smoke test, 30 workspace and 30 website viewport checks, lint, the license guard, both frontend builds and SDK wheel installation. The static site retains the classic theme script. No Docker or remote CI validation was performed during this local migration.

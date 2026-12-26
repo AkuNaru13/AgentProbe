@@ -1,9 +1,9 @@
 import pytest
 
-from src.agentprobe.assertions import evaluate
-from src.agentprobe.demo_agent import run
-from src.agentprobe.execution import run_scenario
-from src.agentprobe.regression import create_baseline, run_regression
+from src.tracevouch.assertions import evaluate
+from src.tracevouch.demo_agent import run
+from src.tracevouch.execution import run_scenario
+from src.tracevouch.regression import create_baseline, run_regression
 
 
 @pytest.mark.parametrize(

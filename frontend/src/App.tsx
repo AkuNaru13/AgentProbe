@@ -1,6 +1,16 @@
+import {
+  LayoutDashboard,
+  Workflow,
+  FileUp,
+  GitCompare,
+  Play,
+  RefreshCw,
+} from "lucide-react";
+import TraceWave from "./TraceWave";
+import "./workspace.css";
 import { flushSync } from "react-dom";
 import { notify } from "./notify";
-import logo from "./assets/logo/agentprobe.svg";
+import logo from "./assets/logo/tracevouch.svg";
 import { useState, useEffect, useRef } from "react";
 import ThemeToggle from "./ThemeToggle";
 
@@ -154,15 +164,12 @@ export default function App({ email }: { email: string }) {
   }
   return (
     <>
-      <header className="bg-slate-950 text-white">
+      <header className="work-header">
         <div className="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-3">
           <a href="/" aria-label="Home" className="flex items-center gap-2">
             <img src={logo} width="36" height="36" alt="" />
-            <b className="text-xl">AgentProbe</b>
+            <b className="text-xl">TraceVouch</b>
           </a>
-          <span className="ml-auto text-slate-300 text-sm hidden sm:block">
-            Local workspace
-          </span>
           <div className="order-last w-full sm:order-none sm:w-auto min-w-0">
             <Navbar email={email} />
           </div>
@@ -174,15 +181,17 @@ export default function App({ email }: { email: string }) {
           className="max-w-6xl mx-auto flex flex-wrap px-4 gap-1"
           aria-label="Workspace"
         >
-          {Object.entries({
-            "/": "Dashboard",
-            "/scenarios": "Scenarios",
-            "/import": "Import trace",
-            "/diff": "Compare",
-          }).map(([url, label]) => (
+          {(
+            [
+              ["/", "Dashboard", LayoutDashboard],
+              ["/scenarios", "Scenarios", Workflow],
+              ["/import", "Import trace", FileUp],
+              ["/diff", "Compare", GitCompare],
+            ] as const
+          ).map(([url, label, Icon]) => (
             <a
               key={url}
-              className="px-2 sm:px-3 py-3 text-xs sm:text-sm text-slate-300 hover:text-white aria-[current=page]:text-teal-300 aria-[current=page]:border-b-2"
+              className="px-2 sm:px-3 py-3 text-xs sm:text-sm"
               href={url}
               aria-current={path === url ? "page" : undefined}
               onClick={(e) => {
@@ -192,6 +201,7 @@ export default function App({ email }: { email: string }) {
                 }
               }}
             >
+              <Icon size={16} aria-hidden="true" />
               {label}
             </a>
           ))}
@@ -240,16 +250,10 @@ export default function App({ email }: { email: string }) {
             <VisualDiff api={api} rows={rows} create={create} />
           ) : (
             <>
-              <div className="flex justify-between items-center flex-wrap gap-4">
-                <div>
-                  <h1 className="text-3xl font-bold tracking-tight">
-                    Trace dashboard
-                  </h1>
-                  <p className="text-slate-600 mt-1">
-                    Each trace shows its most recent test result.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
+              <div className="work-banner">
+                <TraceWave />
+                <h1>Trace dashboard</h1>
+                <div className="demo-tools">
                   <select
                     className="select w-full sm:w-auto"
                     aria-label="Demo scenario"
@@ -266,6 +270,7 @@ export default function App({ email }: { email: string }) {
                     className="btn btn-primary"
                     onClick={run}
                   >
+                    <Play size={15} />
                     Run demo
                   </button>
                   <button
@@ -273,6 +278,7 @@ export default function App({ email }: { email: string }) {
                     className="btn"
                     onClick={() => open(undefined, true)}
                   >
+                    <RefreshCw size={15} />
                     Refresh
                   </button>
                 </div>

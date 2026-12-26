@@ -1,3 +1,12 @@
+import {
+  Layers,
+  CircleCheck,
+  CircleX,
+  CircleHelp,
+  Plus,
+  Search,
+  ArrowUpRight,
+} from "lucide-react";
 import { depth } from "../depth";
 import { ruleLabel } from "../scenarios";
 import ChevronDown from "lucide-react/icons/chevron-down";
@@ -30,182 +39,178 @@ export default function Dashboard({
         ))}
       </section>
     );
-  const visible = rows.filter(
-    (r) =>
-      r.name.toLowerCase().includes(q.toLowerCase()) &&
-      (!filter || (r.result?.verdict ?? "unknown") === filter),
+  const query = q.trim().toLowerCase();
+  const matches = rows.filter(
+    (t) =>
+      !query ||
+      t.name.toLowerCase().includes(query) ||
+      t.id.toLowerCase().includes(query),
   );
+  const counts: Record<string, number> = { pass: 0, fail: 0, unknown: 0 };
+  for (const t of matches) counts[t.result?.verdict ?? "unknown"]++;
+  const visible = filter
+    ? matches.filter((t) => (t.result?.verdict ?? "unknown") === filter)
+    : matches;
   return (
-    <>
-      {rows.length > 0 && (
-        <section
-          aria-label="Trace totals"
-          className="flex flex-wrap items-center gap-x-3 sm:gap-x-6 gap-y-3 py-4 border-y border-[var(--line)] text-sm"
-        >
-          <strong>
-            {rows.length} {rows.length === 1 ? "trace" : "traces"}
-          </strong>
-          {["pass", "fail", "unknown"].map((v) => (
-            <span key={v} className="flex items-center gap-2 capitalize">
-              <span
-                className="size-2 rounded-full"
-                style={{ background: "var(--" + v + ")" }}
-              />
-              {v}{" "}
-              <b className="tabular-nums">
-                {
-                  rows.filter((t) => (t.result?.verdict ?? "unknown") === v)
-                    .length
-                }
-              </b>
-            </span>
-          ))}
-        </section>
-      )}
-      <section aria-label="Trace cards" className="space-y-4">
-        <div className="flex flex-wrap items-center gap-3">
-          {rows.length > 0 && (
-            <>
-              {" "}
+    <section aria-label="Trace cards" className="space-y-4">
+      <div className="trace-filters flex flex-wrap items-center gap-3">
+        {rows.length > 0 && (
+          <>
+            <section aria-label="Trace totals" className="trace-totals">
+              {[
+                { value: "", label: "All traces", Icon: Layers },
+                { value: "pass", label: "Pass", Icon: CircleCheck },
+                { value: "fail", label: "Fail", Icon: CircleX },
+                { value: "unknown", label: "Unknown", Icon: CircleHelp },
+              ].map(({ value, label, Icon }) => (
+                <button
+                  key={label}
+                  aria-pressed={filter === value}
+                  onClick={() => select(value === filter ? "" : value)}
+                >
+                  <span className={value || "all"}>
+                    <Icon size={17} />
+                  </span>
+                  <span>{label}</span>
+                  <strong>{value ? counts[value] : matches.length}</strong>
+                </button>
+              ))}
+            </section>{" "}
+            <div className="trace-search lg:ml-auto">
+              <Search size={17} />
               <input
                 type="search"
                 className="input w-full sm:w-auto"
-                placeholder="Search traces"
+                placeholder="Search by name or trace ID"
                 aria-label="Search traces"
                 value={q}
                 onChange={(e) => search(e.target.value)}
               />
-              <select
-                className="select w-auto"
-                aria-label="Filter verdict"
-                value={filter}
-                onChange={(e) => select(e.target.value)}
-              >
-                <option value="">All verdicts</option>
-                {["pass", "fail", "unknown"].map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-            </>
-          )}
-          <button
-            aria-label="Add trace"
-            className="btn btn-primary sm:ml-auto"
-            onClick={() => go("/import")}
-          >
-            Add trace
-          </button>
-        </div>
-        <div className="trace-rows panel divide-y divide-[var(--line)] empty:hidden max-h-[52vh] overflow-auto">
-          {visible.map((t) => {
-            const v = t.result?.verdict ?? "unknown";
-            return (
-              <article
-                data-depth
-                {...depth(2.2)}
-                key={t.id}
-                className="flex items-center flex-wrap gap-3 sm:gap-6 px-4 py-4 hover:bg-[var(--soft)] focus-within:bg-[var(--soft)]"
-              >
-                <div className="min-w-0 w-full sm:w-auto sm:flex-1">
-                  <h2 className="!text-base wrap-anywhere">{t.name || t.id}</h2>
-                  <p className="text-sm text-slate-600 mt-1">
-                    {t.steps.length} {t.steps.length === 1 ? "step" : "steps"}
-                    {t.name && t.id !== t.name && (
-                      <code className="ml-3 text-xs wrap-anywhere">{t.id}</code>
-                    )}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    aria-label={v + " rules for " + t.name}
-                    popoverTarget={"rules-" + t.id}
-                    className={"cursor-pointer badge " + v}
-                  >
-                    {v} <ChevronDown size={14} aria-hidden="true" />
-                  </button>
-                  <div
-                    id={"rules-" + t.id}
-                    popover="auto"
-                    className="panel pad m-auto shadow-xl max-w-[90vw] max-h-[75vh] overflow-auto wrap-anywhere"
-                  >
-                    <h3>Rule breakdown</h3>
-                    {t.result?.results.length ? (
-                      <ol>
-                        {t.result.results.map((r, i) => (
-                          <li className="my-3" key={i}>
-                            <span className={"badge " + r.status}>
-                              {r.status}
-                            </span>{" "}
-                            {r.evidence.path}
-                            <p>
-                              Expected {ruleLabel(r.evidence.path, r.expected)}{" "}
-                              · Actual{" "}
-                              {r.evidence.present
-                                ? ruleLabel(r.evidence.path, r.actual)
-                                : "missing"}
-                            </p>
-                          </li>
-                        ))}
-                      </ol>
-                    ) : (
-                      <p>No assertions recorded.</p>
-                    )}
-                    <button
-                      className="btn btn-sm mt-3"
-                      popoverTarget={"rules-" + t.id}
-                      popoverTargetAction="hide"
-                    >
-                      Close
-                    </button>
-                  </div>
-                </div>
-                <div className="flex gap-2 ml-auto">
-                  <button
-                    className="btn btn-sm"
-                    aria-label={"View " + t.name}
-                    onClick={() => go("/trace/" + t.id)}
-                  >
-                    View
-                  </button>
-                  <button
-                    className="btn btn-sm"
-                    aria-label={"Timeline " + t.name}
-                    onClick={() => go("/timeline/" + t.id)}
-                  >
-                    <ListTree size={15} aria-hidden="true" /> Timeline
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-        {!visible.length && (
-          <div className="py-8 border-y border-[var(--line)]">
-            <h2>
-              {rows.length
-                ? "No traces match your filters"
-                : "Run your first test"}
-            </h2>
-            <p className="text-slate-600 mt-1">
-              {rows.length
-                ? "Try a different trace name or verdict."
-                : "Try the order cancellation demo above, or import your own JSON or CSV file."}
-            </p>
-            {rows.length > 0 && (
-              <button
-                className="btn btn-sm mt-3"
-                onClick={() => {
-                  search("");
-                  select("");
-                }}
-              >
-                Clear filters
-              </button>
-            )}
-          </div>
+            </div>
+            <output className="text-sm text-slate-600 lg:sr-only">
+              {visible.length} of {rows.length}{" "}
+              {rows.length === 1 ? "trace" : "traces"}
+            </output>
+          </>
         )}
-      </section>
-    </>
+        <button
+          aria-label="Add trace"
+          className="btn btn-primary sm:ml-auto lg:ml-0"
+          onClick={() => go("/import")}
+        >
+          <Plus size={17} />
+          Add trace
+        </button>
+      </div>
+      <div className="trace-rows panel divide-y divide-[var(--line)] empty:hidden">
+        {visible.map((t) => {
+          const v = t.result?.verdict ?? "unknown";
+          return (
+            <article
+              data-depth
+              {...depth(2.2)}
+              key={t.id}
+              className="flex items-center flex-wrap gap-3 sm:gap-6 px-4 py-4 hover:bg-[var(--soft)] focus-within:bg-[var(--soft)]"
+            >
+              <div className="min-w-0 w-full sm:w-auto sm:flex-1">
+                <h2 className="!text-base wrap-anywhere">{t.name || t.id}</h2>
+                <p className="text-sm text-slate-600 mt-1">
+                  {t.steps.length} {t.steps.length === 1 ? "step" : "steps"}
+                  {t.name && t.id !== t.name && (
+                    <code className="ml-3 text-xs wrap-anywhere">{t.id}</code>
+                  )}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  aria-label={v + " rules for " + t.name}
+                  popoverTarget={"rules-" + t.id}
+                  className={"cursor-pointer badge " + v}
+                >
+                  {v} <ChevronDown size={14} aria-hidden="true" />
+                </button>
+                <div
+                  id={"rules-" + t.id}
+                  popover="auto"
+                  className="panel pad m-auto shadow-xl max-w-[90vw] max-h-[75vh] overflow-auto wrap-anywhere"
+                >
+                  <h3>Rule breakdown</h3>
+                  {t.result?.results.length ? (
+                    <ol>
+                      {t.result.results.map((r, i) => (
+                        <li className="my-3" key={i}>
+                          <span className={"badge " + r.status}>
+                            {r.status}
+                          </span>{" "}
+                          {r.evidence.path}
+                          <p>
+                            Expected {ruleLabel(r.evidence.path, r.expected)} ·
+                            Actual{" "}
+                            {r.evidence.present
+                              ? ruleLabel(r.evidence.path, r.actual)
+                              : "missing"}
+                          </p>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p>No assertions recorded.</p>
+                  )}
+                  <button
+                    className="btn btn-sm mt-3"
+                    popoverTarget={"rules-" + t.id}
+                    popoverTargetAction="hide"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+              <div className="flex gap-2 ml-auto">
+                <button
+                  className="btn btn-sm"
+                  aria-label={"View " + t.name}
+                  onClick={() => go("/trace/" + t.id)}
+                >
+                  View <ArrowUpRight size={15} />
+                </button>
+                <button
+                  className="btn btn-sm"
+                  aria-label={"Timeline " + t.name}
+                  onClick={() => go("/timeline/" + t.id)}
+                >
+                  <ListTree size={15} aria-hidden="true" /> Timeline
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      {!visible.length && (
+        <div className="py-8 border-y border-[var(--line)]">
+          <h2>
+            {rows.length
+              ? "No traces match your filters"
+              : "Run your first test"}
+          </h2>
+          <p className="text-slate-600 mt-1">
+            {rows.length
+              ? "Try a different name, trace ID or verdict."
+              : "Try the order cancellation demo above, or import your own JSON or CSV file."}
+          </p>
+          {rows.length > 0 && (
+            <button
+              className="btn btn-sm mt-3"
+              onClick={() => {
+                search("");
+                select("");
+              }}
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+      )}
+    </section>
   );
 }

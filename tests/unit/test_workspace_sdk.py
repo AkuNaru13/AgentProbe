@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
 import pytest
-from agentprobe_sdk import AgentProbeClient
+from tracevouch_sdk import TraceVouchClient
 
 
 @pytest.mark.parametrize(
@@ -9,8 +9,8 @@ from agentprobe_sdk import AgentProbeClient
     [("list_my_traces", "/traces/my"), ("list_my_scenarios", "/scenarios/my")],
 )
 def test_page(method, path):
-    sdk = AgentProbeClient()
-    with patch("agentprobe_sdk.client.httpx.request") as request:
+    sdk = TraceVouchClient()
+    with patch("tracevouch_sdk.client.httpx.request") as request:
         request.return_value.json.return_value = {"access_token": "synthetic"}
         sdk.login("test@example.com", "test")
         getattr(sdk, method)(4, 2)
@@ -22,8 +22,8 @@ def test_page(method, path):
 
 
 def test_scene_uses_authenticated_get():
-    sdk = AgentProbeClient(api_key="local-test")
-    with patch("agentprobe_sdk.client.httpx.request") as request:
+    sdk = TraceVouchClient(api_key="local-test")
+    with patch("tracevouch_sdk.client.httpx.request") as request:
         request.return_value.json.return_value = {"access_token": "synthetic"}
         sdk.login("sample@example.com", "test")
         request.return_value.json.return_value = {"positions": []}

@@ -19,18 +19,18 @@ from pydantic import ValidationError
 from starlette.datastructures import MutableHeaders
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from src.agentprobe import __version__, demo_agent, editor, storage
-from src.agentprobe.assertions import evaluate, lookup
-from src.agentprobe.auth import verify_api_key
-from src.agentprobe.editor import Scenario
-from src.agentprobe.execution import execute_trace
-from src.agentprobe.models import Trace, redact_secrets
-from src.agentprobe.replay import replay_trace
-from src.agentprobe.scenario import ScenarioMismatchError, run_scenario
 from src.api import auth
-from src.sdk.agentprobe_sdk.csv_import import parse_csv
+from src.sdk.tracevouch_sdk.csv_import import parse_csv
+from src.tracevouch import __version__, demo_agent, editor, storage
+from src.tracevouch.assertions import evaluate, lookup
+from src.tracevouch.auth import verify_api_key
+from src.tracevouch.editor import Scenario
+from src.tracevouch.execution import execute_trace
+from src.tracevouch.models import Trace, redact_secrets
+from src.tracevouch.replay import replay_trace
+from src.tracevouch.scenario import ScenarioMismatchError, run_scenario
 
-app = FastAPI(title="AgentProbe", version=__version__, docs_url=None, redoc_url=None)
+app = FastAPI(title="TraceVouch", version=__version__, docs_url=None, redoc_url=None)
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
 )
@@ -64,7 +64,7 @@ def swagger(request: Request):
     request.state.swagger_nonce = nonce
     page = get_swagger_ui_html(
         openapi_url="/openapi.json",
-        title="AgentProbe API",
+        title="TraceVouch API",
         swagger_favicon_url="data:,",
     )
     return HTMLResponse(
@@ -146,7 +146,7 @@ async def invalid(request, exc):
 
 
 def report_logger(path: Path):
-    logger = logging.getLogger(f"agentprobe.csp.{path.resolve()}")
+    logger = logging.getLogger(f"tracevouch.csp.{path.resolve()}")
     logger.setLevel(logging.INFO)
     logger.propagate = False
     if logger.handlers:

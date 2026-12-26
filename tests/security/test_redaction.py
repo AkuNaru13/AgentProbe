@@ -1,8 +1,8 @@
 from fastapi.testclient import TestClient
 
-from src.agentprobe import storage
-from src.agentprobe.demo_agent import run
 from src.api.main import app
+from src.tracevouch import storage
+from src.tracevouch.demo_agent import run
 
 
 def test_secret():

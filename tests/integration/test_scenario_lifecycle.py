@@ -1,23 +1,23 @@
 import json
 
 import pytest
-from agentprobe_sdk import AgentProbeClient
 from fastapi.testclient import TestClient
+from tracevouch_sdk import TraceVouchClient
 
-from src.agentprobe.storage import DATA
 from src.api.main import app
+from src.tracevouch.storage import DATA
 
 
 @pytest.fixture
 def sdk(monkeypatch):
     client = TestClient(app)
     monkeypatch.setattr(
-        "agentprobe_sdk.client.httpx.request",
+        "tracevouch_sdk.client.httpx.request",
         lambda method, url, **kw: client.request(
             method, url, headers=kw["headers"], json=kw.get("json")
         ),
     )
-    return AgentProbeClient()
+    return TraceVouchClient()
 
 
 def test_lifecycle(sdk):

@@ -1,3 +1,16 @@
+import TraceWave from "../TraceWave";
+import {
+  Play,
+  Save,
+  Copy,
+  Undo2,
+  Redo2,
+  Download,
+  Upload,
+  Plus,
+  FolderOpen,
+  ListOrdered,
+} from "lucide-react";
 import { depth } from "../depth";
 import { actionLabel } from "../scenarios";
 import ArrowUp from "lucide-react/icons/arrow-up";
@@ -71,6 +84,7 @@ export default function ScenarioEditor({
     next([]);
     issues([]);
     select(undefined);
+    setEditingAction(undefined);
     note("");
   }
   function edit(s: Scenario) {
@@ -196,6 +210,12 @@ export default function ScenarioEditor({
         result.skipped,
     );
   }
+  useEffect(() => {
+    if (results.length)
+      document
+        .getElementById("batch-results")
+        ?.scrollIntoView({ block: "start" });
+  }, [results]);
   async function batch() {
     report([]);
     const data = await api("/scenarios/run", "POST", { ids });
@@ -247,7 +267,23 @@ export default function ScenarioEditor({
   }
   return (
     <>
-      <h1>Scenario editor</h1>
+      <div className="work-banner">
+        <TraceWave />
+        <h1>Scenario editor</h1>
+        <p>Set the expected outcome for each step, then run the test.</p>
+        <button
+          type="button"
+          className="saved-jump lg:hidden"
+          onClick={() => {
+            const savedList = document.getElementById("saved-scenarios");
+            savedList?.focus({ preventScroll: true });
+            savedList?.scrollIntoView({ block: "start" });
+          }}
+        >
+          <FolderOpen size={16} />
+          Saved scenarios ({items.length})
+        </button>
+      </div>
       {dirty && (
         <p data-unsaved aria-live="polite" className="unknown p-3 rounded-lg">
           Unsaved changes ·{" "}
@@ -264,9 +300,11 @@ export default function ScenarioEditor({
           disabled={!!draft && !item.id}
           onClick={() => perform(() => run())}
         >
+          <Play size={16} />
           Run
         </button>
         <button aria-label="Save" className="btn" onClick={() => perform(save)}>
+          <Save size={16} />
           Save
         </button>
         <button
@@ -276,7 +314,10 @@ export default function ScenarioEditor({
             report([]);
           }}
         >
-          Duplicate scenario
+          <Copy size={16} />
+          <span>
+            Duplicate<span className="tool-detail"> scenario</span>
+          </span>
         </button>
         <button
           aria-label="Undo"
@@ -284,6 +325,7 @@ export default function ScenarioEditor({
           disabled={!past.length}
           onClick={() => travel(true)}
         >
+          <Undo2 size={16} />
           Undo
         </button>
         <button
@@ -292,6 +334,7 @@ export default function ScenarioEditor({
           disabled={!future.length}
           onClick={() => travel(false)}
         >
+          <Redo2 size={16} />
           Redo
         </button>
         <button
@@ -301,14 +344,20 @@ export default function ScenarioEditor({
           title="Save before exporting"
           onClick={() => download([item])}
         >
-          Export JSON
+          <Download size={16} />
+          <span>
+            Export<span className="tool-detail"> JSON</span>
+          </span>
         </button>
         <button
           aria-label="Import JSON"
           className="btn"
           onClick={() => file.current?.click()}
         >
-          Import JSON
+          <Upload size={16} />
+          <span>
+            Import<span className="tool-detail"> JSON</span>
+          </span>
         </button>
         <input
           hidden
@@ -328,6 +377,7 @@ export default function ScenarioEditor({
           disabled={!item.id}
           onClick={() => perform(() => remove(item))}
         >
+          <Trash2 size={16} />
           Delete
         </button>
       </fieldset>
@@ -341,7 +391,7 @@ export default function ScenarioEditor({
       )}
       <output className="block break-words empty:hidden">{info}</output>
       {!!results.length && (
-        <section className="panel pad">
+        <section id="batch-results" className="panel pad">
           <h2>Batch results · {results.length}</h2>
           <table className="table">
             <thead>
@@ -363,7 +413,7 @@ export default function ScenarioEditor({
           </table>
         </section>
       )}
-      <div className="grid gap-6 lg:grid-cols-[1fr_310px] items-start">
+      <div className="case-layout grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
         <form
           noValidate
           className="panel pad"
@@ -381,6 +431,7 @@ export default function ScenarioEditor({
                 className="btn btn-sm"
                 onClick={() => edit(blank())}
               >
+                <Plus size={15} />
                 New scenario
               </button>
             </div>
@@ -404,10 +455,13 @@ export default function ScenarioEditor({
                 onChange={(e) => patch({ description: e.target.value })}
               />
             </label>
-            <h2>Steps · {item.steps.length}</h2>
+            <h2>
+              <ListOrdered size={19} />
+              Steps · {item.steps.length}
+            </h2>
             <p className="text-sm text-slate-600">
-              Use pass, fail or unknown in Observation. A run checks the saved
-              values without calling any tools.
+              Runs compare recorded observations with the expected verdicts. No
+              tools are called.
             </p>
             {item.steps.map((s, i) => {
               function change(key: string, v: string) {
@@ -435,7 +489,7 @@ export default function ScenarioEditor({
                     className="rounded-xl bg-slate-50 border border-slate-200 p-4 grid gap-3 sm:grid-cols-2 min-w-0"
                   >
                     <legend className="font-semibold">Step {i + 1}</legend>
-                    <div className="sm:col-span-2 flex gap-2 items-center">
+                    <div className="sm:col-span-2 flex flex-wrap gap-2 items-center">
                       <span
                         draggable
                         onDragStart={(e) => {
@@ -470,17 +524,17 @@ export default function ScenarioEditor({
                           )}
                         </button>
                       ))}
+                      <label className="ml-auto !flex items-center">
+                        <input
+                          type="radio"
+                          name="active"
+                          className="radio !w-4 h-4"
+                          checked={selection === i}
+                          onChange={() => select(i)}
+                        />
+                        Select row {i + 1}
+                      </label>
                     </div>
-                    <label className="sm:col-span-2 !flex items-center">
-                      <input
-                        type="radio"
-                        name="active"
-                        className="radio !w-4 h-4"
-                        checked={selection === i}
-                        onChange={() => select(i)}
-                      />
-                      Select row {i + 1}
-                    </label>
                     {(["id", "agent_name"] as const).map((k) => {
                       const error =
                         issue("steps." + i + "." + k) ??
@@ -578,7 +632,10 @@ export default function ScenarioEditor({
           </fieldset>
         </form>
         <aside className="space-y-3 lg:sticky lg:top-5">
-          <h2>Saved scenarios · {items.length}</h2>
+          <h2 id="saved-scenarios" tabIndex={-1}>
+            <FolderOpen size={19} />
+            Saved scenarios · {items.length}
+          </h2>
           <div className="flex gap-2 flex-wrap">
             <button
               aria-label={"Batch Run (" + ids.length + ")"}
@@ -586,6 +643,7 @@ export default function ScenarioEditor({
               className="btn btn-sm btn-primary"
               onClick={() => perform(batch)}
             >
+              <Play size={14} />
               Batch Run ({ids.length})
             </button>
             <button
@@ -594,15 +652,8 @@ export default function ScenarioEditor({
               className="btn btn-sm"
               onClick={() => download(items.filter((s) => ids.includes(s.id!)))}
             >
+              <Download size={14} />
               Export selected as JSON
-            </button>
-            <button
-              aria-label="Import from JSON"
-              disabled={busy}
-              className="btn btn-sm"
-              onClick={() => file.current?.click()}
-            >
-              Import from JSON
             </button>
           </div>
           {!items.length && <p>Saved scenarios will appear here.</p>}
@@ -610,11 +661,11 @@ export default function ScenarioEditor({
             <article
               data-depth
               {...depth(5)}
-              className="panel saved-case p-4 space-y-3"
+              className="panel saved-case p-4 space-y-2"
               aria-current={item.id === s.id ? "true" : undefined}
               key={s.id}
             >
-              <label className="!flex items-center break-all">
+              <label className="!flex items-center wrap-anywhere">
                 <input
                   type="checkbox"
                   className="checkbox !w-5 h-5"

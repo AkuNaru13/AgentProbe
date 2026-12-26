@@ -1,30 +1,30 @@
 import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
 const dir = "dist/site";
-const base = "https://akunaru13.github.io/AgentProbe/";
+const base = "https://akunaru13.github.io/TraceVouch/";
 const pages = {
   "": [
-    "AgentProbe – Local AI-Agent Testing Platform",
+    "TraceVouch – Local AI-Agent Testing Platform",
     "Check which tools your AI agent called, compare runs and test fixes on your own machine.",
   ],
   features: [
-    "Features | AgentProbe",
+    "Features | TraceVouch",
     "Explore JSON and CSV trace import, deterministic assertions and local Docker Compose workflows.",
   ],
   pricing: [
-    "Pricing | AgentProbe",
+    "Pricing | TraceVouch",
     "Self-host the MIT-licensed community edition with no usage fees or license limits.",
   ],
   about: [
-    "About | AgentProbe",
+    "About | TraceVouch",
     "See how a refund instead of a cancellation can become a repeatable test.",
   ],
   contact: [
-    "Contact | AgentProbe",
-    "Ask a question, report a problem or suggest a new AgentProbe workflow.",
+    "Contact | TraceVouch",
+    "Ask a question, report a problem or suggest a new TraceVouch workflow.",
   ],
 };
 function SEO(title, description, url) {
-  const image = base + "agentprobe.png";
+  const image = base + "tracevouch.png";
   return `<title>${title}</title>
     <link rel="canonical" href="${url}">
     <meta name="description" content="${description}">
@@ -33,7 +33,7 @@ function SEO(title, description, url) {
     <meta property="og:title" content="${title}">
     <meta property="og:description" content="${description}">
     <meta property="og:image" content="${image}">
-    <meta property="og:image:alt" content="AgentProbe logo">
+    <meta property="og:image:alt" content="TraceVouch logo">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${title}">
     <meta name="twitter:description" content="${description}">

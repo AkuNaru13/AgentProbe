@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <title>AgentProbe</title>
-  <rect width="32" height="32" rx="8" fill="#0f172a"/>
-  <path d="M6 25 16 6l10 19" fill="none" stroke="#f8f9fa" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M9 20h7l7-7" fill="none" stroke="#14b8a6" stroke-width="3"/>
-  <circle cx="23" cy="13" r="3.5" fill="#5eead4" stroke="#0f172a" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64">
+  <title>TraceVouch</title>
+  <rect width="64" height="64" rx="15" fill="#0b192c"/>
+  <path fill="none" stroke="#f5faff" stroke-width="7" stroke-linecap="round" d="M13 16h26M25 16v21"/>
+  <path fill="none" stroke="#56efd0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M14 37l12 12 21-25"/>
+  <circle cx="50" cy="20" r="7" fill="#56efd0" stroke="#0b192c" stroke-width="3"/>
 </svg>

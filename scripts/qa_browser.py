@@ -4,7 +4,7 @@ import os
 
 
 def launch_browser(pw):
-    executable = os.getenv("AGENTPROBE_CHROMIUM")
+    executable = os.getenv("TRACEVOUCH_CHROMIUM")
     if executable:
         return pw.chromium.launch(executable_path=executable)
     return pw.chromium.launch(channel=os.getenv("BROWSER_CHANNEL", "chrome"))

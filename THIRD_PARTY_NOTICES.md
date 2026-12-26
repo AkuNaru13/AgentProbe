@@ -4,7 +4,7 @@ and reproduces package notices for the components listed below. -->
 
 The linked files are reference copies. Preserve the package-specific notices below, including their copyright holders. [MIT](LICENSES/MIT.txt) uses React as its example. The [Apache 2.0 text](LICENSES/Apache-2.0.txt) comes from regex. The installed regex notice refers to CNRI terms without reproducing them, so the [CNRI text](LICENSES/CNRI-Python.txt) comes from [SPDX](https://spdx.org/licenses/CNRI-Python.html). The [Python license history](LICENSES/Python-2.0.txt) comes from typing-extensions.
 
-AgentProbe's [MIT license](LICENSE) applies to project material. Third-party components retain their own terms. This inventory covers the reviewed licensing exceptions, ISC, BSD and mixed licenses in requirements.txt and frontend/package-lock.json, including development tools and optional targets. A lockfile entry alone does not indicate inclusion in a particular build.
+TraceVouch's [MIT license](LICENSE) applies to project material. Third-party components retain their own terms. This inventory covers the reviewed licensing exceptions, ISC, BSD and mixed licenses in requirements.txt and frontend/package-lock.json, including development tools and optional targets. A lockfile entry alone does not indicate inclusion in a particular build.
 
 Full license texts are available in each package's upstream repository, installed npm package or shipped Python dist-info directory. Preserve applicable copyright, permission and warranty notices with redistributed copies. Compare each final archive to its contents before distribution, including ordinary MIT and Apache components outside this exception inventory.
 
@@ -199,7 +199,7 @@ PERFORMANCE OF THIS SOFTWARE.
 
 [CC-BY-4.0](LICENSES/CC-BY-4.0.txt)
 
-Browser compatibility data by Ben Briggs and contributors, derived from [Can I use](https://caniuse.com/) by Alexis Deveria and contributors. [Compact dataset](https://github.com/browserslist/caniuse-lite) used unchanged by AgentProbe for build targeting under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Browser compatibility data by Ben Briggs and contributors, derived from [Can I use](https://caniuse.com/) by Alexis Deveria and contributors. [Compact dataset](https://github.com/browserslist/caniuse-lite) used unchanged by TraceVouch for build targeting under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ~~~~text
 Attribution 4.0 International

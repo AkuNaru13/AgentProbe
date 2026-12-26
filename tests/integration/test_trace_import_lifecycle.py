@@ -3,8 +3,8 @@ from uuid import UUID
 
 from fastapi.testclient import TestClient
 
-from src.agentprobe import storage
 from src.api.main import app
+from src.tracevouch import storage
 
 client = TestClient(app, headers={"X-API-KEY": "dev-secret-token"})
 

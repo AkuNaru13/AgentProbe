@@ -1,4 +1,4 @@
-# AgentProbe milestone status · v0.1.1
+# TraceVouch milestone status · v0.1.1
 
 Status applies to the requested twenty prompts. Earlier product proposals extend beyond this version.
 
