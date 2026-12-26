@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.180 --> 00:00:02.600
+Your agent says it canceled an order.
+
+00:00:02.600 --> 00:00:05.300
+But it issued a refund, and the order could still ship.
+
+00:00:05.830 --> 00:00:08.500
+Import the recorded run into TraceVouch.
+
+00:00:08.500 --> 00:00:10.800
+You can inspect each tool call locally.
+
+00:00:11.580 --> 00:00:14.700
+Set a rule for step three. You expected a cancellation.
+
+00:00:14.700 --> 00:00:16.850
+TraceVouch flags the refund.
+
+00:00:17.620 --> 00:00:19.550
+Fix the prompt. Check a fresh run.
+
+00:00:19.550 --> 00:00:21.620
+This time, the order is canceled.
+
+00:00:22.200 --> 00:00:25.100
+TraceVouch. Catch the wrong call before you ship.

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ArrowRight from "lucide-react/icons/arrow-right";
 import ArrowDown from "lucide-react/icons/arrow-down";
 import CircleCheck from "lucide-react/icons/circle-check";
@@ -11,6 +11,7 @@ import UserRound from "lucide-react/icons/user-round";
 import Menu from "lucide-react/icons/menu";
 import X from "lucide-react/icons/x";
 import ArrowUpRight from "lucide-react/icons/arrow-up-right";
+import Volume2 from "lucide-react/icons/volume-2";
 import ThemeToggle from "../ThemeToggle";
 import logo from "../assets/logo/tracevouch.svg";
 import "../index.css";
@@ -343,6 +344,62 @@ function ContactForm({ home = false }) {
     </section>
   );
 }
+function Walkthrough() {
+  const player = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = player.current;
+    if (!video) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const pause = () => { if (motion.matches) video.pause(); };
+    motion.addEventListener("change", pause);
+    if (!motion.matches) void video.play().catch(() => {
+      // Browser autoplay restrictions leave the native play button available.
+    });
+    return () => motion.removeEventListener("change", pause);
+  }, []);
+
+  return (
+    <figure className="walkthrough">
+      <video
+        ref={player}
+        controls
+        muted
+        playsInline
+        preload="metadata"
+        width="1280"
+        height="720"
+        poster={base + "walkthrough.jpg"}
+        src={base + "walkthrough.mp4"}
+        aria-label="TraceVouch order cancellation walkthrough"
+        aria-describedby="walkthrough-summary"
+      >
+        <track kind="captions" src={base + "walkthrough.vtt"} srcLang="en" label="English" />
+      </video>
+      <figcaption>
+        <button
+          type="button"
+          onClick={() => {
+            const video = player.current;
+            if (!video) return;
+            video.currentTime = 0;
+            video.muted = false;
+            void video.play();
+          }}
+        >
+          <Volume2 size={18} aria-hidden="true" />
+          Play from start with sound
+        </button>
+        <span>0:26</span>
+      </figcaption>
+      <p id="walkthrough-summary" className="sr-only">
+        A refund goes through, but the order is still shipping. TraceVouch
+        shows the recorded tool call that failed the cancellation rule.
+        After a prompt change, a new run passes all three checks.
+      </p>
+    </figure>
+  );
+}
+
 function Home() {
   return (
     <>
@@ -373,7 +430,7 @@ function Home() {
             Open source. No cloud account required.
           </p>
         </div>
-        <Trace />
+        <Walkthrough />
       </section>
       <section id="features" className="blockspace how">
         <h2>Turn a mistake into a test</h2>
@@ -406,19 +463,9 @@ function Home() {
             </li>
           ))}
         </ol>
-        <details>
-          <summary className="cursor-pointer font-semibold">
-            Watch the 2-minute demo
-          </summary>
-          <img
-            src={base + "demo.gif"}
-            loading="lazy"
-            alt="TraceVouch demo of importing, asserting and comparing order traces"
-            width="800"
-            height="410"
-            className="rounded-lg shadow-lg max-w-full mx-auto my-6"
-          />
-        </details>
+        <div className="example-run">
+          <Trace />
+        </div>
       </section>
 
       <ContactForm home />

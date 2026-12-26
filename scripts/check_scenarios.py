@@ -22,7 +22,7 @@ def main():
         page.set_default_timeout(15000)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        base = "http://localhost:5173"
+        base = "http://127.0.0.1:5173"
         page.goto(base + "/scenarios")
         expect(page).to_have_url(base + "/login", timeout=30_000)
         page.get_by_role("link", name="Sign up").click()
