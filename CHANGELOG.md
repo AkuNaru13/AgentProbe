@@ -1,11 +1,25 @@
 # Changelog
 
-## v0.2.1 – Unreleased
+## v0.2.1 – 2026-12-26
+
+### Workspace and website
+
+- Highlight failed traces on the dashboard and clarify how the scenario editor checks recorded steps.
+- Show the file size limit before import and make validation results easier to spot.
+- Simplify login and signup guidance. Shorten page transitions to avoid overlapping text.
+- Show the failed tool call in a sample timeline and clarify when replay uses API credits.
+
+### Installation and checks
 
 - Allow up to 30 seconds for the login redirect during browser checks on slower machines.
 - Install the accessibility test engine with the frontend lockfile and document the Windows and extended smoke commands.
 - Lint frontend source and configuration even when the checkout sits inside an ignored directory.
 - Keep the theme script synchronous and serve it directly from the public directory in both Vite builds.
+- Install locked browser dependencies before Compose starts to avoid mount permissions errors in CI.
+
+### SDK
+
+- Align the Python package version with the app. The SDK API and dependencies are unchanged from v0.2.0.
 
 ## v0.2.0 – 2026-12-26
 
