@@ -83,7 +83,7 @@ def issue(db, uid):
         SECRET,
         algorithm="HS256",
     )
-    return {"access_token": token, "token_type": "bearer"}
+    return {"access_token": token, "token_type": bearer.model.scheme}
 
 
 def registration_password(password: SecretStr) -> bytes:

@@ -144,6 +144,9 @@ def main():
         )
         for args in [["-m", "pytest", "tests/", "-q"], ["scripts/check_scenarios.py"]]:
             subprocess.run([sys.executable, *args], env=env, check=True)
+        if "--edge" in sys.argv:
+            subprocess.run([sys.executable, "scripts/check_ui.py"], env=env, check=True)
+            print("Authenticated Edge smoke passed")
         if "--themes" in sys.argv:
             subprocess.run(
                 [sys.executable, "scripts/check_themes.py"], env=env, check=True
