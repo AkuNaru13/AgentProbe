@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     static.goto(url)
     expect(static.locator("h1")).to_have_text("Did your agent call the right tool?")
     static.locator("summary").last.click()
-    expect(static.locator("#topic")).to_be_visible()
+    expect(static.locator("#setup-guide")).to_be_visible()
     static.locator("main > img").evaluate("img => img.decode()")
     static.close()
     for motion, width in [("reduce", 390), ("no-preference", 1280)]:
@@ -128,7 +128,10 @@ with sync_playwright() as pw:
                     errs.append((path, mode, w, issues))
 
             if not path:
-                p.get_by_text("Show fix").click()
+                answer = p.get_by_text("Does replay call my tools again?")
+                answer.click()
+                expect(p.get_by_text("No. Replay reads", exact=False)).to_be_visible()
+                p.get_by_role("button", name="Show fix", exact=True).click()
                 expect(
                     p.get_by_text("The agent canceled the order as requested.")
                 ).to_be_visible()

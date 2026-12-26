@@ -129,7 +129,7 @@ def main():
             else:
                 for expected in [
                     "Did your agent call the right tool?",
-                    "Get Early Access",
+                    "Run TraceVouch locally",
                     "twitter:card",
                     "og:title",
                     "og:image",

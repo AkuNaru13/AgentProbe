@@ -3,7 +3,7 @@ import ArrowRight from "lucide-react/icons/arrow-right";
 import ArrowDown from "lucide-react/icons/arrow-down";
 import CircleCheck from "lucide-react/icons/circle-check";
 import CircleX from "lucide-react/icons/circle-x";
-import GitBranch from "lucide-react/icons/git-branch";
+import Plus from "lucide-react/icons/plus";
 import Boxes from "lucide-react/icons/boxes";
 import FileInput from "lucide-react/icons/file-input";
 import ListChecks from "lucide-react/icons/list-checks";
@@ -56,7 +56,7 @@ function NavBar() {
         <ThemeToggle />
         <a
           className="cta small hidden sm:flex"
-          href={local ? "/auth/register" : base + "#contact"}
+          href={local ? "/auth/register" : base + "contact/"}
         >
           {local ? "Sign up" : "Contact us"} <ArrowRight size={16} />
         </a>
@@ -128,7 +128,7 @@ function Trace() {
             : "The agent refunded the payment but skipped cancellation."}
         </p>
       </div>
-      <button className="trace-toggle" onClick={() => setFixed(!fixed)}>
+      <button className="trace-toggle" aria-pressed={fixed} onClick={() => setFixed(!fixed)}>
         {fixed ? "Show original run" : "Show fix"} <ArrowRight size={16} />
       </button>
     </section>
@@ -243,12 +243,11 @@ function About() {
     </section>
   );
 }
-function ContactForm({ home = false }) {
-  const Heading = home ? "h2" : "h1";
+function ContactForm() {
   const email = import.meta.env.VITE_CONTACT_EMAIL;
   return (
     <section className="blockspace" id="contact">
-      <Heading>Get in touch</Heading>
+      <h1>Get in touch</h1>
       <p className="copy">
         Tell us what you tried and what you expected to happen. Please leave out
         API keys and private traces.
@@ -409,7 +408,7 @@ function Home() {
             Did your agent call the <span>right tool?</span>
           </h1>
           <p className="copy">
-            Compare each tool call with what you expected. Save the run as a regression test and replay it locally.
+            TraceVouch checks your AI agent’s recorded actions against your rules. See where a run went wrong and test the next one locally.
           </p>
           <div className="hero-actions">
             <a
@@ -423,7 +422,7 @@ function Home() {
               className="inline-flex items-center gap-1 font-semibold"
               href="#features"
             >
-              How it works <ArrowDown size={16} />
+              Try the example <ArrowDown size={16} />
             </a>
           </div>
           <p className="mt-5 text-sm text-[var(--secondary)]">
@@ -432,43 +431,51 @@ function Home() {
         </div>
         <Walkthrough />
       </section>
-      <section id="features" className="blockspace how">
-        <h2>Turn a mistake into a test</h2>
-        <ol className="grid md:grid-cols-3 gap-7 my-8">
-          {(
-            [
-              [
-                FileInput,
-                "Import a run",
-                "Choose a JSON or CSV file. Check what’s been redacted before you save it.",
-              ],
-              [
-                ListChecks,
-                "Choose a rule",
-                "For this order, check that the agent chose “Cancel order”.",
-              ],
-              [
-                GitBranch,
-                "Compare runs",
-                "After you change the prompt, compare the next run with the one you saved.",
-              ],
-            ] as const
-          ).map(([Icon, label, copy], i) => (
-            <li key={label}>
-              <Icon className="mb-3 text-[var(--link)]" aria-hidden="true" />
-              <strong>
-                {i + 1}. {label}
-              </strong>
-              <p>{copy}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="example-run">
-          <Trace />
+      <section id="features" className="blockspace example-run">
+        <div className="example-story">
+          <p className="section-label">Order #1042 · Interactive example</p>
+          <h2>Refunded, but still shipping.</h2>
+          <p className="copy">
+            The customer asked to cancel an order. The agent replied “Done,”
+            but the package was still on its way. Step three shows why.
+          </p>
+          <p className="example-note">
+            <strong>Test rule</strong> · Step 3 must call “Cancel order”.
+          </p>
         </div>
+        <Trace />
       </section>
 
-      <ContactForm home />
+      <section className="blockspace questions" aria-labelledby="questions-heading">
+        <div>
+          <h2 id="questions-heading">Before your first run</h2>
+          <a href={repo + "/blob/main/DEPLOY.md"}>
+            Read the setup guide <ArrowUpRight size={17} />
+          </a>
+        </div>
+        <div>
+          {[
+            ["What can I import?", "Bring a JSON trace or a CSV of the steps your agent took. Validate the file first to review errors and masked fields before you save it."],
+            ["Does replay call my tools again?", "No. Replay reads the recorded steps. You can review a refund without sending another payment or using model credits."],
+            ["What does “unknown” mean?", "The recording lacks evidence for a rule. For example, if a customer lookup has no recorded result, you can’t tell whether it verified ownership."],
+            ["Where are my traces stored?", "The local app saves traces in SQLite on your machine. Remove secrets from free text before importing. Database files, exports and backups are unencrypted."],
+          ].map(([question, answer]) => (
+            <details key={question}>
+              <summary>{question}<Plus size={19} aria-hidden="true" /></summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <section className="start-run">
+        <div>
+          <h2>Try the order cancellation demo</h2>
+          <p>Open the dashboard and select <strong>Run demo</strong>. No trace file needed.</p>
+        </div>
+        <a className="cta" href={local ? "/dashboard" : repo + "#installation"}>
+          {local ? "Open dashboard" : "Install TraceVouch"} <ArrowRight size={18} />
+        </a>
+      </section>
     </>
   );
 }
@@ -487,11 +494,15 @@ export default function Website() {
       <main className="wrap page-enter">
         <Page />
       </main>
-      <footer className="wrap py-8 border-t border-[var(--line)] text-sm">
-        TraceVouch ·{" "}
-        <a rel="noopener noreferrer" href={repo + "/blob/main/LICENSE"}>
-          MIT License
+      <footer className="wrap site-footer">
+        <a href={base} className="footer-mark">
+          <img src={logo} alt="" width="28" height="28" /> TraceVouch
         </a>
+        <a href={base + "contact/"}>Get in touch</a>
+        <a href={repo + "/tree/main/src/sdk"}>Python SDK</a>
+        <a href={repo + "/releases/latest"}>Releases</a>
+        <a href={repo}>GitHub</a>
+        <a href={repo + "/blob/main/LICENSE"}>MIT License</a>
       </footer>
     </div>
   );

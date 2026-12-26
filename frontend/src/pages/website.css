@@ -37,7 +37,9 @@
   @apply text-sm px-4 py-2.5;
 }
 .site h1,
-.site section > h2:not(.trace h2) {
+.site section > h2:not(.trace h2),
+.site .example-story h2,
+.site .questions h2 {
   font-size: clamp(2rem, 4vw, 3rem);
   line-height: 1.1;
   letter-spacing: -0.035em;
@@ -162,22 +164,6 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.site .how li p {
-  margin-top: 0.5rem;
-  color: var(--secondary);
-  line-height: 1.6;
-}
-.site .how summary {
-  color: var(--link);
-  width: fit-content;
-}
-.site .how details {
-  border-top: 1px solid var(--line);
-  padding-top: 1.35rem;
-}
-.site .how strong {
-  font-size: 1.15rem;
-}
 .site .trace,
 .site .hero-grid > div {
   min-width: 0;
@@ -290,10 +276,6 @@
   color: var(--secondary);
   font-size: .875rem;
 }
-.site .example-run {
-  max-width: 38rem;
-  margin: 3rem auto 0;
-}
 .site .walkthrough figcaption { align-items: center; margin-top: .5rem; }
 .site .walkthrough button {
   display: inline-flex;
@@ -305,3 +287,74 @@
   cursor: pointer;
 }
 .site .walkthrough button:hover { text-decoration: underline; }
+
+.site .example-run,
+.site .questions {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: clamp(2rem, 7vw, 7rem);
+}
+.site .example-run { align-items: center; }
+.site .section-label {
+  margin-bottom: 1.25rem;
+  color: var(--link);
+  font: 600 .875rem ui-monospace, monospace;
+}
+.site .example-note { margin-top: 1.5rem; line-height: 1.6; }
+.site .example-note strong { color: var(--link); }
+.site .questions h2 { font-size: clamp(2rem, 3vw, 2.5rem); }
+.site .questions a, .site .footer-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  font-weight: 600;
+}
+.site .questions a { margin-top: 1.2rem; color: var(--link); }
+.site .questions details { border-bottom: 1px solid var(--line); }
+.site .questions summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+.site .questions summary::-webkit-details-marker { display: none; }
+.site .questions svg { flex-shrink: 0; color: var(--link); }
+.site .questions details:first-child summary { padding-top: .45rem; }
+.site .questions details[open] svg { transform: rotate(45deg); }
+.site .questions summary:hover { color: var(--link); }
+.site .questions details p {
+  padding: 0 1.75rem 1.4rem 0;
+  color: var(--secondary);
+  line-height: 1.65;
+}
+.site .start-run, .site .site-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.site .start-run {
+  background: #0b192c;
+  color: white;
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  justify-content: space-between;
+  border-radius: 1rem;
+}
+.site .start-run h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 650; line-height: 1.16; letter-spacing: -.035em; }
+.site .start-run p { color: #c7d5e8; margin-top: .8rem; line-height: 1.6; }
+.site .site-footer { padding-block: 2.5rem; font-size: .9rem; }
+.site .footer-mark { margin-right: auto; font-size: 1.125rem; }
+.site .site-footer a:hover, .site .questions a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .site .questions summary svg { transition: transform 180ms ease-out; }
+}
+@media (max-width: 52rem) {
+  .site .questions, .site .example-run { grid-template-columns: minmax(0, 1fr); }
+  .site .site-footer { gap: 1rem 1.4rem; }
+  .site .footer-mark { width: 100%; }
+}
