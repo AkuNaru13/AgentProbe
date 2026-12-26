@@ -460,7 +460,7 @@ export default function ScenarioEditor({
               Steps · {item.steps.length}
             </h2>
             <p className="text-sm text-slate-600">
-              This test uses recorded results. It won’t call the tools again.
+              Tests use recorded results and never call the tools again.
             </p>
             {item.steps.map((s, i) => {
               function change(key: string, v: string) {
@@ -487,7 +487,9 @@ export default function ScenarioEditor({
                     {...depth(1.6)}
                     className="rounded-xl bg-slate-50 border border-slate-200 p-4 grid gap-3 sm:grid-cols-2 min-w-0"
                   >
-                    <legend className="font-semibold">Step {i + 1}</legend>
+                    <legend className="font-semibold">
+                      Step {i + 1}{typeof s.action === "string" && s.action.trim() && ` · ${actionLabel(s.action)}`}
+                    </legend>
                     <div className="sm:col-span-2 flex flex-wrap gap-2 items-center">
                       <span
                         draggable
@@ -658,8 +660,6 @@ export default function ScenarioEditor({
           {!items.length && <p>Save a scenario to run it again later.</p>}
           {items.map((s) => (
             <article
-              data-depth
-              {...depth(5)}
               className="panel saved-case p-4 space-y-2"
               aria-current={item.id === s.id ? "true" : undefined}
               key={s.id}

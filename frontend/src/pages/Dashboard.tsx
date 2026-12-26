@@ -7,7 +7,7 @@ import {
   Search,
   ArrowUpRight,
 } from "lucide-react";
-import { depth } from "../depth";
+
 import { ruleLabel } from "../scenarios";
 import ChevronDown from "lucide-react/icons/chevron-down";
 import ListTree from "lucide-react/icons/list-tree";
@@ -108,8 +108,6 @@ export default function Dashboard({
           return (
             <article
               data-verdict={v}
-              data-depth
-              {...depth(0.8)}
               key={t.id}
               className="flex items-center flex-wrap gap-3 sm:gap-6 px-4 py-4 hover:bg-[var(--soft)] focus-within:bg-[var(--soft)]"
             >

@@ -486,34 +486,95 @@
 .workspace .import-form fieldset {
   max-width: 44rem;
 }
-.workspace .import-form label[for="trace-upload"] span {
+.workspace .import-form .upload-caption small {
   color: var(--secondary);
   font-weight: 400;
 }
-.workspace .import-form #trace-upload {
-  display: block;
-  height: auto;
-  margin-top: .55rem;
+.workspace .import-form .upload-picker {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
   padding: 1rem;
   border: 1px dashed var(--secondary);
   border-radius: .75rem;
   background: var(--soft);
   cursor: pointer;
+  font-weight: 400;
 }
-.workspace .import-form #trace-upload::file-selector-button {
-  margin: 0 .85rem 0 0;
-  border-radius: .45rem;
+.upload-picker > span:first-child {
+  flex: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  padding: .55rem .75rem;
+  font-weight: 600;
 }
-.workspace .import-form #trace-upload:is(:hover, :focus-visible) {
+.upload-picker > span:last-child { overflow-wrap: anywhere; }
+.workspace .upload-picker:hover { border-color: var(--focus); }
+.workspace label:has(#trace-upload:focus-visible) .upload-picker {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.workspace .import-form input#trace-upload {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+}
+.workspace .saved-case:is(:hover,:focus-within) {
   border-color: var(--focus);
 }
-.workspace .trace-rows article[data-verdict="fail"] {
-  box-shadow: inset 3px 0 #df5472;
+@media (prefers-reduced-motion: no-preference) {
+  .workspace .saved-case, .workspace .upload-picker {
+    transition: border-color 160ms ease-out, background-color 160ms ease-out;
+  }
+}
+.workspace .trace-rows article {
+  position: relative;
+}
+.workspace .trace-rows article[data-verdict="fail"]::before {
+  content: "";
+  position: absolute;
+  inset: 20% auto 20% 0;
+  width: 3px;
+  border-radius: 2px;
+  background: #df5472;
+}
+.import-layout {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.import-layout > section { min-width: 0; }
+.workspace .import-form .upload-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.import-result[data-valid="true"] h2 { color: var(--focus); }
+.import-result pre {
+  border-radius: .75rem;
+  font-size: .875rem;
+  line-height: 1.65;
+}
+.workspace .case-layout fieldset[data-depth] legend {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 62rem) {
+  .import-layout:has(.import-result) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+  }
 }
 .workspace .case-layout fieldset[data-depth]:focus-within {
   border-color: var(--focus);
 }
 @media (prefers-reduced-motion: no-preference) {
+  .workspace .trace-rows article {
+    transition: background-color 160ms ease-out;
+  }
+  .trace-totals button:active { transform: scale(.98); }
   .workspace .import-result {
     animation: reveal-report 200ms ease-out;
   }
