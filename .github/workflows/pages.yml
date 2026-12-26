@@ -25,7 +25,6 @@ jobs:
         env:
           VITE_CONTACT_EMAIL: ${{ vars.TRACEVOUCH_CONTACT_EMAIL }}
       - run: pip install -r requirements.txt
-      - run: npm install --prefix build/contrast --ignore-scripts --no-save axe-core@4.11.0
       - run: python scripts/check_website.py
       - name: Lighthouse on the production home page
         if: github.event_name == 'push'

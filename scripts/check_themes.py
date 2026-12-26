@@ -67,7 +67,7 @@ def main():
 
         page.on("request", observe)
         home = "http://127.0.0.1:5173"
-        page.add_init_script(path=Path("build/contrast/node_modules/axe-core/axe.min.js"))
+        page.add_init_script(path=Path("frontend/node_modules/axe-core/axe.min.js"))
         response = page.goto(home)
         assert response.headers["x-content-type-options"] == "nosniff"
         assert response.headers["referrer-policy"] == "strict-origin-when-cross-origin"

@@ -8,6 +8,14 @@ TraceVouch's [MIT license](LICENSE) applies to project material. Third-party com
 
 Full license texts are available in each package's upstream repository, installed npm package or shipped Python dist-info directory. Preserve applicable copyright, permission and warranty notices with redistributed copies. Compare each final archive to its contents before distribution, including ordinary MIT and Apache components outside this exception inventory.
 
+## axe-core 4.11.0 — MPL-2.0
+
+[Mozilla Public License 2.0](LICENSES/MPL-2.0.txt) · [Source](https://github.com/dequelabs/axe-core/tree/v4.11.0)
+
+Copyright (c) 2015 - 2025 Deque Systems, Inc.
+
+Browser accessibility tests load this development dependency directly. It is excluded from the application bundle.
+
 ## Inter — SIL Open Font License 1.1
 
 [OFL-1.1](LICENSES/OFL-1.1.txt)

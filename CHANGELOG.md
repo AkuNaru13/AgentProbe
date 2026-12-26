@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.1 – Unreleased
+
+- Allow up to 30 seconds for the login redirect during browser checks on slower machines.
+- Install the accessibility test engine with the frontend lockfile and document the Windows and extended smoke commands.
+- Lint frontend source and configuration even when the checkout sits inside an ignored directory.
+- Keep the theme script synchronous and serve it directly from the public directory in both Vite builds.
+
 ## v0.2.0 – 2026-12-26
 
 ### TraceVouch naming and upgrade

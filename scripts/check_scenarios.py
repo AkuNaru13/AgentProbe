@@ -24,7 +24,7 @@ def main():
         page.on("pageerror", lambda error: errors.append(str(error)))
         base = "http://localhost:5173"
         page.goto(base + "/scenarios")
-        expect(page).to_have_url(base + "/login")
+        expect(page).to_have_url(base + "/login", timeout=30_000)
         page.get_by_role("link", name="Sign up").click()
         for action in ("Sign up", "Log in"):
             page.get_by_label("Email", exact=True).fill(email)
@@ -35,7 +35,7 @@ def main():
             expect(page.get_by_text("Trace dashboard")).to_be_visible()
             if action == "Sign up":
                 page.get_by_role("button", name="Log out").click()
-                expect(page).to_have_url(base + "/login")
+                expect(page).to_have_url(base + "/login", timeout=30_000)
         sdk.login(email, password)
         assert sdk.get_me()["email"] == email
         assert sdk.list_my_traces()["items"] == []
@@ -254,7 +254,7 @@ def main():
         assert sdk.get_trace(trace["id"])["steps"][1]["action"] == "cancel_order"
         assert not dialogs and not page.locator("main script").count()
         page.get_by_role("button", name="Log out").click()
-        expect(page).to_have_url(base + "/login")
+        expect(page).to_have_url(base + "/login", timeout=30_000)
         sdk.logout()
         assert not errors, errors
         # Synthetic page with the live API policy. No third-party scripts.

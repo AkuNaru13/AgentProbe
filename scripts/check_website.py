@@ -90,7 +90,7 @@ with sync_playwright() as pw:
                     assert p.locator("form").evaluate("(form)=>form.checkValidity()")
             expect(p.locator("h1")).to_be_visible()
             expect(p.locator("html")).to_have_attribute("data-theme", mode)
-            p.add_script_tag(path="build/contrast/node_modules/axe-core/axe.min.js")
+            p.add_script_tag(path="frontend/node_modules/axe-core/axe.min.js")
             for w in [360, 768, 1280]:
                 p.set_viewport_size({"width": w, "height": 820})
                 p.evaluate("document.fonts.ready")
