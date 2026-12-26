@@ -47,6 +47,8 @@ jobs:
           docker compose config --quiet
           trap 'docker compose logs --tail=50; docker compose down -v' EXIT
           make reset && make build
+          # Create the host mount point as the runner before Docker mounts its volume.
+          npm ci --prefix frontend --ignore-scripts
           make up
           docker compose up -d --wait --wait-timeout 120
           api=$(docker compose images -q tracevouch)
@@ -60,7 +62,6 @@ jobs:
           curl -fsS --retry 30 --retry-all-errors --retry-delay 2 -H 'X-API-KEY: dev-secret-token' http://localhost:5173/api/traces
           curl -fsS http://localhost:5173/ | grep -q TraceVouch
           PYTHONPATH=src/sdk python scripts/check_scenarios.py
-          npm ci --prefix frontend --ignore-scripts
           python scripts/check_themes.py
           make down
 
