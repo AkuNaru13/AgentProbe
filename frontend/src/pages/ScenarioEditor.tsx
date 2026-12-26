@@ -270,7 +270,7 @@ export default function ScenarioEditor({
       <div className="work-banner">
         <TraceWave />
         <h1>Scenario editor</h1>
-        <p>Set the expected outcome for each step, then run the test.</p>
+        <p>Choose what should happen at each step.</p>
         <button
           type="button"
           className="saved-jump lg:hidden"
@@ -460,8 +460,7 @@ export default function ScenarioEditor({
               Steps · {item.steps.length}
             </h2>
             <p className="text-sm text-slate-600">
-              Runs compare recorded observations with the expected verdicts. No
-              tools are called.
+              This test uses recorded results. It won’t call the tools again.
             </p>
             {item.steps.map((s, i) => {
               function change(key: string, v: string) {
@@ -656,7 +655,7 @@ export default function ScenarioEditor({
               Export selected as JSON
             </button>
           </div>
-          {!items.length && <p>Saved scenarios will appear here.</p>}
+          {!items.length && <p>Save a scenario to run it again later.</p>}
           {items.map((s) => (
             <article
               data-depth

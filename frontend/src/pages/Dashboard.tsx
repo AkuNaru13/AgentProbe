@@ -81,7 +81,7 @@ export default function Dashboard({
               <input
                 type="search"
                 className="input w-full sm:w-auto"
-                placeholder="Search by name or trace ID"
+                placeholder="Search by name or ID"
                 aria-label="Search traces"
                 value={q}
                 onChange={(e) => search(e.target.value)}
@@ -107,8 +107,9 @@ export default function Dashboard({
           const v = t.result?.verdict ?? "unknown";
           return (
             <article
+              data-verdict={v}
               data-depth
-              {...depth(2.2)}
+              {...depth(0.8)}
               key={t.id}
               className="flex items-center flex-wrap gap-3 sm:gap-6 px-4 py-4 hover:bg-[var(--soft)] focus-within:bg-[var(--soft)]"
             >
@@ -196,7 +197,7 @@ export default function Dashboard({
           <p className="text-slate-600 mt-1">
             {rows.length
               ? "Try a different name, trace ID or verdict."
-              : "Try the order cancellation demo above, or import your own JSON or CSV file."}
+              : "Run the order cancellation demo or add a JSON or CSV trace."}
           </p>
           {rows.length > 0 && (
             <button

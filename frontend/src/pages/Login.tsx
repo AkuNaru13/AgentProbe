@@ -29,12 +29,12 @@ export default function Login({ signup = false }) {
       <div className="auth-art" aria-hidden="true">
         <div className="auth-story">
           <p>
-            Trace every step.
+            What did your
             <br />
-            <span>Catch regressions.</span>
+            <span>agent do?</span>
           </p>
           <div>
-            See which tools your agent called and where a run went off course.
+            Follow a run from the first tool call to the final reply.
           </div>
         </div>
         <TraceWave />
@@ -98,8 +98,8 @@ export default function Login({ signup = false }) {
           <h1>{signup ? "Create your account" : "Welcome back"}</h1>
           <p>
             {signup
-              ? "Set up a local workspace for your agent tests."
-              : "Log in to your local TraceVouch workspace."}
+              ? "Your traces and tests are saved on this computer."
+              : "Use the email you signed up with on this computer."}
           </p>
         </div>
         <div>
@@ -151,7 +151,7 @@ export default function Login({ signup = false }) {
             Custom API key
             <ChevronRight size={15} />
           </summary>
-          <p>Only needed if you changed API_TOKEN on the server.</p>
+          <p>Leave blank unless you set API_TOKEN on the server.</p>
           <label htmlFor="key">API key</label>
           <div className="auth-field">
             <KeyRound size={18} aria-hidden="true" />

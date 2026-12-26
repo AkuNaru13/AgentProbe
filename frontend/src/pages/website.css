@@ -44,7 +44,7 @@
   font-weight: 700;
 }
 .site .hero-grid {
-  min-height: min(740px, calc(92svh - 73px));
+  min-height: min(680px, calc(86svh - 73px));
 }
 .site .hero-grid h1 {
   max-width: 14ch;
@@ -95,19 +95,37 @@
 }
 .site .trace-step {
   padding: 0.8rem 0;
-  border-top: 1px solid #334155;
+  position: relative;
 }
 .site .step-index {
-  font:
-    0.8rem ui-monospace,
-    monospace;
-  width: 1.6rem;
-  height: 1.6rem;
   display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #cbd5e1;
-  background: #26384e;
+  color: #75ead4;
+}
+.site .trace-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: calc(50% + 10px);
+  height: calc(100% - 20px);
+  border-left: 1px solid #52647a;
+}
+.site .trace[data-fixed="false"] .trace-step:last-child .step-index {
+  color: #fda4af;
+}
+.site .trace > div:first-child {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #334155;
+}
+.site .trace > div:nth-child(2) { margin-top: .35rem; }
+.site .trace .trace-diff { border-left: 3px solid #fda4af; }
+.site .trace[data-fixed="true"] .trace-diff { border-color: #75ead4; }
+@media (prefers-reduced-motion: no-preference) {
+  .site .trace-step:last-child { animation: trace-result 240ms ease-out; }
+  .site :is(.cta, .trace-toggle) svg { transition: transform 180ms ease-out; }
+  .site :is(.cta, .trace-toggle):hover svg { transform: translateX(3px); }
+}
+@keyframes trace-result {
+  from { opacity: .4; transform: translateY(4px); }
 }
 .site .trace-diff {
   background: #192c43;
@@ -168,7 +186,7 @@
   .site .hero-grid {
     min-height: auto;
     gap: 2rem;
-    padding-block: 2.5rem;
+    padding-block: 2rem;
   }
   .site .hero-grid h1 {
     max-width: 18ch;
@@ -191,6 +209,7 @@
     padding: 0.8rem;
   }
   .site .trace-step {
+    padding-block: .55rem;
     gap: 0.5rem;
     font-size: 0.9rem;
   }

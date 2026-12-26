@@ -393,7 +393,7 @@ main .table td {
     }
   }
   ::view-transition-group(workspace) {
-    animation-duration: 320ms;
+    animation-duration: 270ms;
   }
   ::view-transition-old(workspace),
   ::view-transition-new(workspace) {
@@ -401,10 +401,10 @@ main .table td {
     mix-blend-mode: normal;
   }
   ::view-transition-old(workspace) {
-    animation: surface-out 180ms ease-in both;
+    animation: surface-out 80ms ease-in both;
   }
   ::view-transition-new(workspace) {
-    animation: surface-in 330ms var(--depth-ease) both;
+    animation: surface-in 190ms var(--depth-ease) 80ms both;
   }
   ::view-transition-old(root) {
     animation: none;

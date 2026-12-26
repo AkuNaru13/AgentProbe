@@ -1,4 +1,3 @@
-import { depth } from "../depth";
 import { useState } from "react";
 import ArrowRight from "lucide-react/icons/arrow-right";
 import ArrowDown from "lucide-react/icons/arrow-down";
@@ -79,24 +78,23 @@ function Trace() {
   return (
     <section
       className="trace"
-      data-depth
-      {...depth(5)}
+      data-fixed={fixed}
       aria-label="Example trace"
     >
       <div className="flex items-center justify-between gap-3">
-        <h2>Cancel an order</h2>
-        <span className="text-sm text-slate-300">Example</span>
+        <h2>Cancel order #1042</h2>
+        <span className="text-sm text-slate-300">Sample run</span>
       </div>
       <div className="mt-5">
         {[
-          "Look up order #1042",
+          "Look up order",
           "Verify customer",
           fixed ? "Cancel order" : "Issue refund",
         ].map((step, i) => {
           const fail = i === 2 && !fixed;
           return (
             <div className="trace-step" key={step}>
-              <span className="step-index">{i + 1}</span>
+              <span className="step-index">{fail ? <CircleX size={18} /> : <CircleCheck size={18} />}</span>
               {step}
               <span
                 className={
@@ -104,7 +102,6 @@ function Trace() {
                   (fail ? "text-rose-300" : "text-teal-300")
                 }
               >
-                {fail ? <CircleX size={16} /> : <CircleCheck size={16} />}
                 {fail ? "Fail" : "Pass"}
               </span>
             </div>
@@ -127,7 +124,7 @@ function Trace() {
         <p>
           {fixed
             ? "The agent canceled the order as requested."
-            : "The agent issued a refund instead of canceling the order."}
+            : "The agent refunded the payment but skipped cancellation."}
         </p>
       </div>
       <button className="trace-toggle" onClick={() => setFixed(!fixed)}>
@@ -183,37 +180,19 @@ function Pricing() {
   return (
     <section className="blockspace">
       <h1>Pricing</h1>
-      <div className="cards">
-        {[
-          [
-            "Community",
-            "Free · ₹0",
-            "Run all core features on your machine for free.",
-          ],
-          [
-            "Pro",
-            "Planned",
-            "A hosted dashboard for teams is planned. There’s no launch date yet.",
-          ],
-          [
-            "Enterprise",
-            "Planned",
-            "Managed hosting and support are still in planning.",
-          ],
-        ].map(([name, price, desc]) => (
-          <article key={name} className="panel">
-            <h2>{name}</h2>
-            <strong className="block mt-4 text-xl">{price}</strong>
-            <p className="block">{desc}</p>
-          </article>
-        ))}
-      </div>
-      <h2 className="mt-12">What’s included for free?</h2>
-      <ul className="list-disc pl-6 mt-4 space-y-2">
-        <li>Keep traces on your own infrastructure.</li>
-        <li>Review the evidence for each verdict.</li>
-        <li>Run tests without a paid model API.</li>
-      </ul>
+      <p className="copy">
+        TraceVouch is free to run on your machine. The dashboard, Python SDK
+        and scenario editor are all included under the MIT license.
+      </p>
+      <a className="cta mt-6" href={repo + "#installation"}>
+        Installation guide <ArrowUpRight size={18} />
+      </a>
+      <h2 className="mt-12">Will replay use my API credits?</h2>
+      <p className="copy">
+        No. Replay reads the recorded steps locally. If you use a paid API to
+        generate new runs, your provider’s usual rates apply.
+      </p>
+      <p className="copy">Hosted plans have no launch date yet.</p>
     </section>
   );
 }
@@ -373,9 +352,7 @@ function Home() {
             Did your agent call the <span>right tool?</span>
           </h1>
           <p className="copy">
-            Import a recorded run and see which tools your AI agent called. If
-            it picked the wrong one, turn the recording into a test you can run
-            again.
+            Compare each tool call with what you expected. Save the run as a regression test and replay it locally.
           </p>
           <div className="hero-actions">
             <a
@@ -393,7 +370,7 @@ function Home() {
             </a>
           </div>
           <p className="mt-5 text-sm text-[var(--secondary)]">
-            Free and open source. Your traces stay on your machine.
+            Open source. No cloud account required.
           </p>
         </div>
         <Trace />

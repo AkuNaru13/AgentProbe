@@ -1,3 +1,4 @@
+import TraceWave from "../TraceWave";
 import { actionLabel } from "../scenarios";
 import { notify } from "../notify";
 import { useRef, useState } from "react";
@@ -101,8 +102,12 @@ export default function TraceImporter({
   }
   return (
     <>
-      <h1>Import a trace</h1>
-      <section className="panel pad space-y-5">
+      <div className="work-banner">
+        <TraceWave />
+        <h1>Import a trace</h1>
+        <p>Check a recording before saving it to your dashboard.</p>
+      </div>
+      <section className="panel pad space-y-5 import-form">
         <fieldset disabled={busy} className="space-y-4 min-w-0">
           <legend className="font-semibold mb-2">File type</legend>
           <div className="join">
@@ -137,13 +142,13 @@ export default function TraceImporter({
             </p>
           ) : (
             <p>
-              Choose a JSON file with the steps in order and the agent’s final
-              response.
+              Include the steps in order and the agent’s final response.
             </p>
           )}
           <label htmlFor="trace-upload">
-            Trace {format}
+            Trace {format} <span aria-hidden="true">· Up to 1 MiB</span>
             <input
+              aria-label={"Trace " + format}
               id="trace-upload"
               key={format}
               ref={input}
@@ -172,8 +177,7 @@ export default function TraceImporter({
             Validate only – don’t save
           </label>
           <p className="text-sm text-slate-600">
-            Remove secrets from notes and messages before uploading. TraceVouch
-            only masks values under recognized keys.
+            Remove secrets from free text first. Only recognized fields are masked.
           </p>
           <div className="flex flex-wrap gap-3">
             <button
@@ -214,7 +218,7 @@ export default function TraceImporter({
         )}
       </section>
       {report && (
-        <section className="panel pad space-y-4">
+        <section className="panel pad space-y-4 import-result">
           <h2>
             <output>
               {saved

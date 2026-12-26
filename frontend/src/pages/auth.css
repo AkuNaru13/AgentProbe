@@ -281,3 +281,15 @@
     font-size: 15px;
   }
 }
+
+.auth-field:focus-within > svg {
+  color: var(--focus);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auth-submit svg, .auth-field > svg {
+    transition: transform 160ms ease-out, color 160ms ease-out;
+  }
+  .auth-submit:is(:hover, :focus-visible):enabled svg {
+    transform: translateX(3px);
+  }
+}

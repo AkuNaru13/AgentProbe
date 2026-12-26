@@ -482,3 +482,45 @@
     scroll-margin-top: 94px;
   }
 }
+
+.workspace .import-form fieldset {
+  max-width: 44rem;
+}
+.workspace .import-form label[for="trace-upload"] span {
+  color: var(--secondary);
+  font-weight: 400;
+}
+.workspace .import-form #trace-upload {
+  display: block;
+  height: auto;
+  margin-top: .55rem;
+  padding: 1rem;
+  border: 1px dashed var(--secondary);
+  border-radius: .75rem;
+  background: var(--soft);
+  cursor: pointer;
+}
+.workspace .import-form #trace-upload::file-selector-button {
+  margin: 0 .85rem 0 0;
+  border-radius: .45rem;
+}
+.workspace .import-form #trace-upload:is(:hover, :focus-visible) {
+  border-color: var(--focus);
+}
+.workspace .trace-rows article[data-verdict="fail"] {
+  box-shadow: inset 3px 0 #df5472;
+}
+.workspace .case-layout fieldset[data-depth]:focus-within {
+  border-color: var(--focus);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace .import-result {
+    animation: reveal-report 200ms ease-out;
+  }
+  .workspace .case-layout fieldset[data-depth] {
+    transition: border-color 160ms ease-out;
+  }
+}
+@keyframes reveal-report {
+  from { opacity: 0; transform: translateY(5px); }
+}
